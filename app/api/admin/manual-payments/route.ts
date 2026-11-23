@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/app/utils/adminAuth";
 import { serverSupabase } from "@/app/utils/supabaseServer";
+import { buildDiscordPaymentReviewPayload, discordWebhookUrlWithComponents } from "@/app/utils/discordPaymentReview";
 
 export const dynamic = "force-dynamic";
 
@@ -34,7 +35,7 @@ export async function PATCH(request: Request) {
 
   const { data: transaction, error } = await serverSupabase
     .from("transactions")
-    .select("id,metadata")
+    .select("id,user_id,amount,description,method,metadata")
     .eq("id", id)
     .in("status", ["pending", "failed"])
     .eq("metadata->>manual_review_requested", "true")
@@ -57,5 +58,29 @@ export async function PATCH(request: Request) {
     .maybeSingle();
   if (updateError) return NextResponse.json({ success: false, error: "Không cập nhật được đơn." }, { status: 503 });
   if (!updated) return NextResponse.json({ success: false, error: "Đơn vừa được xử lý bởi một luồng khác." }, { status: 409 });
+  const webhookUrl = process.env.DISCORD_PAYMENT_REVIEW_WEBHOOK_URL;
+  const discordMessageId = transaction.metadata?.discord_review_message_id;
+  if (webhookUrl && typeof discordMessageId === "string") {
+    try {
+      const discordResponse = await fetch(discordWebhookUrlWithComponents(webhookUrl, discordMessageId), {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(buildDiscordPaymentReviewPayload({
+          userId: transaction.user_id,
+          amount: Number(transaction.amount),
+          orderCode: transaction.description || "N/A",
+          transactionId: transaction.id,
+          status: decision === "approve" ? "approved" : "rejected",
+          timestamp: reviewedAt,
+          pingAdmin: false,
+        })),
+        signal: AbortSignal.timeout(5000),
+      });
+      if (!discordResponse.ok) console.error("Discord payment review update failed:", discordResponse.status);
+    } catch (discordError) {
+      console.error("Discord payment review update failed:", discordError);
+    }
+  }
+
   return NextResponse.json({ success: true, status: updated.status });
 }

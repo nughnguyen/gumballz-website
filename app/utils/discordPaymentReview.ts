@@ -1,0 +1,96 @@
+const ADMIN_DISCORD_ID = "561443914062757908";
+const COMPONENTS_V2_FLAG = 32768;
+const CONTAINER_ACCENT = 0xfacd33;
+
+type ReviewNotice = {
+  userId: string | null;
+  amount: number;
+  orderCode: string;
+  transactionId: string;
+  status: "pending" | "approved" | "rejected";
+  timestamp: string;
+  pingAdmin?: boolean;
+};
+
+function cleanCell(value: string, maxLength = 120): string {
+  return value.replace(/[\r\n`]/g, " ").replace(/\s+/g, " ").trim().slice(0, maxLength) || "—";
+}
+
+function alignedRows(rows: Array<[string, string]>): string {
+  const width = Math.max(...rows.map(([label]) => label.length));
+  return rows.map(([label, value]) => `${label.padEnd(width, " ")} : ${cleanCell(value)}`).join("\n");
+}
+
+function displayTime(timestamp: string): string {
+  return new Intl.DateTimeFormat("vi-VN", {
+    timeZone: "Asia/Ho_Chi_Minh",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).format(new Date(timestamp));
+}
+
+export function buildDiscordPaymentReviewPayload(notice: ReviewNotice) {
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "");
+  const bannerUrl = process.env.DISCORD_PAYMENT_REVIEW_BANNER_URL;
+  const time = displayTime(notice.timestamp);
+  const states = {
+    pending: { title: "Đơn giao dịch đang chờ duyệt", footer: "Chờ duyệt", color: CONTAINER_ACCENT },
+    approved: { title: "Đơn giao dịch đã được duyệt", footer: "Đã duyệt", color: 0x35c9a5 },
+    rejected: { title: "Đơn giao dịch đã bị từ chối", footer: "Đã từ chối", color: 0xed5967 },
+  } as const;
+  const state = states[notice.status];
+  const details = alignedRows([
+    ["Người gửi", notice.userId ? `Tài khoản ${notice.userId}` : "Khách"],
+    ["Số tiền", `${Number(notice.amount).toLocaleString("vi-VN")}đ`],
+    ["Thời gian", time],
+    ["Trạng thái", state.footer],
+  ]);
+  const components: Array<Record<string, unknown>> = [
+    ...(notice.pingAdmin === false ? [] : [{ type: 10, content: `<@${ADMIN_DISCORD_ID}> Có đơn giao dịch đang chờ bạn duyệt.` }]),
+    {
+      type: 17,
+      accent_color: state.color,
+      components: [
+        {
+          type: 9,
+          components: [{ type: 10, content: "**GumballZ Hub**" }],
+          ...(appUrl ? { accessory: { type: 11, media: { url: `${appUrl}/logo.png` }, description: "GumballZ Hub" } } : {}),
+        },
+        { type: 10, content: `\`\`\`\n${state.title}\n\`\`\`` },
+        {
+          type: 10,
+          content: `${notice.status === "pending" ? "Có người vừa chuyển khoản. Vào trang admin để xử lý đơn." : "Trạng thái giao dịch đã được cập nhật trong trang admin."}${appUrl ? `\n[Mở trang Quản trị](${appUrl}/admin)` : ""}`,
+        },
+        { type: 14, divider: true, spacing: 1 },
+        { type: 10, content: `\`\`\`\n${details}\n\`\`\`` },
+        { type: 10, content: `**Nội dung chuyển khoản / mã đơn**\n\`\`\`\n${cleanCell(notice.orderCode, 200)}\n\`\`\`` },
+        { type: 10, content: `**Mã giao dịch**\n\`\`\`\n${cleanCell(notice.transactionId, 80)}\n\`\`\`` },
+        { type: 14, divider: true, spacing: 1 },
+        ...(bannerUrl ? [{ type: 12, items: [{ media: { url: bannerUrl }, description: "GumballZ Hub" }] }] : []),
+        { type: 10, content: `-# GumballZ Hub · ${state.footer} · ${time}` },
+      ],
+    },
+  ];
+
+  return {
+    flags: COMPONENTS_V2_FLAG,
+    components,
+    allowed_mentions: { parse: [], users: notice.pingAdmin === false ? [] : [ADMIN_DISCORD_ID] },
+  };
+}
+
+export function discordWebhookUrlWithComponents(rawUrl: string, messageId?: string): URL {
+  const url = new URL(rawUrl);
+  url.searchParams.set("with_components", "true");
+  if (messageId) {
+    url.searchParams.delete("wait");
+    url.pathname = `${url.pathname.replace(/\/$/, "")}/messages/${encodeURIComponent(messageId)}`;
+  } else {
+    url.searchParams.set("wait", "true");
+  }
+  return url;
+}

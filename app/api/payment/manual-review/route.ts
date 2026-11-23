@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { serverSupabase } from "@/app/utils/supabaseServer";
 import { checkRateLimit, rateLimitResponse } from "@/app/utils/rateLimit";
+import { buildDiscordPaymentReviewPayload, discordWebhookUrlWithComponents } from "@/app/utils/discordPaymentReview";
 
 export const dynamic = "force-dynamic";
 
@@ -43,34 +44,29 @@ export async function POST(request: Request) {
   const discordWebhookUrl = process.env.DISCORD_PAYMENT_REVIEW_WEBHOOK_URL;
   if (discordWebhookUrl) {
     try {
-      const appUrl = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "");
-      const discordResponse = await fetch(discordWebhookUrl, {
+      const discordResponse = await fetch(discordWebhookUrlWithComponents(discordWebhookUrl), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          content: "<@561443914062757908> Có đơn giao dịch đang chờ bạn duyệt.",
-          embeds: [{
-            author: { name: "GumballZ Hub • Thanh toán" },
-            title: "Đơn giao dịch đang chờ duyệt",
-            description: "Có người vừa chuyển khoản. Vào trang admin để kiểm tra và duyệt đơn.",
-            color: 0xffc83d,
-            fields: [
-              { name: "Người gửi", value: transaction.user_id ? `Tài khoản website \`${transaction.user_id}\`` : "Khách", inline: true },
-              { name: "Số tiền", value: `${Number(transaction.amount).toLocaleString("vi-VN")} đ`, inline: true },
-              { name: "Thời gian", value: new Date().toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }), inline: true },
-              { name: "Nội dung chuyển khoản / mã đơn", value: `\`${transaction.description}\`` },
-              { name: "Transaction ID", value: `\`${transaction.id}\`` },
-              { name: "Trạng thái", value: "🟡 Chờ duyệt", inline: true },
-            ],
-            footer: { text: "GumballZ Hub • Chờ duyệt" },
-            timestamp: new Date().toISOString(),
-            ...(appUrl ? { url: `${appUrl}/admin` } : {}),
-          }],
-          allowed_mentions: { parse: [], users: ["561443914062757908"] },
-        }),
+        body: JSON.stringify(buildDiscordPaymentReviewPayload({
+          userId: transaction.user_id,
+          amount: Number(transaction.amount),
+          orderCode: transaction.description,
+          transactionId: transaction.id,
+          status: "pending",
+          timestamp: new Date().toISOString(),
+        })),
         signal: AbortSignal.timeout(5000),
       });
-      if (!discordResponse.ok) console.error("Discord payment review notification failed:", discordResponse.status);
+      if (!discordResponse.ok) {
+        console.error("Discord payment review notification failed:", discordResponse.status);
+      } else {
+        const discordMessage = await discordResponse.json().catch(() => null);
+        if (typeof discordMessage?.id === "string") {
+          await serverSupabase.from("transactions").update({
+            metadata: { ...metadata, manual_review_requested: true, manual_review_requested_at: new Date().toISOString(), discord_review_message_id: discordMessage.id },
+          }).eq("id", transaction.id);
+        }
+      }
     } catch (discordError) {
       console.error("Discord payment review notification failed:", discordError);
     }
