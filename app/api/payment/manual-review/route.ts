@@ -17,7 +17,7 @@ export async function POST(request: Request) {
 
   const { data: transaction, error } = await serverSupabase
     .from("transactions")
-    .select("id,user_id,status,method,description,metadata")
+    .select("id,user_id,status,method,description,amount,metadata")
     .eq("id", id)
     .eq("description", code)
     .maybeSingle();
@@ -40,5 +40,41 @@ export async function POST(request: Request) {
 
   if (updateError) return NextResponse.json({ success: false, error: "Không gửi được yêu cầu. Vui lòng thử lại." }, { status: 503 });
   if (!updated) return NextResponse.json({ success: false, error: "Giao dịch vừa được cập nhật. Hãy tải lại trang." }, { status: 409 });
+  const discordWebhookUrl = process.env.DISCORD_PAYMENT_REVIEW_WEBHOOK_URL;
+  if (discordWebhookUrl) {
+    try {
+      const appUrl = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "");
+      const discordResponse = await fetch(discordWebhookUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          content: "<@561443914062757908> Có đơn giao dịch đang chờ bạn duyệt.",
+          embeds: [{
+            author: { name: "GumballZ Hub • Thanh toán" },
+            title: "Đơn giao dịch đang chờ duyệt",
+            description: "Có người vừa chuyển khoản. Vào trang admin để kiểm tra và duyệt đơn.",
+            color: 0xffc83d,
+            fields: [
+              { name: "Người gửi", value: transaction.user_id ? `Tài khoản website \`${transaction.user_id}\`` : "Khách", inline: true },
+              { name: "Số tiền", value: `${Number(transaction.amount).toLocaleString("vi-VN")} đ`, inline: true },
+              { name: "Thời gian", value: new Date().toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }), inline: true },
+              { name: "Nội dung chuyển khoản / mã đơn", value: `\`${transaction.description}\`` },
+              { name: "Transaction ID", value: `\`${transaction.id}\`` },
+              { name: "Trạng thái", value: "🟡 Chờ duyệt", inline: true },
+            ],
+            footer: { text: "GumballZ Hub • Chờ duyệt" },
+            timestamp: new Date().toISOString(),
+            ...(appUrl ? { url: `${appUrl}/admin` } : {}),
+          }],
+          allowed_mentions: { parse: [], users: ["561443914062757908"] },
+        }),
+        signal: AbortSignal.timeout(5000),
+      });
+      if (!discordResponse.ok) console.error("Discord payment review notification failed:", discordResponse.status);
+    } catch (discordError) {
+      console.error("Discord payment review notification failed:", discordError);
+    }
+  }
+
   return NextResponse.json({ success: true, status: "pending_review" });
 }
