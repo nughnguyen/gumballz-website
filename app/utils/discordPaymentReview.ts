@@ -10,6 +10,9 @@ type ReviewNotice = {
   status: "pending" | "approved" | "rejected";
   timestamp: string;
   pingAdmin?: boolean;
+  /** Set for payments auto-completed by the iPhone webhook: the message must
+   *  NOT say the order is waiting for approval — there is nothing to approve. */
+  autoCompleted?: boolean;
 };
 
 function cleanCell(value: string, maxLength = 120): string {
@@ -39,7 +42,11 @@ export function buildDiscordPaymentReviewPayload(notice: ReviewNotice) {
   const time = displayTime(notice.timestamp);
   const states = {
     pending: { title: "Đơn giao dịch đang chờ duyệt", footer: "Chờ duyệt", color: CONTAINER_ACCENT },
-    approved: { title: "Đơn giao dịch đã được duyệt", footer: "Đã duyệt", color: 0x35c9a5 },
+    approved: {
+      title: notice.autoCompleted ? "Đơn giao dịch đã tự động hoàn tất" : "Đơn giao dịch đã được duyệt",
+      footer: notice.autoCompleted ? "Tự động hoàn tất" : "Đã duyệt",
+      color: 0x35c9a5,
+    },
     rejected: { title: "Đơn giao dịch đã bị từ chối", footer: "Đã từ chối", color: 0xed5967 },
   } as const;
   const state = states[notice.status];
@@ -50,7 +57,12 @@ export function buildDiscordPaymentReviewPayload(notice: ReviewNotice) {
     ["Trạng thái", state.footer],
   ]);
   const components: Array<Record<string, unknown>> = [
-    ...(notice.pingAdmin === false ? [] : [{ type: 10, content: `<@${ADMIN_DISCORD_ID}> Có đơn giao dịch đang chờ bạn duyệt.` }]),
+    ...(notice.pingAdmin === false ? [] : [{
+      type: 10,
+      content: notice.autoCompleted
+        ? `<@${ADMIN_DISCORD_ID}> Đơn đã tự động hoàn tất qua webhook iPhone — không cần duyệt.`
+        : `<@${ADMIN_DISCORD_ID}> Có đơn giao dịch đang chờ bạn duyệt.`,
+    }]),
     {
       type: 17,
       accent_color: state.color,
@@ -63,7 +75,11 @@ export function buildDiscordPaymentReviewPayload(notice: ReviewNotice) {
         { type: 10, content: `\`\`\`\n${state.title}\n\`\`\`` },
         {
           type: 10,
-          content: `${notice.status === "pending" ? "Có người vừa chuyển khoản. Vào trang admin để xử lý đơn." : "Trạng thái giao dịch đã được cập nhật trong trang admin."}${appUrl ? `\n[Mở trang Quản trị](${appUrl}/admin)` : ""}`,
+          content: `${notice.autoCompleted
+            ? "Thanh toán đã tự động hoàn tất qua webhook iPhone. Sản phẩm sẽ được giao khi khách kiểm tra giao dịch, ví nạp đã được cộng tiền."
+            : notice.status === "pending"
+              ? "Có người vừa chuyển khoản. Vào trang admin để xử lý đơn."
+              : "Trạng thái giao dịch đã được cập nhật trong trang admin."}${appUrl ? `\n[Mở trang Quản trị](${appUrl}/admin)` : ""}`,
         },
         { type: 14, divider: true, spacing: 1 },
         { type: 10, content: `\`\`\`\n${details}\n\`\`\`` },
