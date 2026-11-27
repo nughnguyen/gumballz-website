@@ -33,6 +33,7 @@ export async function notifyPayosCompleted(notice: PayosCompletedNotice): Promis
           transactionId: notice.transactionId,
           status: "approved",
           autoCompleted: true,
+          autoCompletedVia: "payos",
           timestamp: new Date().toISOString(),
         }),
       ),

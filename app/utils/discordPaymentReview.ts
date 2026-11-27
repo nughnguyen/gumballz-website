@@ -13,6 +13,9 @@ type ReviewNotice = {
   /** Set for payments auto-completed by the iPhone webhook: the message must
    *  NOT say the order is waiting for approval — there is nothing to approve. */
   autoCompleted?: boolean;
+  /** Which channel auto-completed the payment (wording only). Defaults to
+   *  the iPhone webhook; PayOS completions pass "payos". */
+  autoCompletedVia?: "iphone" | "payos";
 };
 
 function cleanCell(value: string, maxLength = 120): string {
@@ -60,7 +63,7 @@ export function buildDiscordPaymentReviewPayload(notice: ReviewNotice) {
     ...(notice.pingAdmin === false ? [] : [{
       type: 10,
       content: notice.autoCompleted
-        ? `<@${ADMIN_DISCORD_ID}> Đơn đã tự động hoàn tất qua webhook iPhone — không cần duyệt.`
+        ? `<@${ADMIN_DISCORD_ID}> Đơn đã tự động hoàn tất qua ${notice.autoCompletedVia === "payos" ? "PayOS" : "webhook iPhone"} — không cần duyệt.`
         : `<@${ADMIN_DISCORD_ID}> Có đơn giao dịch đang chờ bạn duyệt.`,
     }]),
     {
@@ -76,7 +79,7 @@ export function buildDiscordPaymentReviewPayload(notice: ReviewNotice) {
         {
           type: 10,
           content: `${notice.autoCompleted
-            ? "Thanh toán đã tự động hoàn tất qua webhook iPhone. Sản phẩm sẽ được giao khi khách kiểm tra giao dịch, ví nạp đã được cộng tiền."
+            ? `Thanh toán đã tự động hoàn tất qua ${notice.autoCompletedVia === "payos" ? "PayOS" : "webhook iPhone"}. Sản phẩm sẽ được giao khi khách kiểm tra giao dịch, ví nạp đã được cộng tiền.`
             : notice.status === "pending"
               ? "Có người vừa chuyển khoản. Vào trang admin để xử lý đơn."
               : "Trạng thái giao dịch đã được cập nhật trong trang admin."}${appUrl ? `\n[Mở trang Quản trị](${appUrl}/admin)` : ""}`,
