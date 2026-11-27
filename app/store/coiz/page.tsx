@@ -94,6 +94,7 @@ export default function StorePage() {
   const [mcTimeLeft, setMcTimeLeft] = useState<number | null>(null);
   const [mcPollStatus, setMcPollStatus] = useState<"waiting" | "success" | "expired">("waiting");
   const [mcPayosUrl, setMcPayosUrl] = useState("");
+  const [mcPayosLoading, setMcPayosLoading] = useState(false);
   const [mcPayosError, setMcPayosError] = useState("");
   const [mcReviewRequested, setMcReviewRequested] = useState(false);
   const [mcReviewBusy, setMcReviewBusy] = useState(false);
@@ -228,15 +229,6 @@ export default function StorePage() {
         setMcReviewMessage("");
         setMcStep("qr");
         setMcPollStatus("waiting");
-        void fetch("/api/payment/create-payos-link", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ transactionId: data.orderId, content: data.orderCode }),
-        }).then(async (response) => {
-          const link = await response.json();
-          if (response.ok && link.success && link.payable && typeof link.checkoutUrl === "string") setMcPayosUrl(link.checkoutUrl);
-          else if (!response.ok) setMcPayosError(link.error || "payOS hiện chưa sẵn sàng.");
-        }).catch(() => setMcPayosError("Không kết nối được payOS. Bạn vẫn có thể dùng QR chuyển khoản."));
       } else {
         alert("Lỗi: " + data.error);
       }
@@ -244,6 +236,29 @@ export default function StorePage() {
       alert("Lỗi kết nối server");
     } finally {
       setLoading(false);
+    }
+  };
+
+  // PayOS link is created ONLY when the buyer explicitly clicks the PayOS
+  // button below — never automatically when the order is created, so paying
+  // with the normal bank-transfer QR does not consume any PayOS quota.
+  const requestMcPayosLink = async () => {
+    if (!mcOrder || mcPayosLoading || mcPayosUrl) return;
+    setMcPayosLoading(true);
+    setMcPayosError("");
+    try {
+      const response = await fetch("/api/payment/create-payos-link", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ transactionId: mcOrder.orderId, content: mcOrder.orderCode }),
+      });
+      const link = await response.json();
+      if (response.ok && link.success && link.payable && typeof link.checkoutUrl === "string") setMcPayosUrl(link.checkoutUrl);
+      else if (!response.ok) setMcPayosError(link.error || "payOS hiện chưa sẵn sàng.");
+    } catch {
+      setMcPayosError("Không kết nối được payOS. Bạn vẫn có thể dùng QR chuyển khoản.");
+    } finally {
+      setMcPayosLoading(false);
     }
   };
 
@@ -507,6 +522,7 @@ export default function StorePage() {
                       <div className="clay-card p-6 space-y-4">
                         <h3 className="font-black text-sm">THÔNG TIN CHUYỂN KHOẢN</h3>
                         {mcPayosUrl && <div className="border-[3px] border-slate-900 bg-[#7FE7D6] p-4 shadow-[3px_3px_0_#1e293b]"><p className="text-sm font-black">Thanh toán tự động qua payOS</p><button type="button" onClick={() => location.assign(mcPayosUrl)} className="clay-button mt-3 w-full">Mở payOS để thanh toán <ExternalLink size={15}/></button></div>}
+                        {!mcPayosUrl && <button type="button" onClick={() => void requestMcPayosLink()} disabled={mcPayosLoading} className="clay-button w-full disabled:opacity-60">{mcPayosLoading ? <>Đang kết nối payOS… <Loader2 className="w-4 h-4 animate-spin" /></> : <>Thanh toán qua PayOS (tự động xác nhận) <ExternalLink size={15} /></>}</button>}
                         {mcPayosError && <p role="status" className="border-2 border-[#0B3D91] bg-[#E8F6FF] p-3 text-xs font-bold">{mcPayosError}</p>}
                         <div className="space-y-3">
                           <Row label="Ngân hàng" value={mcOrder.bankId} />

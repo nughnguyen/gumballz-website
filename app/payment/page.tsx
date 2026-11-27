@@ -83,30 +83,33 @@ function PaymentCard() {
     void fetch("/api/payment-details", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: txId, content, bankId: selectedBank.id, account: selectedBank.account, name: selectedBank.name, note: selectedBank.note || "", automatic: selectedBank.automatic !== false }) });
   }, [txId, content, selectedBank]);
 
-  useEffect(() => {
-    if (!txId || method !== "Banking") return;
-    let active = true;
+  // PayOS link is created ONLY when the buyer explicitly clicks the PayOS
+  // button below — never automatically on page open, so opening the payment
+  // page (and paying with the normal bank-transfer QR) does not consume
+  // any PayOS quota.
+  const requestPayosLink = async () => {
+    if (!txId || method !== "Banking" || payosLoading || payosCheckoutUrl) return;
     setPayosLoading(true);
-    fetch("/api/payment/create-payos-link", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ transactionId: txId, content }),
-      cache: "no-store",
-    })
-      .then(async (response) => {
-        const data = await response.json();
-        if (!response.ok || !data.success) throw new Error(data.error || "Chưa tạo được thanh toán payOS.");
-        if (active && data.payable && typeof data.checkoutUrl === "string") {
-          setPayosCheckoutUrl(data.checkoutUrl);
-          if (typeof data.qrCode === "string") setPayosQrCode(data.qrCode);
-        }
-      })
-      .catch((error: unknown) => {
-        if (active) setPayosError(error instanceof Error ? error.message : "payOS hiện chưa sẵn sàng.");
-      })
-      .finally(() => { if (active) setPayosLoading(false); });
-    return () => { active = false; };
-  }, [txId, content, method]);
+    setPayosError("");
+    try {
+      const response = await fetch("/api/payment/create-payos-link", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ transactionId: txId, content }),
+        cache: "no-store",
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success) throw new Error(data.error || "Chưa tạo được thanh toán payOS.");
+      if (data.payable && typeof data.checkoutUrl === "string") {
+        setPayosCheckoutUrl(data.checkoutUrl);
+        if (typeof data.qrCode === "string") setPayosQrCode(data.qrCode);
+      }
+    } catch (error: unknown) {
+      setPayosError(error instanceof Error ? error.message : "payOS hiện chưa sẵn sàng.");
+    } finally {
+      setPayosLoading(false);
+    }
+  };
 
   // Persistence check on mount
   useEffect(() => {
@@ -373,7 +376,7 @@ function PaymentCard() {
                 </h3>
 
                 {payosCheckoutUrl && selectedBank.automatic !== false && <div className="border-[3px] border-slate-900 bg-[#7FE7D6] p-4 shadow-[4px_4px_0_#1e293b]"><p className="text-sm font-black">Thanh toán tự động qua payOS</p><p className="mt-1 text-xs font-semibold">PayOS hỗ trợ chuyển khoản Napas 24/7 và tự xác nhận giao dịch.</p><button type="button" onClick={() => location.assign(payosCheckoutUrl)} className="clay-button mt-3 w-full">Mở trang thanh toán payOS <ExternalLink size={16}/></button></div>}
-                {payosLoading && <p className="text-xs font-semibold text-slate-500">Đang kết nối payOS…</p>}
+                {!payosCheckoutUrl && method === "Banking" && selectedBank.automatic !== false && <button type="button" onClick={() => void requestPayosLink()} disabled={payosLoading} className="clay-button w-full disabled:opacity-60">{payosLoading ? <>Đang kết nối payOS… <Loader2 className="w-4 h-4 animate-spin" /></> : <>Thanh toán qua PayOS (tự động xác nhận) <ExternalLink size={16} /></>}</button>}
                 {payosError && <p role="status" className="border-2 border-[#0B3D91] bg-[#E8F6FF] p-3 text-xs font-bold">{payosError} Bạn vẫn có thể chuyển khoản theo thông tin bên dưới.</p>}
 
                 <div className="min-w-0 space-y-4">

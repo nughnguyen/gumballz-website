@@ -60,7 +60,33 @@ function PayContent() {
   const [firstFetchDone, setFirstFetchDone] = useState(false);
   const [bank, setBank] = useState(BANK);
   const [payosUrl, setPayosUrl] = useState("");
+  const [payosLoading, setPayosLoading] = useState(false);
   const [payosError, setPayosError] = useState("");
+
+  // PayOS link is created ONLY when the buyer explicitly clicks the PayOS
+  // button below — never automatically on page open, so opening the payment
+  // page (and paying with the normal bank-transfer QR) does not consume
+  // any PayOS quota.
+  const requestPayosLink = async () => {
+    if (!orderId || !pluginCode || payosLoading || payosUrl) return;
+    setPayosLoading(true);
+    setPayosError("");
+    try {
+      const response = await fetch("/api/payment/create-payos-link", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ transactionId: orderId, content: pluginCode }),
+        cache: "no-store",
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success) throw new Error(data.error || "Không tạo được liên kết payOS.");
+      if (data.payable && typeof data.checkoutUrl === "string") setPayosUrl(data.checkoutUrl);
+    } catch (error: unknown) {
+      setPayosError(error instanceof Error ? error.message : "payOS hiện chưa sẵn sàng.");
+    } finally {
+      setPayosLoading(false);
+    }
+  };
   const [manualReviewRequested, setManualReviewRequested] = useState(false);
   const [manualReviewBusy, setManualReviewBusy] = useState(false);
   const [manualReviewMessage, setManualReviewMessage] = useState("");
@@ -71,20 +97,6 @@ function PayContent() {
       .then((res) => res.json()).then((data) => { if (data.success && data.banks[0]) setBank(data.banks[0]); })
       .catch(() => undefined);
   }, [orderId]);
-
-  useEffect(() => {
-    if (!orderId || !pluginCode) return;
-    fetch("/api/payment/create-payos-link", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ transactionId: orderId, content: pluginCode }),
-      cache: "no-store",
-    }).then(async (response) => {
-      const data = await response.json();
-      if (!response.ok || !data.success) throw new Error(data.error || "Không tạo được liên kết payOS.");
-      if (data.payable && typeof data.checkoutUrl === "string") setPayosUrl(data.checkoutUrl);
-    }).catch((error: unknown) => setPayosError(error instanceof Error ? error.message : "payOS hiện chưa sẵn sàng."));
-  }, [orderId, pluginCode]);
 
   const amtNum = pluginAmount ? parseInt(pluginAmount) : 0;
   const formattedAmount = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(amtNum);
@@ -322,6 +334,7 @@ function PayContent() {
                   </h3>
 
                   {payosUrl && <div className="border-[3px] border-slate-900 bg-[#7FE7D6] p-4 shadow-[4px_4px_0_#1e293b]"><p className="text-sm font-black">Thanh toán tự động qua payOS</p><p className="mt-1 text-xs font-semibold">PayOS hỗ trợ chuyển khoản Napas 24/7 và tự xác nhận.</p><button type="button" onClick={() => location.assign(payosUrl)} className="clay-button mt-3 w-full">Mở payOS để thanh toán <ExternalLink size={15}/></button></div>}
+                  {!payosUrl && !isExpired && <button type="button" onClick={() => void requestPayosLink()} disabled={payosLoading} className="clay-button w-full disabled:opacity-60">{payosLoading ? <>Đang kết nối payOS… <Loader2 className="w-4 h-4 animate-spin" /></> : <>Thanh toán qua PayOS (tự động xác nhận) <ExternalLink size={15} /></>}</button>}
                   {payosError && <p role="status" className="border-2 border-[#0B3D91] bg-[#E8F6FF] p-3 text-xs font-bold">{payosError} Bạn vẫn có thể dùng thông tin chuyển khoản bên dưới.</p>}
                   <div className="space-y-4">
                     <DetailRow label="Ngân hàng"     value={bank.id}      />
