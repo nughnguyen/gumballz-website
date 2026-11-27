@@ -73,12 +73,12 @@ export async function POST(request: Request) {
         }
 
         // Build VietQR payment URL
-        // Format: https://img.vietqr.io/image/{BANK_ID}-{ACCOUNT_NO}-qr_only.png?amount={amount}&addInfo={content}
+        // Format: https://img.vietqr.io/image/{BANK_ID}-{ACCOUNT_NO}-payos.png?amount={amount}&addInfo={content}
         const bankId = process.env.BANK_ID || 'MB';
         const accountNo = process.env.BANK_ACCOUNT_NO || '0000000000';
         const accountName = process.env.BANK_ACCOUNT_NAME || 'GUMBALLZ HUB';
 
-        const vietqrUrl = `https://img.vietqr.io/image/${bankId}-${accountNo}-qr_only.png?amount=${amountNum}&addInfo=${encodeURIComponent(orderCode)}&accountName=${encodeURIComponent(accountName)}`;
+        const vietqrUrl = `https://img.vietqr.io/image/${bankId}-${accountNo}-payos.png?amount=${amountNum}&addInfo=${encodeURIComponent(orderCode)}&accountName=${encodeURIComponent(accountName)}`;
         const payPageUrl = `https://gumballzhub.vercel.app/minecraft/pay?orderId=${data.id}&code=${orderCode}&amount=${amountNum}&pkg=${encodeURIComponent(packageId)}`;
 
         return NextResponse.json({

@@ -102,7 +102,7 @@ function PayContent() {
   const formattedAmount = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(amtNum);
 
   const qrUrl = pluginCode && pluginAmount
-    ? `https://img.vietqr.io/image/${bank.id.toLowerCase()}-${bank.account}-qr_only.png?amount=${pluginAmount}&addInfo=${pluginCode}&accountName=${encodeURIComponent(bank.name)}`
+    ? `https://img.vietqr.io/image/${bank.id.toLowerCase()}-${bank.account}-payos.png?amount=${pluginAmount}&addInfo=${pluginCode}&accountName=${encodeURIComponent(bank.name)}`
     : null;
 
   const formatTime = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, "0")}`;

@@ -155,7 +155,7 @@ function PaymentCard() {
       ? `https://api.qrserver.com/v1/create-qr-code/?size=500x500&data=${encodeURIComponent(payosQrCode)}`
       : method === "Momo"
       ? `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=2|99|${momoPhone}|${selectedBank.name}|0|0|0|${amountNum}|${content}|transfer_myqr`
-      : `https://img.vietqr.io/image/${selectedBank.id.toLowerCase()}-${selectedBank.account}-qr_only.png?amount=${amount}&addInfo=${content}&accountName=${encodeURIComponent(selectedBank.name)}`;
+      : `https://img.vietqr.io/image/${selectedBank.id.toLowerCase()}-${selectedBank.account}-payos.png?amount=${amount}&addInfo=${content}&accountName=${encodeURIComponent(selectedBank.name)}`;
 
   useEffect(() => {
     if (status !== "success") return;

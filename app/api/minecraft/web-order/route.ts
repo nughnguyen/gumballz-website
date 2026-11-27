@@ -61,7 +61,7 @@ export async function POST(req: NextRequest) {
         const bankId = process.env.BANK_ID || 'OCB';
         const accountNo = process.env.BANK_ACCOUNT_NO || '';
         const accountName = process.env.BANK_ACCOUNT_NAME || '';
-        const qrUrl = `https://img.vietqr.io/image/${bankId.toLowerCase()}-${accountNo}-qr_only.png?amount=${amountNum}&addInfo=${orderCode}&accountName=${encodeURIComponent(accountName)}`;
+        const qrUrl = `https://img.vietqr.io/image/${bankId.toLowerCase()}-${accountNo}-payos.png?amount=${amountNum}&addInfo=${orderCode}&accountName=${encodeURIComponent(accountName)}`;
         const expiry = Math.floor(Date.now() / 1000) + 600;
 
         return NextResponse.json({
