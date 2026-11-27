@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { serverSupabase } from "@/app/utils/supabaseServer";
+import { notifyPayosCompleted } from "@/app/utils/notifyPayosCompleted";
 
 export const dynamic = "force-dynamic";
 
@@ -53,7 +54,7 @@ export async function POST(request: Request) {
 
     const { data: transaction, error } = await serverSupabase
       .from("transactions")
-      .select("id,amount,status,metadata")
+      .select("id,user_id,amount,status,description,metadata")
       .eq("metadata->>payos_order_code", String(orderCode))
       .maybeSingle();
     if (error) return NextResponse.json({ error: "Could not locate order" }, { status: 503 });
@@ -84,6 +85,17 @@ export async function POST(request: Request) {
       if (latest?.status === "success") return NextResponse.json({ code: "00", desc: "Payment already processed" });
       return NextResponse.json({ error: "Order changed during payment processing" }, { status: 409 });
     }
+
+    // The guarded UPDATE flipped the order to success: tell the owner on
+    // Discord (best-effort — a failure here must not fail the webhook).
+    // The early returns above (already success / not payable / lost race)
+    // do NOT notify, so a duplicate webhook never double-notifies.
+    await notifyPayosCompleted({
+      userId: typeof transaction.user_id === "string" ? transaction.user_id : null,
+      amount,
+      orderCode: typeof transaction.description === "string" && transaction.description ? transaction.description : String(orderCode),
+      transactionId: transaction.id,
+    });
 
     return NextResponse.json({ code: "00", desc: "Payment processed" });
   } catch {

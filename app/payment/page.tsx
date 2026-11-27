@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import Link from 'next/link';
 import { supabase } from "@/app/utils/supabaseClient";
+import { extractPayosQrContent } from "@/app/utils/payosQrContent";
 
 const BANK_1 = {
   id: "",
@@ -156,6 +157,11 @@ function PaymentCard() {
       : method === "Momo"
       ? `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=2|99|${momoPhone}|${selectedBank.name}|0|0|0|${amountNum}|${content}|transfer_myqr`
       : `https://img.vietqr.io/image/${selectedBank.id.toLowerCase()}-${selectedBank.account}-payos.png?amount=${amount}&addInfo=${content}&accountName=${encodeURIComponent(selectedBank.name)}`;
+
+  // While the PayOS link is active, the content the buyer must type is the
+  // FULL PayOS content from the QR (PayOS prepends its own matching
+  // reference, e.g. "CS88RAYXYO6 GZ...") — not the plain site code.
+  const displayContent = payosQrCode ? (extractPayosQrContent(payosQrCode) ?? content) : content;
 
   useEffect(() => {
     if (status !== "success") return;
@@ -395,12 +401,13 @@ function PaymentCard() {
                     <div className="min-w-0">
                     <DetailRow
                       label="Nội dung CK"
-                      value={content}
+                      value={displayContent}
                       highlight
-                      onCopy={() => handleCopy(content, "content")}
+                      onCopy={() => handleCopy(displayContent, "content")}
                       copied={copied === "content"}
                       isMono
                     />
+                    {payosQrCode && selectedBank.automatic !== false && <p className="mt-2 text-xs font-semibold text-slate-600">Mã CS… ở đầu là mã đối soát payOS tự thêm vào — vẫn là đơn này, cứ chuyển đúng nội dung trên là được.</p>}
                     </div><div className="p-3 bg-red-50 border-2 border-red-200 rounded-xl">
                       <p className="text-xs text-red-700 font-bold flex items-center gap-2">
                         <AlertCircle className="w-4 h-4" />

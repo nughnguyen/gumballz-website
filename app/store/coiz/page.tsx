@@ -20,6 +20,7 @@ import {
   MessageSquare
 } from "lucide-react";
 import Link from "next/link";
+import { extractPayosQrContent } from "@/app/utils/payosQrContent";
 
 // ── Minecraft Constants ───────────────────────────────────────
 const MC_PACKAGES = [
@@ -94,6 +95,7 @@ export default function StorePage() {
   const [mcTimeLeft, setMcTimeLeft] = useState<number | null>(null);
   const [mcPollStatus, setMcPollStatus] = useState<"waiting" | "success" | "expired">("waiting");
   const [mcPayosUrl, setMcPayosUrl] = useState("");
+  const [mcPayosQrCode, setMcPayosQrCode] = useState("");
   const [mcPayosLoading, setMcPayosLoading] = useState(false);
   const [mcPayosError, setMcPayosError] = useState("");
   const [mcReviewRequested, setMcReviewRequested] = useState(false);
@@ -253,7 +255,10 @@ export default function StorePage() {
         body: JSON.stringify({ transactionId: mcOrder.orderId, content: mcOrder.orderCode }),
       });
       const link = await response.json();
-      if (response.ok && link.success && link.payable && typeof link.checkoutUrl === "string") setMcPayosUrl(link.checkoutUrl);
+      if (response.ok && link.success && link.payable && typeof link.checkoutUrl === "string") {
+        setMcPayosUrl(link.checkoutUrl);
+        if (typeof link.qrCode === "string") setMcPayosQrCode(link.qrCode);
+      }
       else if (!response.ok) setMcPayosError(link.error || "payOS hiện chưa sẵn sàng.");
     } catch {
       setMcPayosError("Không kết nối được payOS. Bạn vẫn có thể dùng QR chuyển khoản.");
@@ -304,6 +309,11 @@ export default function StorePage() {
 
   const fmtVnd = (n: number) => n.toLocaleString("vi-VN") + "đ";
   const fmtTime = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, "0")}`;
+
+  // While the PayOS link is active, the content the buyer must type is the
+  // FULL PayOS content from the QR (PayOS prepends its own matching
+  // reference, e.g. "CS88RAYXYO6 GZ...") — not the plain site code.
+  const displayMcCode = mcOrder ? (mcPayosQrCode ? (extractPayosQrContent(mcPayosQrCode) ?? mcOrder.orderCode) : mcOrder.orderCode) : "";
 
   return (
     <div className="min-h-screen bg-[#FFF9F5]">
@@ -527,7 +537,8 @@ export default function StorePage() {
                         <div className="space-y-3">
                           <Row label="Ngân hàng" value={mcOrder.bankId} />
                           <Row label="Số tài khoản" value={mcOrder.accountNo} mono onCopy={() => handleCopy(mcOrder.accountNo, "acc")} copied={copied === "acc"} />
-                          <Row label="Nội dung" value={mcOrder.orderCode} mono highlight onCopy={() => handleCopy(mcOrder.orderCode, "code")} copied={copied === "code"} />
+                          <Row label="Nội dung" value={displayMcCode} mono highlight onCopy={() => handleCopy(displayMcCode, "code")} copied={copied === "code"} />
+                          {mcPayosQrCode && <p className="text-xs font-semibold text-slate-600">Mã CS… ở đầu là mã đối soát payOS tự thêm vào — vẫn là đơn này, cứ chuyển đúng nội dung trên là được.</p>}
                         </div>
                         <div className="text-xs text-red-600 font-bold bg-red-50 p-3 rounded-xl border-2 border-red-200">Hãy nhập ĐÚNG nội dung để hệ thống tự động cộng xu!</div>
                         {mcReviewRequested ? <p role="status" className="border-[3px] border-slate-900 bg-[#E8F6FF] p-3 text-sm font-bold">Đang chờ Admin duyệt. Xu sẽ được cấp sau khi xác nhận tiền vào.</p> : <button type="button" disabled={mcReviewBusy} onClick={() => void requestMinecraftReview()} className="clay-button w-full disabled:opacity-60">{mcReviewBusy ? "Đang gửi yêu cầu…" : "Đã chuyển khoản ngân hàng khác — nhờ Admin duyệt"}</button>}

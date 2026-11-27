@@ -3,6 +3,7 @@ import { serverSupabase as supabase } from '@/app/utils/supabaseServer';
 import { generateModKey, generateRobloxKey } from '@/app/lib/key-generator';
 import { checkRateLimit, rateLimitResponse } from '@/app/utils/rateLimit';
 import { getAuthenticatedUser } from '@/app/utils/adminAuth';
+import { notifyPayosCompleted } from '@/app/utils/notifyPayosCompleted';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,7 +18,7 @@ export async function GET(request: Request) {
 
     let query = supabase
         .from('transactions')
-        .select('id,user_id,status,amount,metadata');
+        .select('id,user_id,status,amount,description,metadata');
 
     if (txId) {
         query = query.eq('id', txId);
@@ -69,6 +70,16 @@ export async function GET(request: Request) {
                 else if (settled) {
                     transactionStatus = 'success';
                     transactionMetadata = paidMetadata;
+                    // This reconciliation flipped the order to success: tell
+                    // the owner on Discord (best-effort). The branch below
+                    // (someone else already flipped it) does NOT notify, so
+                    // a webhook + a reconciliation never double-notify.
+                    await notifyPayosCompleted({
+                        userId: typeof transaction.user_id === 'string' ? transaction.user_id : null,
+                        amount: Number(transaction.amount),
+                        orderCode: typeof transaction.description === 'string' && transaction.description ? transaction.description : String(orderCode),
+                        transactionId: transaction.id,
+                    });
                 } else {
                     const { data: latest } = await supabase.from('transactions').select('status,metadata').eq('id', transaction.id).maybeSingle();
                     if (latest?.status === 'success') {

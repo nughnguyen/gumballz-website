@@ -8,6 +8,7 @@ import {
   CreditCard, Download, CheckCircle2, ArrowLeft, Coins, ExternalLink
 } from "lucide-react";
 import Link from "next/link";
+import { extractPayosQrContent } from "@/app/utils/payosQrContent";
 
 const BANK = {
   id: "",
@@ -60,6 +61,7 @@ function PayContent() {
   const [firstFetchDone, setFirstFetchDone] = useState(false);
   const [bank, setBank] = useState(BANK);
   const [payosUrl, setPayosUrl] = useState("");
+  const [payosQrCode, setPayosQrCode] = useState("");
   const [payosLoading, setPayosLoading] = useState(false);
   const [payosError, setPayosError] = useState("");
 
@@ -80,7 +82,10 @@ function PayContent() {
       });
       const data = await response.json();
       if (!response.ok || !data.success) throw new Error(data.error || "Không tạo được liên kết payOS.");
-      if (data.payable && typeof data.checkoutUrl === "string") setPayosUrl(data.checkoutUrl);
+      if (data.payable && typeof data.checkoutUrl === "string") {
+        setPayosUrl(data.checkoutUrl);
+        if (typeof data.qrCode === "string") setPayosQrCode(data.qrCode);
+      }
     } catch (error: unknown) {
       setPayosError(error instanceof Error ? error.message : "payOS hiện chưa sẵn sàng.");
     } finally {
@@ -104,6 +109,11 @@ function PayContent() {
   const qrUrl = pluginCode && pluginAmount
     ? `https://img.vietqr.io/image/${bank.id.toLowerCase()}-${bank.account}-payos.png?amount=${pluginAmount}&addInfo=${pluginCode}&accountName=${encodeURIComponent(bank.name)}`
     : null;
+
+  // While the PayOS link is active, the content the buyer must type is the
+  // FULL PayOS content from the QR (PayOS prepends its own matching
+  // reference, e.g. "CS88RAYXYO6 GZ...") — not the plain site code.
+  const displayCode = payosQrCode ? (extractPayosQrContent(payosQrCode) ?? pluginCode ?? "") : (pluginCode ?? "");
 
   const formatTime = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, "0")}`;
   const handleCopy = (text: string, key: string) => {
@@ -350,12 +360,13 @@ function PayContent() {
                     <div className="border-t-2 border-dashed border-slate-200 pt-4">
                       <DetailRow
                         label="Nội dung CK"
-                        value={pluginCode ?? ""}
+                        value={displayCode}
                         highlight
-                        onCopy={() => handleCopy(pluginCode!, "code")}
+                        onCopy={() => handleCopy(displayCode, "code")}
                         copied={copied === "code"}
                         isMono
                       />
+                      {payosQrCode && <p className="mt-2 text-xs font-semibold text-slate-600">Mã CS… ở đầu là mã đối soát payOS tự thêm vào — vẫn là đơn này, cứ chuyển đúng nội dung trên là được.</p>}
                       <div className="mt-2 p-3 bg-red-50 border-2 border-red-200 rounded-xl">
                         <p className="text-xs text-red-700 font-bold flex items-center gap-2">
                           <AlertCircle className="w-4 h-4" />
