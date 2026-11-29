@@ -40,7 +40,7 @@ export default function HistoryPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FFF9F5] pt-28 pb-20 px-6">
+    <div className="min-h-screen bg-[var(--background)] pt-6 pb-20 px-6">
         <div className="max-w-2xl mx-auto space-y-8">
             {/* Search Card */}
             <div className="clay-card p-8">
@@ -52,7 +52,7 @@ export default function HistoryPage() {
                     <h1 className="text-3xl md:text-4xl font-black text-slate-900">
                         Tra Cứu <span className="text-cyan-500">Giao Dịch</span>
                     </h1>
-                    <p className="text-slate-600 font-medium">
+                    <p className="text-[var(--muted)] font-medium">
                         Nhập mã đơn hàng (GUMZ...) hoặc ID giao dịch để kiểm tra trạng thái
                     </p>
                 </div>
@@ -64,7 +64,7 @@ export default function HistoryPage() {
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                             placeholder="VD: GUMZ465 hoặc 123456789"
-                            className="w-full pl-12 pr-32 py-4 bg-white border-[3px] border-slate-900 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none font-mono font-bold text-slate-900 shadow-[3px_3px_0px_0px_#1E293B] transition-all"
+                            className="w-full pl-12 pr-32 py-4 bg-[var(--surface)] border-[3px] border-slate-900 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none font-mono font-bold text-slate-900 shadow-[3px_3px_0px_0px_#1E293B] transition-all"
                         />
                         <Search className="w-5 h-5 text-cyan-500 absolute left-4 top-1/2 -translate-y-1/2" />
                         <button 
@@ -98,9 +98,9 @@ export default function HistoryPage() {
                         </div>
                         <div className="flex-1">
                             <h3 className="font-black text-slate-900 text-xl mb-2">Giao dịch thành công!</h3>
-                            <p className="text-slate-700 font-medium mb-3">{result.message}</p>
-                            <div className="inline-flex items-center gap-2 px-4 py-2 bg-white border-[3px] border-slate-900 rounded-lg shadow-[2px_2px_0px_0px_#1E293B]">
-                                <span className="text-xs font-bold text-slate-600">Mã tham chiếu:</span>
+                            <p className="text-[var(--muted)] font-medium mb-3">{result.message}</p>
+                            <div className="inline-flex items-center gap-2 px-4 py-2 bg-[var(--surface)] border-[3px] border-slate-900 rounded-lg shadow-[2px_2px_0px_0px_#1E293B]">
+                                <span className="text-xs font-bold text-[var(--muted)]">Mã tham chiếu:</span>
                                 <span className="font-mono font-black text-cyan-500">{result.code}</span>
                             </div>
                         </div>
@@ -120,14 +120,14 @@ export default function HistoryPage() {
                         </div>
                         <div className="flex-1">
                             <h3 className="font-black text-slate-900 text-xl mb-2">Không tìm thấy</h3>
-                            <p className="text-slate-700 font-medium">{error}</p>
-                            <p className="text-slate-500 text-sm mt-2">Vui lòng kiểm tra lại mã giao dịch hoặc liên hệ hỗ trợ</p>
+                            <p className="text-[var(--muted)] font-medium">{error}</p>
+                            <p className="text-[var(--muted)] text-sm mt-2">Vui lòng kiểm tra lại mã giao dịch hoặc liên hệ hỗ trợ</p>
                         </div>
                     </div>
                 </motion.div>
             )}
             
-            <div className="flex items-center justify-center gap-2 text-slate-500 text-sm font-medium">
+            <div className="flex items-center justify-center gap-2 text-[var(--muted)] text-sm font-medium">
                 <Clock className="w-4 h-4 text-cyan-500" />
                 <span>Dữ liệu được cập nhật theo thời gian thực</span>
             </div>

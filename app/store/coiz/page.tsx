@@ -60,11 +60,11 @@ function Row({ label, value, mono = false, highlight = false, onCopy, copied }: 
 }) {
   return (
     <div className="flex justify-between items-center">
-      <span className="text-slate-600 font-bold text-xs uppercase">{label}</span>
+      <span className="text-[var(--muted)] font-bold text-xs uppercase">{label}</span>
       <div className="flex items-center gap-2">
         <span className={`font-bold ${mono ? "font-mono" : ""} ${highlight ? "text-cyan-600" : "text-slate-800"}`}>{value}</span>
         {onCopy && (
-          <button onClick={onCopy} className="p-1.5 hover:bg-slate-100 rounded-lg transition-colors">
+          <button onClick={onCopy} className="p-1.5 hover:bg-[var(--secondary)] rounded-lg transition-colors">
             {copied ? <Check className="w-4 h-4 text-green-600" /> : <Copy className="w-4 h-4 text-slate-400" />}
           </button>
         )}
@@ -316,7 +316,7 @@ export default function StorePage() {
   const displayMcCode = mcOrder ? (mcPayosQrCode ? (extractPayosQrContent(mcPayosQrCode) ?? mcOrder.orderCode) : mcOrder.orderCode) : "";
 
   return (
-    <div className="min-h-screen bg-[#FFF9F5]">
+    <div className="min-h-screen bg-[var(--background)]">
 
       {/* Guide Modal */}
       <AnimatePresence>
@@ -335,7 +335,7 @@ export default function StorePage() {
               exit={{ opacity: 0, scale: 0.9, y: 20 }}
               className="relative w-full max-w-2xl clay-card overflow-hidden flex flex-col max-h-[90vh]"
             >
-              <div className="p-8 border-b border-slate-100 flex items-center justify-between bg-cyan-50/30">
+              <div className="p-8 border-b border-[var(--border-strong)] flex items-center justify-between bg-cyan-50/30">
                 <div className="flex items-center gap-3">
                   <div className="w-12 h-12 bg-cyan-500 border-[3px] border-slate-900 rounded-2xl flex items-center justify-center text-white shadow-[3px_3px_0px_0px_#1E293B]">
                     <HelpCircle className="w-7 h-7" />
@@ -347,7 +347,7 @@ export default function StorePage() {
                 </div>
                 <button 
                   onClick={() => setShowGuide(false)}
-                  className="p-3 hover:bg-white rounded-2xl transition-all shadow-sm group"
+                  className="p-3 hover:bg-[var(--surface)] rounded-2xl transition-all shadow-sm group"
                 >
                   <X className="w-6 h-6 text-slate-400 group-hover:text-cyan-600 transition-colors" />
                 </button>
@@ -360,7 +360,7 @@ export default function StorePage() {
                     <h3 className="text-lg font-black text-slate-800 uppercase italic tracking-tighter">Cách 1: Sử dụng Lệnh Bot</h3>
                   </div>
                   <div className="clay-card p-6 space-y-4">
-                    <p className="text-slate-600 leading-relaxed font-medium">Dùng lệnh <code className="text-lg font-black text-cyan-600">/id</code> tại GumballZ Bot.</p>
+                    <p className="text-[var(--muted)] leading-relaxed font-medium">Dùng lệnh <code className="text-lg font-black text-cyan-600">/id</code> tại GumballZ Bot.</p>
                   </div>
                 </div>
                 <div className="space-y-4">
@@ -368,7 +368,7 @@ export default function StorePage() {
                     <span className="flex items-center justify-center w-8 h-8 rounded-full bg-cyan-500 text-white font-black text-sm border-2 border-slate-900">2</span>
                     <h3 className="text-lg font-black text-slate-800 uppercase italic tracking-tighter">Cách 2: Cài đặt Thủ công</h3>
                   </div>
-                  <p className="text-slate-600 text-sm">Bật <b>Developer Mode</b> trong Discord &rarr; Phải chuột vào tên bạn &rarr; <b>Sao chép ID</b>.</p>
+                  <p className="text-[var(--muted)] text-sm">Bật <b>Developer Mode</b> trong Discord &rarr; Phải chuột vào tên bạn &rarr; <b>Sao chép ID</b>.</p>
                 </div>
               </div>
             </motion.div>
@@ -376,11 +376,11 @@ export default function StorePage() {
         )}
       </AnimatePresence>
 
-      <div className="px-5 pb-20 pt-28 md:px-8">
+      <div className="px-5 pb-20 pt-6 md:px-8">
         <div className="container mx-auto max-w-6xl">
           <div className="mb-7 flex flex-wrap items-center justify-between gap-3">
-            <Link href="/store" className="inline-flex min-h-11 items-center gap-2 border-[3px] border-slate-900 bg-white px-4 font-black shadow-[3px_3px_0_#111217] transition hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"><ArrowRight className="rotate-180" size={17}/> Quay lại cửa hàng</Link>
-            <span className="border-2 border-black bg-[#7FE7D6] px-3 py-2 text-xs font-black">NẠP NHANH · KHÔNG CẦN ĐĂNG NHẬP</span>
+            <Link href="/store" className="inline-flex min-h-11 items-center gap-2 border-[3px] border-slate-900 bg-[var(--surface)] px-4 font-black shadow-[var(--elevation-card)] transition hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"><ArrowRight className="rotate-180" size={17}/> Quay lại cửa hàng</Link>
+            <span className="border border-[var(--border-strong)] bg-[var(--primary-light)] px-3 py-2 text-xs font-black">NẠP NHANH · KHÔNG CẦN ĐĂNG NHẬP</span>
           </div>
           
           {/* Header & Tabs */}
@@ -388,7 +388,7 @@ export default function StorePage() {
             <h1 className="text-4xl md:text-6xl font-black text-slate-900 mb-4">
               Nạp <span className="text-cyan-500">dịch vụ</span>
             </h1>
-            <p className="mx-auto mb-7 max-w-2xl text-sm font-semibold leading-6 text-slate-600">Chọn Discord để nạp Coiz vào tài khoản Discord GumballZ bằng ID Discord, hoặc Minecraft để nạp xu bằng tên người chơi. Không cần tạo tài khoản website.</p>
+            <p className="mx-auto mb-7 max-w-2xl text-sm font-semibold leading-6 text-[var(--muted)]">Chọn Discord để nạp Coiz vào tài khoản Discord GumballZ bằng ID Discord, hoặc Minecraft để nạp xu bằng tên người chơi. Không cần tạo tài khoản website.</p>
             
             <div className="mx-auto flex w-full max-w-xl flex-col justify-center gap-2 border-[3px] border-slate-900 bg-slate-200/50 p-2 shadow-[4px_4px_0px_0px_#1E293B] sm:w-fit sm:flex-row sm:gap-3">
               <button 
@@ -396,7 +396,7 @@ export default function StorePage() {
                 className={`flex flex-1 items-center justify-center gap-2 border-2 border-transparent px-3 py-3 text-center text-xs font-black transition-all sm:px-5 sm:text-sm ${
                   activeTab === "discord" 
                   ? "bg-cyan-500 text-white shadow-[2px_2px_0px_0px_#1E293B]" 
-                  : "text-slate-600 hover:text-slate-900"
+                  : "text-[var(--muted)] hover:text-slate-900"
                 }`}
               >
                 <MessageSquare className="w-4 h-4" /> Nạp Coiz Discord
@@ -406,7 +406,7 @@ export default function StorePage() {
                 className={`flex flex-1 items-center justify-center gap-2 border-2 border-transparent px-3 py-3 text-center text-xs font-black transition-all sm:px-5 sm:text-sm ${
                   activeTab === "minecraft" 
                   ? "bg-cyan-500 text-white shadow-[2px_2px_0px_0px_#1E293B]" 
-                  : "text-slate-600 hover:text-slate-900"
+                  : "text-[var(--muted)] hover:text-slate-900"
                 }`}
               >
                 <Gamepad2 className="w-4 h-4" /> Minecraft Nạp Xu
@@ -431,18 +431,18 @@ export default function StorePage() {
                     <h2 className="text-2xl font-bold text-slate-900 mb-8 flex items-center gap-3">
                       <Settings className="w-6 h-6 text-cyan-500" /> Nạp Coiz cho Discord
                     </h2>
-                    <p className="-mt-5 mb-6 text-sm font-semibold leading-6 text-slate-600">Coiz sẽ được cộng vào tài khoản Discord GumballZ có ID bạn nhập bên dưới. Bạn chỉ cần ID Discord, không cần đăng nhập website.</p>
+                    <p className="-mt-5 mb-6 text-sm font-semibold leading-6 text-[var(--muted)]">Coiz sẽ được cộng vào tài khoản Discord GumballZ có ID bạn nhập bên dưới. Bạn chỉ cần ID Discord, không cần đăng nhập website.</p>
                     <div className="grid md:grid-cols-2 gap-8 text-left">
                       <div className="space-y-4">
                         <div className="flex items-center justify-between ml-1">
-                          <label className="text-sm font-bold text-slate-700">ID Discord (17–20 chữ số)</label>
+                          <label className="text-sm font-bold text-[var(--muted)]">ID Discord (17–20 chữ số)</label>
                           <button onClick={() => setShowGuide(true)} className="text-[10px] font-black uppercase text-cyan-600 flex items-center gap-1"><HelpCircle className="w-3 h-3" /> Hướng dẫn</button>
                         </div>
-                        <input type="text" inputMode="numeric" value={discordId} onChange={(e) => setDiscordId(e.target.value)} placeholder="Nhập ID dạng số" className="w-full bg-slate-50 border-[3px] border-slate-900 rounded-2xl px-6 py-4 focus:border-cyan-500 outline-none text-slate-900 font-mono shadow-[3px_3px_0px_0px_#1E293B]" />
+                        <input type="text" inputMode="numeric" value={discordId} onChange={(e) => setDiscordId(e.target.value)} placeholder="Nhập ID dạng số" className="w-full bg-[var(--secondary)] border-[3px] border-slate-900 rounded-2xl px-6 py-4 focus:border-cyan-500 outline-none text-slate-900 font-mono shadow-[3px_3px_0px_0px_#1E293B]" />
                       </div>
                       <div className="space-y-4">
-                        <label className="text-sm font-bold text-slate-700 ml-1">Số Tiền (VND)</label>
-                        <input type="number" value={discordAmount} onChange={(e) => setDiscordAmount(e.target.value)} placeholder="Nhập số tiền..." className="w-full bg-slate-50 border-[3px] border-slate-900 rounded-2xl px-6 py-4 focus:border-cyan-500 outline-none text-slate-900 font-bold shadow-[3px_3px_0px_0px_#1E293B]" />
+                        <label className="text-sm font-bold text-[var(--muted)] ml-1">Số Tiền (VND)</label>
+                        <input type="number" value={discordAmount} onChange={(e) => setDiscordAmount(e.target.value)} placeholder="Nhập số tiền..." className="w-full bg-[var(--secondary)] border-[3px] border-slate-900 rounded-2xl px-6 py-4 focus:border-cyan-500 outline-none text-slate-900 font-bold shadow-[3px_3px_0px_0px_#1E293B]" />
                         <div className="grid grid-cols-4 gap-2">
                           {predefinedAmounts.map(item => (
                             <button key={item.value} onClick={() => setDiscordAmount(item.value)} className="py-2 rounded-xl border-2 border-slate-900 text-xs font-bold hover:bg-cyan-50 transition-all">{item.label}</button>
@@ -458,7 +458,7 @@ export default function StorePage() {
                 <div className="lg:col-span-4 space-y-6">
                   <div className="clay-card p-8">
                     <h3 className="font-bold mb-6 flex items-center gap-2"><CheckCircle2 className="w-5 h-5 text-cyan-500" /> Discord Box</h3>
-                    <p className="text-xs text-slate-500 leading-relaxed">Coiz được nạp cho tài khoản Discord GumballZ theo ID Discord bạn cung cấp, dùng để mua script VIP và đặc quyền trong server.</p>
+                    <p className="text-xs text-[var(--muted)] leading-relaxed">Coiz được nạp cho tài khoản Discord GumballZ theo ID Discord bạn cung cấp, dùng để mua script VIP và đặc quyền trong server.</p>
                   </div>
                 </div>
               </motion.div>
@@ -477,23 +477,23 @@ export default function StorePage() {
                     <div className="lg:col-span-8 space-y-6">
                       <div className="clay-card p-8">
                         <h2 className="text-xl font-black flex items-center gap-2 mb-2"><User className="w-5 h-5 text-cyan-500" /> Tên người chơi Minecraft</h2>
-                        <p className="mb-5 text-sm font-semibold leading-6 text-slate-600">Dùng tên nhân vật nhận xu, dài 3–16 ký tự. Không cần đăng nhập tài khoản website.</p>
-                        <input type="text" value={mcPlayerName} onChange={(e) => setMcPlayerName(e.target.value)} placeholder="Steve..." className="w-full bg-slate-50 border-[3px] border-slate-900 rounded-2xl px-6 py-4 focus:border-cyan-500 outline-none font-mono font-bold text-lg shadow-[3px_3px_0px_0px_#1E293B]" />
+                        <p className="mb-5 text-sm font-semibold leading-6 text-[var(--muted)]">Dùng tên nhân vật nhận xu, dài 3–16 ký tự. Không cần đăng nhập tài khoản website.</p>
+                        <input type="text" value={mcPlayerName} onChange={(e) => setMcPlayerName(e.target.value)} placeholder="Steve..." className="w-full bg-[var(--secondary)] border-[3px] border-slate-900 rounded-2xl px-6 py-4 focus:border-cyan-500 outline-none font-mono font-bold text-lg shadow-[3px_3px_0px_0px_#1E293B]" />
                       </div>
                       <div className="clay-card p-8">
                         <h2 className="text-xl font-black flex items-center gap-2 mb-6"><Coins className="w-5 h-5 text-cyan-500" /> Gói Nạp Minecraft</h2>
                         <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-6">
                           {MC_PACKAGES.map(pkg => (
-                            <button key={pkg.id} onClick={() => { setMcSelectedPkg(pkg); setMcUseCustom(false); }} className={`p-4 rounded-2xl border-[3px] border-slate-900 text-left transition-all ${!mcUseCustom && mcSelectedPkg?.id === pkg.id ? "bg-cyan-500 text-white shadow-[4px_4px_0px_0px_#1E293B]" : "bg-white text-slate-700 shadow-[2px_2px_0px_0px_#1E293B]"}`}>
+                            <button key={pkg.id} onClick={() => { setMcSelectedPkg(pkg); setMcUseCustom(false); }} className={`p-4 rounded-2xl border-[3px] border-slate-900 text-left transition-all ${!mcUseCustom && mcSelectedPkg?.id === pkg.id ? "bg-cyan-500 text-white shadow-[4px_4px_0px_0px_#1E293B]" : "bg-[var(--surface)] text-[var(--muted)] shadow-[2px_2px_0px_0px_#1E293B]"}`}>
                               <div className="font-black">{pkg.label}</div>
                               <div className="text-xs font-bold opacity-80">{pkg.xu.toLocaleString()} xu</div>
                             </button>
                           ))}
-                          <button onClick={() => { setMcUseCustom(true); setMcSelectedPkg(null); }} className={`p-4 rounded-2xl border-[3px] border-slate-900 text-left transition-all ${mcUseCustom ? "bg-cyan-500 text-white shadow-[4px_4px_0px_0px_#1E293B]" : "bg-white text-slate-700 shadow-[2px_2px_0px_0px_#1E293B]"}`}>
+                          <button onClick={() => { setMcUseCustom(true); setMcSelectedPkg(null); }} className={`p-4 rounded-2xl border-[3px] border-slate-900 text-left transition-all ${mcUseCustom ? "bg-cyan-500 text-white shadow-[4px_4px_0px_0px_#1E293B]" : "bg-[var(--surface)] text-[var(--muted)] shadow-[2px_2px_0px_0px_#1E293B]"}`}>
                             <div className="font-black">Tùy chỉnh</div>
                           </button>
                         </div>
-                        {mcUseCustom && <input type="number" value={mcCustomAmount} onChange={(e) => setMcCustomAmount(e.target.value)} placeholder="Nhập VND..." className="w-full bg-slate-50 border-[3px] border-slate-900 rounded-2xl px-6 py-4 focus:border-cyan-500 outline-none font-bold text-xl shadow-[3px_3px_0px_0px_#1E293B]" />}
+                        {mcUseCustom && <input type="number" value={mcCustomAmount} onChange={(e) => setMcCustomAmount(e.target.value)} placeholder="Nhập VND..." className="w-full bg-[var(--secondary)] border-[3px] border-slate-900 rounded-2xl px-6 py-4 focus:border-cyan-500 outline-none font-bold text-xl shadow-[3px_3px_0px_0px_#1E293B]" />}
                         <button onClick={handleMcSubmit} disabled={loading} className="clay-button w-full mt-8 !py-5 !text-xl flex items-center justify-center gap-3">
                           {loading ? <Loader2 className="animate-spin" /> : "TIẾP TỤC"} <ArrowRight className="w-6 h-6" />
                         </button>
@@ -501,12 +501,12 @@ export default function StorePage() {
                     </div>
                     <div className="lg:col-span-4 space-y-6">
                       <div className="clay-card p-6">
-                        <h3 className="font-black text-sm uppercase flex items-center gap-2 mb-4"><Star className="w-5 h-5 text-[#3BA7F2]" /> Auto-Rank</h3>
+                        <h3 className="font-black text-sm uppercase flex items-center gap-2 mb-4"><Star className="w-5 h-5 text-[var(--primary)]" /> Auto-Rank</h3>
                         <div className="space-y-3">
                           {MC_AUTO_RANKS.map(r => (
                             <div key={r.rank} className="flex justify-between text-xs font-bold">
                               <span style={{ color: r.color }}>{r.rank}</span>
-                              <span className="text-slate-500">{fmtVnd(r.vnd)}</span>
+                              <span className="text-[var(--muted)]">{fmtVnd(r.vnd)}</span>
                             </div>
                           ))}
                         </div>
@@ -527,21 +527,21 @@ export default function StorePage() {
                     <div className="grid md:grid-cols-2 gap-6">
                       <div className="clay-card p-6 space-y-4">
                         <img src={mcOrder.qrUrl} alt="Mã QR thanh toán Minecraft" className="w-full border-2 border-slate-900 rounded-xl" />
-                        <button onClick={handleDownloadQR} className="w-full py-2 bg-slate-100 border-2 border-slate-900 rounded-xl font-bold text-xs shadow-[2px_2px_0px_0px_#1E293B]">TẢI QR</button>
+                        <button onClick={handleDownloadQR} className="w-full py-2 bg-[var(--secondary)] border-2 border-slate-900 rounded-xl font-bold text-xs shadow-[2px_2px_0px_0px_#1E293B]">TẢI QR</button>
                       </div>
                       <div className="clay-card p-6 space-y-4">
                         <h3 className="font-black text-sm">THÔNG TIN CHUYỂN KHOẢN</h3>
-                        {mcPayosUrl && <div className="border-[3px] border-slate-900 bg-[#7FE7D6] p-4 shadow-[3px_3px_0_#1e293b]"><p className="text-sm font-black">Thanh toán tự động qua payOS</p><button type="button" onClick={() => location.assign(mcPayosUrl)} className="clay-button mt-3 w-full">Mở payOS để thanh toán <ExternalLink size={15}/></button></div>}
+                        {mcPayosUrl && <div className="border-[3px] border-slate-900 bg-[var(--primary-light)] p-4 shadow-[3px_3px_0_#1e293b]"><p className="text-sm font-black">Thanh toán tự động qua payOS</p><button type="button" onClick={() => location.assign(mcPayosUrl)} className="clay-button mt-3 w-full">Mở payOS để thanh toán <ExternalLink size={15}/></button></div>}
                         {!mcPayosUrl && <button type="button" onClick={() => void requestMcPayosLink()} disabled={mcPayosLoading} className="clay-button w-full disabled:opacity-60">{mcPayosLoading ? <>Đang kết nối payOS… <Loader2 className="w-4 h-4 animate-spin" /></> : <>Thanh toán qua PayOS (tự động xác nhận) <ExternalLink size={15} /></>}</button>}
-                        {mcPayosError && <p role="status" className="border-2 border-[#0B3D91] bg-[#E8F6FF] p-3 text-xs font-bold">{mcPayosError}</p>}
+                        {mcPayosError && <p role="status" className="border-2 border-[var(--border-strong)] bg-[var(--background)] p-3 text-xs font-bold">{mcPayosError}</p>}
                         <div className="space-y-3">
                           <Row label="Ngân hàng" value={mcOrder.bankId} />
                           <Row label="Số tài khoản" value={mcOrder.accountNo} mono onCopy={() => handleCopy(mcOrder.accountNo, "acc")} copied={copied === "acc"} />
                           <Row label="Nội dung" value={displayMcCode} mono highlight onCopy={() => handleCopy(displayMcCode, "code")} copied={copied === "code"} />
-                          {mcPayosQrCode && <p className="text-xs font-semibold text-slate-600">Mã CS… ở đầu là mã đối soát payOS tự thêm vào — vẫn là đơn này, cứ chuyển đúng nội dung trên là được.</p>}
+                          {mcPayosQrCode && <p className="text-xs font-semibold text-[var(--muted)]">Mã CS… ở đầu là mã đối soát payOS tự thêm vào — vẫn là đơn này, cứ chuyển đúng nội dung trên là được.</p>}
                         </div>
                         <div className="text-xs text-red-600 font-bold bg-red-50 p-3 rounded-xl border-2 border-red-200">Hãy nhập ĐÚNG nội dung để hệ thống tự động cộng xu!</div>
-                        {mcReviewRequested ? <p role="status" className="border-[3px] border-slate-900 bg-[#E8F6FF] p-3 text-sm font-bold">Đang chờ Admin duyệt. Xu sẽ được cấp sau khi xác nhận tiền vào.</p> : <button type="button" disabled={mcReviewBusy} onClick={() => void requestMinecraftReview()} className="clay-button w-full disabled:opacity-60">{mcReviewBusy ? "Đang gửi yêu cầu…" : "Đã chuyển khoản ngân hàng khác — nhờ Admin duyệt"}</button>}
+                        {mcReviewRequested ? <p role="status" className="border-[3px] border-slate-900 bg-[var(--background)] p-3 text-sm font-bold">Đang chờ Admin duyệt. Xu sẽ được cấp sau khi xác nhận tiền vào.</p> : <button type="button" disabled={mcReviewBusy} onClick={() => void requestMinecraftReview()} className="clay-button w-full disabled:opacity-60">{mcReviewBusy ? "Đang gửi yêu cầu…" : "Đã chuyển khoản ngân hàng khác — nhờ Admin duyệt"}</button>}
                         {mcReviewMessage && <p role="status" className="text-xs font-bold">{mcReviewMessage}</p>}
                       </div>
                     </div>

@@ -261,7 +261,7 @@ function PaymentCard() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FFF9F5] pt-28 pb-20 px-6">
+    <div className="min-h-screen bg-[var(--background)] pt-6 pb-20 px-6">
       <div className="container mx-auto max-w-7xl">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -285,7 +285,7 @@ function PaymentCard() {
                     </div>
                     <div>
                       <h2 className="text-2xl font-black text-slate-900 mb-2">Thanh toán thành công!</h2>
-                      <p className="text-slate-600 font-medium">Hệ thống đã xác nhận giao dịch của bạn</p>
+                      <p className="text-[var(--muted)] font-medium">Hệ thống đã xác nhận giao dịch của bạn</p>
                     </div>
 
                     {generatedKey && (
@@ -294,7 +294,7 @@ function PaymentCard() {
                           <Key className="w-5 h-5" /> VIP Key của bạn
                         </div>
                         <div className="flex items-center gap-3">
-                          <div className="min-w-0 flex-grow break-all bg-slate-100 border-[3px] border-slate-900 p-4 rounded-xl font-mono text-lg font-black text-slate-900 shadow-[2px_2px_0px_0px_#1E293B]">
+                          <div className="min-w-0 flex-grow break-all bg-[var(--secondary)] border-[3px] border-slate-900 p-4 rounded-xl font-mono text-lg font-black text-slate-900 shadow-[2px_2px_0px_0px_#1E293B]">
                             {generatedKey}
                           </div>
                           <button
@@ -304,7 +304,7 @@ function PaymentCard() {
                             {copied === "gen-key" ? <Check /> : <Copy />}
                           </button>
                         </div>
-                        <p className="text-xs text-slate-500 font-bold">Copy và dán vào Mod Menu để kích hoạt</p>
+                        <p className="text-xs text-[var(--muted)] font-bold">Copy và dán vào Mod Menu để kích hoạt</p>
 
                       </div>
                     )}
@@ -318,7 +318,7 @@ function PaymentCard() {
                       <CreditCard className="w-5 h-5 text-cyan-500" />
                       Mã QR Thanh Toán
                     </h3>
-                    <p className="text-center text-xs font-black uppercase tracking-wide text-[#0B3D91]">{payosQrCode && selectedBank.automatic !== false ? "QR payOS · xác nhận tự động" : "QR chuyển khoản ngân hàng"}</p>
+                    <p className="text-center text-xs font-black uppercase tracking-wide text-[var(--primary)]">{payosQrCode && selectedBank.automatic !== false ? "QR payOS · xác nhận tự động" : "QR chuyển khoản ngân hàng"}</p>
                     <motion.div
                       className="relative"
                       initial={{ scale: 0.9, opacity: 0 }}
@@ -326,7 +326,7 @@ function PaymentCard() {
                       transition={{ duration: 0.3 }}
                     >
                       <div
-                        className={`p-4 bg-white border-[3px] border-slate-900 rounded-2xl shadow-[4px_4px_0px_0px_#1E293B] hover:shadow-[2px_2px_0px_0px_#1E293B] hover:translate-x-[2px] hover:translate-y-[2px] transition-all cursor-pointer ${isExpired ? "opacity-20 grayscale" : ""}`}
+                        className={`p-4 bg-[var(--surface)] border-[3px] border-slate-900 rounded-2xl shadow-[4px_4px_0px_0px_#1E293B] hover:shadow-[2px_2px_0px_0px_#1E293B] hover:translate-x-[2px] hover:translate-y-[2px] transition-all cursor-pointer ${isExpired ? "opacity-20 grayscale" : ""}`}
                       >
                         <img src={qrUrl} alt="QR" className="mx-auto aspect-square w-full max-w-[360px] object-contain" />
                       </div>
@@ -348,7 +348,7 @@ function PaymentCard() {
                         onClick={handleDownloadQR}
                         whileHover={{ scale: 1.02, y: -2 }}
                         whileTap={{ scale: 0.98 }}
-                        className="w-full py-3 bg-slate-100 border-[3px] border-slate-900 rounded-xl font-bold text-slate-900 shadow-[3px_3px_0px_0px_#1E293B] hover:shadow-[2px_2px_0px_0px_#1E293B] hover:translate-x-px hover:translate-y-px transition-all flex items-center justify-center gap-2"
+                        className="w-full py-3 bg-[var(--secondary)] border-[3px] border-slate-900 rounded-xl font-bold text-slate-900 shadow-[3px_3px_0px_0px_#1E293B] hover:shadow-[2px_2px_0px_0px_#1E293B] hover:translate-x-px hover:translate-y-px transition-all flex items-center justify-center gap-2"
                       >
                         <Download className="w-4 h-4" />
                         Tải mã QR
@@ -360,13 +360,13 @@ function PaymentCard() {
 {status !== "success" && (
             <div className="grid min-w-0 gap-3 border-t-2 border-dashed border-slate-300 pt-4 sm:grid-cols-2 ">
               <div className="min-w-0">
-                <p className="text-[10px] font-black uppercase tracking-wide text-slate-600">Số tiền thanh toán</p>
-                <p className="break-words text-xl font-black leading-tight text-[#0B3D91]">{formattedAmount}</p>
+                <p className="text-[10px] font-black uppercase tracking-wide text-[var(--muted)]">Số tiền thanh toán</p>
+                <p className="break-words text-xl font-black leading-tight text-[var(--primary)]">{formattedAmount}</p>
               </div>
               {timeLeft !== null && (
                 <div className="flex min-w-0 items-center gap-2 sm:justify-self-end">
-                  <Clock className={`h-4 w-4 ${timeLeft < 60 ? "animate-pulse text-red-600" : "text-[#0B3D91]"}`} />
-                  <div><p className="text-[10px] font-bold text-slate-600">Hết hạn sau</p><p className="font-mono text-lg font-black leading-tight">{formatTime(timeLeft)}</p></div>
+                  <Clock className={`h-4 w-4 ${timeLeft < 60 ? "animate-pulse text-red-600" : "text-[var(--primary)]"}`} />
+                  <div><p className="text-[10px] font-bold text-[var(--muted)]">Hết hạn sau</p><p className="font-mono text-lg font-black leading-tight">{formatTime(timeLeft)}</p></div>
                 </div>
               )}
                         </div>
@@ -381,23 +381,23 @@ function PaymentCard() {
                   Thông Tin Chuyển Khoản
                 </h3>
 
-                {payosCheckoutUrl && selectedBank.automatic !== false && <div className="border-[3px] border-slate-900 bg-[#7FE7D6] p-4 shadow-[4px_4px_0_#1e293b]"><p className="text-sm font-black">Thanh toán tự động qua payOS</p><p className="mt-1 text-xs font-semibold">PayOS hỗ trợ chuyển khoản Napas 24/7 và tự xác nhận giao dịch.</p><button type="button" onClick={() => location.assign(payosCheckoutUrl)} className="clay-button mt-3 w-full">Mở trang thanh toán payOS <ExternalLink size={16}/></button></div>}
+                {payosCheckoutUrl && selectedBank.automatic !== false && <div className="border-[3px] border-slate-900 bg-[var(--primary-light)] p-4 shadow-[4px_4px_0_#1e293b]"><p className="text-sm font-black">Thanh toán tự động qua payOS</p><p className="mt-1 text-xs font-semibold">PayOS hỗ trợ chuyển khoản Napas 24/7 và tự xác nhận giao dịch.</p><button type="button" onClick={() => location.assign(payosCheckoutUrl)} className="clay-button mt-3 w-full">Mở trang thanh toán payOS <ExternalLink size={16}/></button></div>}
                 {!payosCheckoutUrl && method === "Banking" && selectedBank.automatic !== false && <button type="button" onClick={() => void requestPayosLink()} disabled={payosLoading} className="clay-button w-full disabled:opacity-60">{payosLoading ? <>Đang kết nối payOS… <Loader2 className="w-4 h-4 animate-spin" /></> : <>Thanh toán qua PayOS (tự động xác nhận) <ExternalLink size={16} /></>}</button>}
-                {payosError && <p role="status" className="border-2 border-[#0B3D91] bg-[#E8F6FF] p-3 text-xs font-bold">{payosError} Bạn vẫn có thể chuyển khoản theo thông tin bên dưới.</p>}
+                {payosError && <p role="status" className="border-2 border-[var(--border-strong)] bg-[var(--background)] p-3 text-xs font-bold">{payosError} Bạn vẫn có thể chuyển khoản theo thông tin bên dưới.</p>}
 
                 <div className="min-w-0 space-y-4">
-                  {banks.length > 1 && <select aria-label="Chọn tài khoản nhận tiền" value={selectedBank.account} onChange={(event) => { const bank = banks.find((item) => item.account === event.target.value); if (bank) setSelectedBank({ ...bank, note: bank.note || "", automatic: bank.automatic !== false }); }} className="w-full border-[3px] border-slate-900 bg-white p-3 font-bold">{banks.map((bank) => <option key={`${bank.id}-${bank.account}`} value={bank.account}>{bank.id} · {bank.account} · {bank.name}</option>)}</select>}{selectedBank.note && <p className="border-2 border-cyan-300 bg-cyan-50 p-3 text-sm font-semibold">{selectedBank.note}</p>}<p className="text-xs font-black uppercase">{selectedBank.automatic === false ? "Tài khoản này cần admin đối chiếu thủ công" : "Giao dịch tự động"}</p><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                    <div className="min-w-0 border-2 border-slate-200 bg-white px-3 py-2"><DetailRow label="Ngân hàng" value={selectedBank.id} stacked /></div>
+                  {banks.length > 1 && <select aria-label="Chọn tài khoản nhận tiền" value={selectedBank.account} onChange={(event) => { const bank = banks.find((item) => item.account === event.target.value); if (bank) setSelectedBank({ ...bank, note: bank.note || "", automatic: bank.automatic !== false }); }} className="w-full border-[3px] border-slate-900 bg-[var(--surface)] p-3 font-bold">{banks.map((bank) => <option key={`${bank.id}-${bank.account}`} value={bank.account}>{bank.id} · {bank.account} · {bank.name}</option>)}</select>}{selectedBank.note && <p className="border-2 border-cyan-300 bg-cyan-50 p-3 text-sm font-semibold">{selectedBank.note}</p>}<p className="text-xs font-black uppercase">{selectedBank.automatic === false ? "Tài khoản này cần admin đối chiếu thủ công" : "Giao dịch tự động"}</p><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                    <div className="min-w-0 border-2 border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2"><DetailRow label="Ngân hàng" value={selectedBank.id} stacked /></div>
 
-                    <div className="min-w-0 border-2 border-slate-200 bg-white px-3 py-2"><DetailRow label="Chủ tài khoản" value={selectedBank.name} stacked /></div>
-                  <div className="min-w-0 border-2 border-slate-200 bg-white px-3 py-2"><DetailRow
+                    <div className="min-w-0 border-2 border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2"><DetailRow label="Chủ tài khoản" value={selectedBank.name} stacked /></div>
+                  <div className="min-w-0 border-2 border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2"><DetailRow
                     label="Số tài khoản"
                     value={selectedBank.account}
                     onCopy={() => handleCopy(selectedBank.account, "acc")}
                     copied={copied === "acc"}
                     isMono stacked /></div>
                   </div>
-                  <div className="grid gap-3 border-t-2 border-dashed border-slate-200 pt-4 xl:grid-cols-[minmax(0,1fr)_minmax(260px,0.8fr)] xl:items-start">
+                  <div className="grid gap-3 border-t-2 border-dashed border-[var(--border-strong)] pt-4 xl:grid-cols-[minmax(0,1fr)_minmax(260px,0.8fr)] xl:items-start">
                     <div className="min-w-0">
                     <DetailRow
                       label="Nội dung CK"
@@ -407,7 +407,7 @@ function PaymentCard() {
                       copied={copied === "content"}
                       isMono
                     />
-                    {payosQrCode && selectedBank.automatic !== false && <p className="mt-2 text-xs font-semibold text-slate-600">Mã CS… ở đầu là mã đối soát payOS tự thêm vào — vẫn là đơn này, cứ chuyển đúng nội dung trên là được.</p>}
+                    {payosQrCode && selectedBank.automatic !== false && <p className="mt-2 text-xs font-semibold text-[var(--muted)]">Mã CS… ở đầu là mã đối soát payOS tự thêm vào — vẫn là đơn này, cứ chuyển đúng nội dung trên là được.</p>}
                     </div><div className="p-3 bg-red-50 border-2 border-red-200 rounded-xl">
                       <p className="text-xs text-red-700 font-bold flex items-center gap-2">
                         <AlertCircle className="w-4 h-4" />
@@ -418,14 +418,14 @@ function PaymentCard() {
                 </div>
 
                 <div className="text-center pt-4">
-                  <div className="inline-flex items-center gap-2 text-slate-700 font-bold">
+                  <div className="inline-flex items-center gap-2 text-[var(--muted)] font-bold">
                     <Loader2 className="w-5 h-5 animate-spin text-cyan-500" />
                     <span className="text-sm">Đang chờ thanh toán...</span>
                   </div>
                 </div>
 
                 {txId && method === "Banking" && !status.startsWith("success") && <div className="border-t-2 border-dashed border-slate-300 pt-4">
-                  {manualReviewRequested ? <div role="status" aria-live="polite" className="border-[3px] border-slate-900 bg-[#E8F6FF] p-4 shadow-[3px_3px_0_#1e293b]"><p className="font-black">Đang chờ Admin duyệt</p><p className="mt-1 text-sm font-semibold">Yêu cầu thanh toán của bạn đã được gửi. Đơn sẽ được xử lý sau khi Admin đối chiếu sao kê.</p></div> : <button type="button" disabled={manualReviewBusy} onClick={() => void requestManualReview()} className="clay-button mt-3 w-full disabled:opacity-60">{manualReviewBusy ? "Đang gửi yêu cầu…" : "Tôi đã chuyển khoản — yêu cầu Admin duyệt"}</button>}
+                  {manualReviewRequested ? <div role="status" aria-live="polite" className="border-[3px] border-slate-900 bg-[var(--background)] p-4 shadow-[3px_3px_0_#1e293b]"><p className="font-black">Đang chờ Admin duyệt</p><p className="mt-1 text-sm font-semibold">Yêu cầu thanh toán của bạn đã được gửi. Đơn sẽ được xử lý sau khi Admin đối chiếu sao kê.</p></div> : <button type="button" disabled={manualReviewBusy} onClick={() => void requestManualReview()} className="clay-button mt-3 w-full disabled:opacity-60">{manualReviewBusy ? "Đang gửi yêu cầu…" : "Tôi đã chuyển khoản — yêu cầu Admin duyệt"}</button>}
                   {manualReviewMessage && <p role="status" className="mt-2 text-sm font-bold">{manualReviewMessage}</p>}
                   {manualReviewRequested && <Link href="/account" className="mt-3 inline-flex items-center gap-1 text-sm font-black underline">Theo dõi trong tài khoản <ExternalLink size={14}/></Link>}
                 </div>}
@@ -439,7 +439,7 @@ function PaymentCard() {
         {/* Footer Note */}
         <div className="mt-8 text-center">
           <div className="clay-card inline-block px-6 py-3">
-            <p className="text-slate-500 text-xs font-mono">
+            <p className="text-[var(--muted)] text-xs font-mono">
               Transaction ID: <span className="text-slate-900 font-bold">{content}</span>
             </p>
           </div>
@@ -461,7 +461,7 @@ function DetailRow({ label, value, highlight = false, onCopy, copied, isMono = f
   return (
     <div className="space-y-1">
       <div className={`flex min-w-0 gap-2 ${stacked ? "flex-col items-start" : "items-center justify-between"}`}>
-        <span className="shrink-0 text-slate-600 text-xs font-bold uppercase">{label}</span>
+        <span className="shrink-0 text-[var(--muted)] text-xs font-bold uppercase">{label}</span>
         <div className={`flex min-w-0 items-center gap-2 ${stacked ? "w-full" : ""}`}>
           <span className={`min-w-0 break-all font-bold ${stacked ? "flex-1 text-left" : "text-right"} ${highlight ? "text-cyan-500" : "text-slate-900"} ${isMono ? "font-mono" : ""}`}>
             {value}
@@ -469,7 +469,7 @@ function DetailRow({ label, value, highlight = false, onCopy, copied, isMono = f
           {onCopy && (
             <button
               onClick={onCopy}
-              className="p-2 hover:bg-slate-100 rounded-lg transition-colors"
+              className="p-2 hover:bg-[var(--secondary)] rounded-lg transition-colors"
             >
               {copied ? <Check className="w-4 h-4 text-green-600" /> : <Copy className="w-4 h-4 text-slate-400" />}
             </button>
@@ -482,7 +482,7 @@ function DetailRow({ label, value, highlight = false, onCopy, copied, isMono = f
 
 export default function PaymentPage() {
   return <Suspense fallback={
-    <div className="min-h-screen bg-[#FFF9F5] flex items-center justify-center">
+    <div className="min-h-screen bg-[var(--background)] flex items-center justify-center">
       <div className="clay-card px-8 py-4">
         <div className="flex items-center gap-3">
           <Loader2 className="w-6 h-6 animate-spin text-cyan-500" />

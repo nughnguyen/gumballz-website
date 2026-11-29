@@ -31,13 +31,13 @@ function DetailRow({ label, value, highlight = false, onCopy, copied, isMono = f
   return (
     <div className="space-y-1">
       <div className="flex justify-between items-center">
-        <span className="text-slate-600 text-xs font-bold uppercase">{label}</span>
+        <span className="text-[var(--muted)] text-xs font-bold uppercase">{label}</span>
         <div className="flex items-center gap-2">
           <span className={`font-bold ${highlight ? "text-cyan-500" : "text-slate-900"} ${isMono ? "font-mono" : ""}`}>
             {value}
           </span>
           {onCopy && (
-            <button onClick={onCopy} className="p-2 hover:bg-slate-100 rounded-lg transition-colors">
+            <button onClick={onCopy} className="p-2 hover:bg-[var(--secondary)] rounded-lg transition-colors">
               {copied ? <Check className="w-4 h-4 text-green-600" /> : <Copy className="w-4 h-4 text-slate-400" />}
             </button>
           )}
@@ -206,11 +206,11 @@ function PayContent() {
   // ── No params ──────────────────────────────────────────────────────
   if (!orderId && !pluginCode) {
     return (
-      <div className="min-h-screen bg-[#FFF9F5] flex items-center justify-center px-4">
+      <div className="min-h-screen bg-[var(--background)] flex items-center justify-center px-4">
         <div className="clay-card p-10 text-center max-w-sm">
           <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
           <h2 className="text-2xl font-black text-slate-900 mb-2">Trang không hợp lệ</h2>
-          <p className="text-slate-500 mb-6">Dùng lệnh /napthe trong game để tạo đơn mới.</p>
+          <p className="text-[var(--muted)] mb-6">Dùng lệnh /napthe trong game để tạo đơn mới.</p>
           <Link href="/minecraft/store" className="clay-button flex items-center justify-center gap-2">
             <Coins className="w-4 h-4" /> Đến cửa hàng
           </Link>
@@ -222,7 +222,7 @@ function PayContent() {
   const isExpired = pollStatus === "expired";
 
   return (
-    <div className="min-h-screen bg-[#FFF9F5] pt-28 pb-20 px-6">
+    <div className="min-h-screen bg-[var(--background)] pt-6 pb-20 px-6">
       <div className="container mx-auto max-w-4xl">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
 
@@ -239,7 +239,7 @@ function PayContent() {
                 </motion.div>
                 <div>
                   <h2 className="text-2xl font-black text-slate-900 mb-2">Thanh toán thành công!</h2>
-                  <p className="text-slate-600 font-medium">Hệ thống đã xác nhận giao dịch của bạn</p>
+                  <p className="text-[var(--muted)] font-medium">Hệ thống đã xác nhận giao dịch của bạn</p>
                 </div>
 
                 {claimCode && (
@@ -248,7 +248,7 @@ function PayContent() {
                       <Coins className="w-5 h-5" /> Mã nhận xu của bạn
                     </div>
                     <div className="flex items-center gap-3">
-                      <div className="flex-grow bg-slate-100 border-[3px] border-slate-900 p-4 rounded-xl font-mono text-lg font-black text-slate-900 shadow-[2px_2px_0px_0px_#1E293B]">
+                      <div className="flex-grow bg-[var(--secondary)] border-[3px] border-slate-900 p-4 rounded-xl font-mono text-lg font-black text-slate-900 shadow-[2px_2px_0px_0px_#1E293B]">
                         {claimCode}
                       </div>
                       <button
@@ -260,10 +260,10 @@ function PayContent() {
                     </div>
                     <div className="bg-slate-900 rounded-xl p-3 text-center">
                       <code className="text-cyan-300 font-mono text-sm">
-                        /napthe redeem <span className="text-[#7FE7D6] font-black">{claimCode}</span>
+                        /napthe redeem <span className="text-[var(--primary)] font-black">{claimCode}</span>
                       </code>
                     </div>
-                    <p className="text-xs text-slate-500 font-bold text-center">Nhập lệnh trên vào chat trong game để nhận xu</p>
+                    <p className="text-xs text-[var(--muted)] font-bold text-center">Nhập lệnh trên vào chat trong game để nhận xu</p>
                   </div>
                 )}
 
@@ -300,7 +300,7 @@ function PayContent() {
                           animate={{ scale: 1, opacity: 1 }}
                           transition={{ duration: 0.3 }}
                         >
-                          <div className={`p-4 bg-white border-[3px] border-slate-900 rounded-2xl shadow-[4px_4px_0px_0px_#1E293B] hover:shadow-[2px_2px_0px_0px_#1E293B] hover:translate-x-[2px] hover:translate-y-[2px] transition-all cursor-pointer ${isExpired ? "opacity-20 grayscale" : ""}`}>
+                          <div className={`p-4 bg-[var(--surface)] border-[3px] border-slate-900 rounded-2xl shadow-[4px_4px_0px_0px_#1E293B] hover:shadow-[2px_2px_0px_0px_#1E293B] hover:translate-x-[2px] hover:translate-y-[2px] transition-all cursor-pointer ${isExpired ? "opacity-20 grayscale" : ""}`}>
                             <img src={qrUrl} alt="QR thanh toán" className="w-full h-auto object-contain" />
                           </div>
                           {isExpired && (
@@ -322,7 +322,7 @@ function PayContent() {
                             onClick={handleDownloadQR}
                             whileHover={{ scale: 1.02, y: -2 }}
                             whileTap={{ scale: 0.98 }}
-                            className="w-full py-3 bg-slate-100 border-[3px] border-slate-900 rounded-xl font-bold text-slate-900 shadow-[3px_3px_0px_0px_#1E293B] hover:shadow-[2px_2px_0px_0px_#1E293B] hover:translate-x-px hover:translate-y-px transition-all flex items-center justify-center gap-2"
+                            className="w-full py-3 bg-[var(--secondary)] border-[3px] border-slate-900 rounded-xl font-bold text-slate-900 shadow-[3px_3px_0px_0px_#1E293B] hover:shadow-[2px_2px_0px_0px_#1E293B] hover:translate-x-px hover:translate-y-px transition-all flex items-center justify-center gap-2"
                           >
                             <Download className="w-4 h-4" /> Tải mã QR
                           </motion.button>
@@ -343,9 +343,9 @@ function PayContent() {
                     Thông Tin Chuyển Khoản
                   </h3>
 
-                  {payosUrl && <div className="border-[3px] border-slate-900 bg-[#7FE7D6] p-4 shadow-[4px_4px_0_#1e293b]"><p className="text-sm font-black">Thanh toán tự động qua payOS</p><p className="mt-1 text-xs font-semibold">PayOS hỗ trợ chuyển khoản Napas 24/7 và tự xác nhận.</p><button type="button" onClick={() => location.assign(payosUrl)} className="clay-button mt-3 w-full">Mở payOS để thanh toán <ExternalLink size={15}/></button></div>}
+                  {payosUrl && <div className="border-[3px] border-slate-900 bg-[var(--primary-light)] p-4 shadow-[4px_4px_0_#1e293b]"><p className="text-sm font-black">Thanh toán tự động qua payOS</p><p className="mt-1 text-xs font-semibold">PayOS hỗ trợ chuyển khoản Napas 24/7 và tự xác nhận.</p><button type="button" onClick={() => location.assign(payosUrl)} className="clay-button mt-3 w-full">Mở payOS để thanh toán <ExternalLink size={15}/></button></div>}
                   {!payosUrl && !isExpired && <button type="button" onClick={() => void requestPayosLink()} disabled={payosLoading} className="clay-button w-full disabled:opacity-60">{payosLoading ? <>Đang kết nối payOS… <Loader2 className="w-4 h-4 animate-spin" /></> : <>Thanh toán qua PayOS (tự động xác nhận) <ExternalLink size={15} /></>}</button>}
-                  {payosError && <p role="status" className="border-2 border-[#0B3D91] bg-[#E8F6FF] p-3 text-xs font-bold">{payosError} Bạn vẫn có thể dùng thông tin chuyển khoản bên dưới.</p>}
+                  {payosError && <p role="status" className="border-2 border-[var(--border-strong)] bg-[var(--background)] p-3 text-xs font-bold">{payosError} Bạn vẫn có thể dùng thông tin chuyển khoản bên dưới.</p>}
                   <div className="space-y-4">
                     <DetailRow label="Ngân hàng"     value={bank.id}      />
                     <DetailRow label="Chủ tài khoản" value={bank.name}    />
@@ -357,7 +357,7 @@ function PayContent() {
                       isMono
                     />
 
-                    <div className="border-t-2 border-dashed border-slate-200 pt-4">
+                    <div className="border-t-2 border-dashed border-[var(--border-strong)] pt-4">
                       <DetailRow
                         label="Nội dung CK"
                         value={displayCode}
@@ -366,7 +366,7 @@ function PayContent() {
                         copied={copied === "code"}
                         isMono
                       />
-                      {payosQrCode && <p className="mt-2 text-xs font-semibold text-slate-600">Mã CS… ở đầu là mã đối soát payOS tự thêm vào — vẫn là đơn này, cứ chuyển đúng nội dung trên là được.</p>}
+                      {payosQrCode && <p className="mt-2 text-xs font-semibold text-[var(--muted)]">Mã CS… ở đầu là mã đối soát payOS tự thêm vào — vẫn là đơn này, cứ chuyển đúng nội dung trên là được.</p>}
                       <div className="mt-2 p-3 bg-red-50 border-2 border-red-200 rounded-xl">
                         <p className="text-xs text-red-700 font-bold flex items-center gap-2">
                           <AlertCircle className="w-4 h-4" />
@@ -375,7 +375,7 @@ function PayContent() {
                       </div>
                     </div>
 
-                    {manualReviewRequested ? <p role="status" className="border-[3px] border-slate-900 bg-[#E8F6FF] p-3 text-sm font-bold">Đang chờ Admin duyệt. Mã nhận xu sẽ xuất hiện sau khi thanh toán được xác nhận.</p> : <button type="button" disabled={manualReviewBusy} onClick={() => void requestManualReview()} className="clay-button w-full disabled:opacity-60">{manualReviewBusy ? "Đang gửi yêu cầu…" : "Đã chuyển khoản ngân hàng khác — nhờ Admin duyệt"}</button>}
+                    {manualReviewRequested ? <p role="status" className="border-[3px] border-slate-900 bg-[var(--background)] p-3 text-sm font-bold">Đang chờ Admin duyệt. Mã nhận xu sẽ xuất hiện sau khi thanh toán được xác nhận.</p> : <button type="button" disabled={manualReviewBusy} onClick={() => void requestManualReview()} className="clay-button w-full disabled:opacity-60">{manualReviewBusy ? "Đang gửi yêu cầu…" : "Đã chuyển khoản ngân hàng khác — nhờ Admin duyệt"}</button>}
                     {manualReviewMessage && <p role="status" className="text-xs font-bold">{manualReviewMessage}</p>}
                   </div>
 
@@ -386,7 +386,7 @@ function PayContent() {
                         <span className="text-sm">Đơn hàng đã hết hạn. Tạo lại trong game!</span>
                       </div>
                     ) : (
-                      <div className="inline-flex items-center gap-2 text-slate-700 font-bold">
+                      <div className="inline-flex items-center gap-2 text-[var(--muted)] font-bold">
                         <Loader2 className="w-5 h-5 animate-spin text-cyan-500" />
                         <span className="text-sm">Đang chờ thanh toán...</span>
                       </div>
@@ -421,7 +421,7 @@ function PayContent() {
         {/* Footer */}
         <div className="mt-8 text-center">
           <div className="clay-card inline-block px-6 py-3">
-            <p className="text-slate-500 text-xs font-mono">
+            <p className="text-[var(--muted)] text-xs font-mono">
               Mã đơn hàng: <span className="text-slate-900 font-bold">{pluginCode}</span>
             </p>
           </div>
@@ -438,7 +438,7 @@ function PayContent() {
 export default function MinecraftPayPage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen bg-[#FFF9F5] flex items-center justify-center">
+      <div className="min-h-screen bg-[var(--background)] flex items-center justify-center">
         <div className="clay-card px-8 py-4">
           <div className="flex items-center gap-3">
             <Loader2 className="w-6 h-6 animate-spin text-cyan-500" />

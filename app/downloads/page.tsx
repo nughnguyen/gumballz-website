@@ -28,8 +28,8 @@ export default function DownloadsPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#FFF9F5]">
-       <div className="container mx-auto max-w-6xl px-6 pt-28 pb-20">
+    <div className="min-h-screen bg-[var(--background)]">
+       <div className="container mx-auto max-w-6xl px-6 pt-6 pb-20">
          <div className="text-center mb-16 space-y-4">
             <motion.div
               initial={{ opacity: 0, y: 10 }}
@@ -43,7 +43,7 @@ export default function DownloadsPage() {
             <h1 className="text-4xl md:text-5xl font-black text-slate-900 mb-4">
               Trung tâm <span className="text-cyan-500">Tải Xuống</span>
             </h1>
-            <p className="text-slate-600 text-lg max-w-2xl mx-auto font-medium">
+            <p className="text-[var(--muted)] text-lg max-w-2xl mx-auto font-medium">
               Cập nhật các phiên bản Mod Menu, Tools và Bot mới nhất.
             </p>
          </div>
@@ -52,7 +52,7 @@ export default function DownloadsPage() {
            <div className="text-center">
               <div className="clay-card inline-flex items-center gap-3 px-8 py-4">
                 <div className="w-6 h-6 border-4 border-cyan-500 border-t-transparent rounded-full animate-spin"></div>
-                <span className="text-slate-600 font-bold">Đang tải danh sách...</span>
+                <span className="text-[var(--muted)] font-bold">Đang tải danh sách...</span>
               </div>
            </div>
          ) : items.length === 0 ? (
@@ -74,19 +74,19 @@ export default function DownloadsPage() {
                  className="clay-card p-6 flex flex-col"
                >
                  <div className="flex items-start gap-4 mb-4">
-                    <div className="w-16 h-16 rounded-2xl overflow-hidden border-[3px] border-slate-900 shadow-[3px_3px_0px_0px_#1E293B] bg-slate-100 shrink-0">
+                    <div className="w-16 h-16 rounded-2xl overflow-hidden border-[3px] border-slate-900 shadow-[3px_3px_0px_0px_#1E293B] bg-[var(--secondary)] shrink-0">
                       <img src={item.image_url} alt={item.title} className="w-full h-full object-cover" />
                     </div>
                     <div className="flex-1 min-w-0">
                         <h3 className="text-xl font-bold text-slate-900 line-clamp-1">{item.title}</h3>
-                        <div className="flex items-center gap-2 text-xs font-bold text-slate-500 mt-1 flex-wrap">
+                        <div className="flex items-center gap-2 text-xs font-bold text-[var(--muted)] mt-1 flex-wrap">
                             {item.version && (
                                 <span className="flex items-center gap-1 bg-cyan-100 text-cyan-600 px-2 py-1 rounded-lg border-2 border-cyan-300">
                                     <Tag className="w-3 h-3" /> {item.version}
                                 </span>
                             )}
                              {item.file_size && (
-                                <span className="flex items-center gap-1 bg-slate-100 border-2 border-slate-200 px-2 py-1 rounded-lg">
+                                <span className="flex items-center gap-1 bg-[var(--secondary)] border-2 border-[var(--border-strong)] px-2 py-1 rounded-lg">
                                     <HardDrive className="w-3 h-3" /> {item.file_size}
                                 </span>
                             )}
@@ -94,7 +94,7 @@ export default function DownloadsPage() {
                     </div>
                  </div>
                  
-                 <p className="text-slate-600 text-sm mb-6 line-clamp-2 grow font-medium">
+                 <p className="text-[var(--muted)] text-sm mb-6 line-clamp-2 grow font-medium">
                     {item.description}
                  </p>
 
