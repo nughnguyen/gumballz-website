@@ -1,8 +1,9 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, LockKeyhole, Mail, ShieldCheck } from "lucide-react";
+import { ArrowRight, Mail } from "lucide-react";
 import { supabase } from "@/app/utils/supabaseClient";
 
 export default function LoginPage() {
@@ -24,16 +25,36 @@ export default function LoginPage() {
     location.assign(adminCheck.ok ? "/admin" : "/account");
   }
 
-  return <main className="grid min-h-[85vh] place-items-center bg-[#fffdf5] px-5 py-28 text-[#111217]"><div className="grid w-full max-w-5xl overflow-hidden border-[3px] border-black bg-white shadow-[8px_8px_0_#111217] md:grid-cols-[.9fr_1.1fr]">
-    <aside className="flex flex-col justify-between border-b-[3px] border-black bg-[#7FE7D6] p-7 sm:p-10 md:border-b-0 md:border-r-[3px]"><Link href="/" className="text-lg font-black">GUMBALLZ HUB</Link><div className="py-8"><span className="grid size-14 place-items-center border-[3px] border-black bg-white shadow-[4px_4px_0_#111217]"><LockKeyhole size={24}/></span><p className="mt-7 text-xs font-black tracking-[.2em]">KHU VỰC THÀNH VIÊN</p><h1 className="mt-3 text-4xl font-black uppercase leading-[.98] tracking-[-.05em] sm:text-5xl">Đăng nhập<br/>tài khoản</h1><p className="mt-4 max-w-sm text-sm font-semibold leading-6">Tiếp tục thanh toán đơn hàng và quản lý sản phẩm số đã mua.</p></div><Link href="/store" className="inline-flex w-fit items-center gap-2 text-sm font-black underline decoration-2 underline-offset-4">Khám phá cửa hàng <ArrowRight size={16}/></Link></aside>
-    <section className="p-6 sm:p-10"><p className="text-xs font-black tracking-widest">CHÀO MỪNG TRỞ LẠI</p><h2 className="mt-2 text-2xl font-black sm:text-3xl">Đăng nhập</h2><p className="mt-2 text-sm font-medium leading-6 text-slate-600">Nhập thông tin tài khoản GumballZ Hub của bạn.</p>
-      <form onSubmit={submit} className="mt-7 space-y-5"><label className="block text-sm font-extrabold">Email<div className="mt-2 flex h-12 items-center gap-3 border-2 border-black bg-[#fffdf5] px-3 focus-within:bg-[#E8F6FF]"><Mail size={17}/><input required type="email" autoComplete="email" value={email} onChange={event=>setEmail(event.target.value)} className="min-w-0 flex-1 bg-transparent outline-none" placeholder="you@example.com"/></div></label>
-        <label className="block text-sm font-extrabold">Mật khẩu<input required type="password" autoComplete="current-password" value={password} onChange={event=>setPassword(event.target.value)} className="neo-field mt-2" placeholder="Nhập mật khẩu"/></label>
-        {message&&<p role="alert" className="border-2 border-black bg-[#ffdbdf] p-3 text-sm font-bold">{message}</p>}
-        <button disabled={busy} className="neo-button w-full">{busy?"Đang đăng nhập…":"Đăng nhập"}<ArrowRight size={17}/></button>
-      </form>
-      <div className="mt-6 border-t-2 border-dashed border-black pt-5 text-center"><p className="text-sm font-semibold text-slate-600">Bạn chưa có tài khoản?</p><Link href="/register" onClick={(event)=>{const next=new URLSearchParams(window.location.search).get("next");if(next)event.currentTarget.href=`/register?next=${encodeURIComponent(next)}`}} className="neo-button-secondary mt-3 w-full">Tạo tài khoản mới</Link></div>
-      <p className="mt-6 flex items-center justify-center gap-2 text-xs font-semibold text-slate-500"><ShieldCheck size={15}/> Thông tin đăng nhập được bảo vệ.</p>
-    </section>
-  </div></main>;
+  return (
+    <main className="grid min-h-[85vh] place-items-center px-4 py-10">
+      <div className="relative w-full max-w-md overflow-hidden rounded-2xl border border-border-strong bg-surface shadow-[0_20px_25px_-5px_rgba(0,0,0,.1),0_8px_10px_-6px_rgba(0,0,0,.1)] dark:shadow-[0_20px_25px_-5px_rgba(0,0,0,.5),0_8px_10px_-6px_rgba(0,0,0,.5)]">
+        <div className="p-6">
+          <div className="flex flex-col items-center text-center">
+            <Image src="/logo.png" alt="GumballZ Hub" width={48} height={48} priority className="size-12 select-none" />
+            <h1 className="mt-4 text-lg font-semibold text-foreground">Đăng nhập GumballZ</h1>
+            <p className="mt-1 text-sm text-muted [text-wrap:pretty]">Đăng nhập để đặt đơn và theo dõi đơn hàng của bạn.</p>
+            {message && <p role="alert" className="mt-4 w-full rounded-xl bg-[#fef2f2] p-3 text-left text-sm text-[#c10007] dark:bg-[rgba(251,44,54,.1)] dark:text-[#ff6467]">{message}</p>}
+            <form onSubmit={submit} className="mt-6 w-full space-y-4 text-left">
+              <label className="block text-sm font-semibold">Email
+                <div className="mt-2 flex h-12 items-center gap-3 rounded-xl border border-[var(--border-strong)] bg-[var(--background)] px-3 focus-within:border-[var(--border-focus)] focus-within:shadow-[0_0_0_3px_var(--ring-focus)]">
+                  <Mail size={17} className="shrink-0 text-[var(--muted)]" />
+                  <input required type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[var(--muted)]" placeholder="you@example.com" />
+                </div>
+              </label>
+              <label className="block text-sm font-semibold">Mật khẩu
+                <input required type="password" autoComplete="current-password" value={password} onChange={event => setPassword(event.target.value)} className="neo-field mt-2 h-12" placeholder="Nhập mật khẩu" />
+              </label>
+              <button disabled={busy} className="inline-flex h-12 w-full shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground outline-none transition-[background-color,color,transform] duration-150 hover:bg-primary-hover active:scale-[0.98] motion-reduce:transform-none disabled:pointer-events-none disabled:opacity-50">
+                {busy ? "Đang đăng nhập…" : <>Đăng nhập <ArrowRight size={17} /></>}
+              </button>
+            </form>
+            <div className="mt-6 w-full border-t border-border-strong pt-5 text-center">
+              <p className="text-sm text-muted">Bạn chưa có tài khoản?</p>
+              <Link href="/register" onClick={(event) => { const next = new URLSearchParams(window.location.search).get("next"); if (next) event.currentTarget.href = `/register?next=${encodeURIComponent(next)}`; }} className="mt-3 inline-flex h-10 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-border-strong bg-surface px-4 text-sm font-medium text-foreground outline-none transition-colors hover:bg-[var(--button-hover)]">Tạo tài khoản mới</Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  );
 }

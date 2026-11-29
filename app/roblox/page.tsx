@@ -16,14 +16,14 @@ import Link from "next/link";
 
 export default function RobloxPage() {
   return (
-    <div className="min-h-screen relative overflow-hidden bg-slate-50">
+    <div className="min-h-screen relative overflow-hidden bg-[var(--secondary)]">
       {/* Background Decorations */}
       <div className="absolute top-0 left-0 w-full h-full pointer-events-none">
         <div className="absolute top-20 right-10 w-96 h-96 bg-red-200 rounded-full blur-[150px] opacity-30" />
         <div className="absolute bottom-20 left-10 w-72 h-72 bg-blue-200 rounded-full blur-[150px] opacity-30" />
       </div>
 
-      <main className="relative z-10 pt-28 pb-20 px-6">
+      <main className="relative z-10 pt-6 pb-20 px-6">
         <div className="container mx-auto max-w-6xl">
           {/* Header */}
           <div className="text-center mb-16 space-y-4">
@@ -49,7 +49,7 @@ export default function RobloxPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
-              className="text-xl text-slate-600 max-w-2xl mx-auto font-medium"
+              className="text-xl text-[var(--muted)] max-w-2xl mx-auto font-medium"
             >
               Thư viện script mạnh mẽ, tối ưu hóa cho mọi tựa game. Tự do sáng
               tạo và thống trị server với GumballZ Library.
@@ -63,7 +63,7 @@ export default function RobloxPage() {
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.3 }}
-              className="clay-card p-10 bg-white group hover:-translate-y-1 transition-all duration-300"
+              className="clay-card p-10 bg-[var(--surface)] group hover:-translate-y-1 transition-all duration-300"
             >
               <div className="flex justify-between items-start mb-8">
                 <div className="w-16 h-16 bg-blue-100 border-[3px] border-slate-900 rounded-2xl flex items-center justify-center shadow-[4px_4px_0px_0px_#1E293B]">
@@ -77,7 +77,7 @@ export default function RobloxPage() {
               <h3 className="text-3xl font-black text-slate-900 mb-4 group-hover:text-blue-600 transition-colors">
                 Documentation
               </h3>
-              <p className="text-slate-600 font-medium mb-8 text-lg">
+              <p className="text-[var(--muted)] font-medium mb-8 text-lg">
                 Hướng dẫn chi tiết cách sử dụng GumballZ Library. API
                 references, examples và best practices cho developers.
               </p>
@@ -96,7 +96,7 @@ export default function RobloxPage() {
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.3 }}
-              className="clay-card p-10 bg-white group hover:-translate-y-1 transition-all duration-300"
+              className="clay-card p-10 bg-[var(--surface)] group hover:-translate-y-1 transition-all duration-300"
             >
               <div className="flex justify-between items-start mb-8">
                 <div className="w-16 h-16 bg-red-100 border-[3px] border-slate-900 rounded-2xl flex items-center justify-center shadow-[4px_4px_0px_0px_#1E293B]">
@@ -110,7 +110,7 @@ export default function RobloxPage() {
               <h3 className="text-3xl font-black text-slate-900 mb-4 group-hover:text-red-500 transition-colors">
                 Get Script Key
               </h3>
-              <p className="text-slate-600 font-medium mb-8 text-lg">
+              <p className="text-[var(--muted)] font-medium mb-8 text-lg">
                 Lấy key kích hoạt script. Miễn phí với quảng cáo hoặc mua key
                 VIP để bỏ qua link rút gọn và hỗ trợ dev.
               </p>
@@ -127,32 +127,32 @@ export default function RobloxPage() {
 
           {/* Features Grid */}
           <div className="grid md:grid-cols-3 gap-6">
-            <div className="clay-card p-6 bg-slate-50">
+            <div className="clay-card p-6 bg-[var(--secondary)]">
               <Shield className="w-10 h-10 text-slate-900 mb-4" />
               <h4 className="text-xl font-black text-slate-900 mb-2">
                 Secure Execution
               </h4>
-              <p className="text-slate-600 text-sm">
+              <p className="text-[var(--muted)] text-sm">
                 Được bảo vệ bởi hệ thống anti-tamper và obfuscation hàng đầu.
               </p>
             </div>
 
-            <div className="clay-card p-6 bg-slate-50">
+            <div className="clay-card p-6 bg-[var(--secondary)]">
               <Cpu className="w-10 h-10 text-slate-900 mb-4" />
               <h4 className="text-xl font-black text-slate-900 mb-2">
                 Optimized Core
               </h4>
-              <p className="text-slate-600 text-sm">
+              <p className="text-[var(--muted)] text-sm">
                 Hiệu suất cao, nhẹ nhàng và không gây drop FPS khi sử dụng.
               </p>
             </div>
 
-            <div className="clay-card p-6 bg-slate-50">
+            <div className="clay-card p-6 bg-[var(--secondary)]">
               <Code2 className="w-10 h-10 text-slate-900 mb-4" />
               <h4 className="text-xl font-black text-slate-900 mb-2">
                 Easy API
               </h4>
-              <p className="text-slate-600 text-sm">
+              <p className="text-[var(--muted)] text-sm">
                 API đơn giản, dễ học cho người mới bắt đầu viết script.
               </p>
             </div>

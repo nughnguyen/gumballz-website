@@ -56,17 +56,17 @@ function ReceiveKeyContent() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-[var(--secondary)] flex items-center justify-center p-4">
       <div className="max-w-md w-full">
          <motion.div 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="bg-white rounded-[2rem] p-8 shadow-2xl border border-slate-200 text-center"
+            className="bg-[var(--surface)] rounded-[2rem] p-8 shadow-2xl border border-[var(--border-strong)] text-center"
          >
             {loading ? (
                 <div className="py-12">
                     <Loader2 className="w-12 h-12 text-blue-600 animate-spin mx-auto mb-4" />
-                    <h2 className="text-xl font-bold text-slate-700">Đang xác thực Token...</h2>
+                    <h2 className="text-xl font-bold text-[var(--muted)]">Đang xác thực Token...</h2>
                     <p className="text-slate-400 text-sm mt-2">Vui lòng đợi trong giây lát</p>
                 </div>
             ) : error ? (
@@ -88,11 +88,11 @@ function ReceiveKeyContent() {
                         <ShieldCheck className="w-10 h-10 text-green-600" />
                     </div>
                     <h2 className="text-2xl font-black text-slate-800 mb-2">Lấy Key Thành Công!</h2>
-                    <p className="text-slate-500 mb-8">Đây là key kích hoạt của bạn cho ngày hôm nay.</p>
+                    <p className="text-[var(--muted)] mb-8">Đây là key kích hoạt của bạn cho ngày hôm nay.</p>
 
-                    <div className="bg-slate-100 p-4 rounded-2xl border border-slate-200 mb-8 relative group">
+                    <div className="bg-[var(--secondary)] p-4 rounded-2xl border border-[var(--border-strong)] mb-8 relative group">
                         <p className="font-mono text-xl font-bold text-blue-600 break-all">{keyData}</p>
-                        <button onClick={copyToClipboard} className="absolute top-2 right-2 p-2 rounded-lg hover:bg-white transition-colors">
+                        <button onClick={copyToClipboard} className="absolute top-2 right-2 p-2 rounded-lg hover:bg-[var(--surface)] transition-colors">
                             {copied ? <Check className="w-5 h-5 text-green-500" /> : <Copy className="w-5 h-5 text-slate-400" />}
                         </button>
                     </div>
@@ -101,7 +101,7 @@ function ReceiveKeyContent() {
                         <button onClick={copyToClipboard} className="w-full py-4 rounded-xl bg-blue-600 text-white font-black text-lg hover:bg-blue-700 transition-all shadow-lg shadow-blue-600/20">
                             {copied ? "ĐÃ COPY KEY" : "COPY KEY"}
                         </button>
-                        <button onClick={() => router.push('/keys')} className="w-full py-3 rounded-xl text-slate-500 font-bold hover:bg-slate-100 transition-colors">
+                        <button onClick={() => router.push('/keys')} className="w-full py-3 rounded-xl text-[var(--muted)] font-bold hover:bg-[var(--secondary)] transition-colors">
                             Quay lại trang chủ
                         </button>
                     </div>
@@ -120,11 +120,11 @@ function ReceiveKeyContent() {
 export default function ReceiveKeyPage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-[var(--secondary)] flex items-center justify-center p-4">
         <div className="max-w-md w-full">
-           <div className="bg-white rounded-[2rem] p-12 shadow-2xl border border-slate-200 text-center">
+           <div className="bg-[var(--surface)] rounded-[2rem] p-12 shadow-2xl border border-[var(--border-strong)] text-center">
               <Loader2 className="w-12 h-12 text-blue-600 animate-spin mx-auto mb-4" />
-              <h2 className="text-xl font-bold text-slate-700">Đang tải...</h2>
+              <h2 className="text-xl font-bold text-[var(--muted)]">Đang tải...</h2>
               <p className="text-slate-400 text-sm mt-2">Vui lòng đợi trong giây lát</p>
            </div>
         </div>

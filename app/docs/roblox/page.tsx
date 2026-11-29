@@ -22,14 +22,14 @@ const CodeBlock = ({ code, language = "lua" }: { code: string, language?: string
   };
 
   return (
-    <div className="relative group rounded-xl bg-slate-900 border-[3px] border-slate-900 overflow-hidden my-6 shadow-[4px_4px_0_#111217]">
+    <div className="relative group rounded-xl bg-slate-900 border-[3px] border-slate-900 overflow-hidden my-6 shadow-[var(--elevation-card)]">
       <div className="flex items-center justify-between px-4 py-2 bg-slate-800 border-b border-slate-700">
         <div className="flex gap-2">
           <div className="w-3 h-3 rounded-full bg-red-500" />
-          <div className="w-3 h-3 rounded-full bg-[#3BA7F2]" />
+          <div className="w-3 h-3 rounded-full bg-[var(--primary)]" />
           <div className="w-3 h-3 rounded-full bg-green-500" />
         </div>
-        <span className="mr-3 text-[10px] font-black uppercase tracking-widest text-[#3BA7F2]">{language}</span>
+        <span className="mr-3 text-[10px] font-black uppercase tracking-widest text-[var(--primary)]">{language}</span>
         <button 
           onClick={handleCopy}
           className="text-xs font-bold text-slate-400 hover:text-white flex items-center gap-1 transition-colors"
@@ -56,7 +56,7 @@ export default function DocsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#fffdf5] pt-32 pb-20 text-[#111217]">
+    <div className="min-h-screen bg-[var(--background)] pt-6 pb-20 text-[var(--foreground)]">
       <div className="mx-auto max-w-7xl px-5 md:px-10">
         <div className="flex gap-12">
           
@@ -66,17 +66,17 @@ export default function DocsPage() {
               <div>
                 <h3 className="font-black text-slate-900 mb-4 px-2 uppercase text-sm tracking-wider">Getting Started</h3>
                 <nav className="space-y-1">
-                  <button onClick={() => scrollTo("intro")} className={`w-full text-left px-4 py-2 rounded-lg text-sm font-bold transition-all ${activeSection === "intro" ? "bg-[#E8F6FF] text-[#087d92] border-2 border-black" : "text-slate-600 hover:bg-slate-200"}`}>Introduction</button>
-                  <button onClick={() => scrollTo("setup")} className={`w-full text-left px-4 py-2 rounded-lg text-sm font-bold transition-all ${activeSection === "setup" ? "bg-[#E8F6FF] text-[#087d92] border-2 border-black" : "text-slate-600 hover:bg-slate-200"}`}>Installation</button>
+                  <button onClick={() => scrollTo("intro")} className={`w-full text-left px-4 py-2 rounded-lg text-sm font-bold transition-all ${activeSection === "intro" ? "bg-[var(--background)] text-[var(--primary)] border border-[var(--border-strong)]" : "text-[var(--muted)] hover:bg-slate-200"}`}>Introduction</button>
+                  <button onClick={() => scrollTo("setup")} className={`w-full text-left px-4 py-2 rounded-lg text-sm font-bold transition-all ${activeSection === "setup" ? "bg-[var(--background)] text-[var(--primary)] border border-[var(--border-strong)]" : "text-[var(--muted)] hover:bg-slate-200"}`}>Installation</button>
                 </nav>
               </div>
               
               <div>
                 <h3 className="font-black text-slate-900 mb-4 px-2 uppercase text-sm tracking-wider">Components</h3>
                 <nav className="space-y-1">
-                  <button onClick={() => scrollTo("window")} className={`w-full text-left px-4 py-2 rounded-lg text-sm font-bold transition-all ${activeSection === "window" ? "bg-[#E8F6FF] text-[#087d92] border-2 border-black" : "text-slate-600 hover:bg-slate-200"}`}>Window</button>
-                  <button onClick={() => scrollTo("tabs")} className={`w-full text-left px-4 py-2 rounded-lg text-sm font-bold transition-all ${activeSection === "tabs" ? "bg-[#E8F6FF] text-[#087d92] border-2 border-black" : "text-slate-600 hover:bg-slate-200"}`}>Tabs & Sections</button>
-                  <button onClick={() => scrollTo("elements")} className={`w-full text-left px-4 py-2 rounded-lg text-sm font-bold transition-all ${activeSection === "elements" ? "bg-[#E8F6FF] text-[#087d92] border-2 border-black" : "text-slate-600 hover:bg-slate-200"}`}>UI Elements</button>
+                  <button onClick={() => scrollTo("window")} className={`w-full text-left px-4 py-2 rounded-lg text-sm font-bold transition-all ${activeSection === "window" ? "bg-[var(--background)] text-[var(--primary)] border border-[var(--border-strong)]" : "text-[var(--muted)] hover:bg-slate-200"}`}>Window</button>
+                  <button onClick={() => scrollTo("tabs")} className={`w-full text-left px-4 py-2 rounded-lg text-sm font-bold transition-all ${activeSection === "tabs" ? "bg-[var(--background)] text-[var(--primary)] border border-[var(--border-strong)]" : "text-[var(--muted)] hover:bg-slate-200"}`}>Tabs & Sections</button>
+                  <button onClick={() => scrollTo("elements")} className={`w-full text-left px-4 py-2 rounded-lg text-sm font-bold transition-all ${activeSection === "elements" ? "bg-[var(--background)] text-[var(--primary)] border border-[var(--border-strong)]" : "text-[var(--muted)] hover:bg-slate-200"}`}>UI Elements</button>
                 </nav>
               </div>
             </div>
@@ -86,12 +86,12 @@ export default function DocsPage() {
           <div className="flex-1 min-w-0">
             {/* Intro */}
             <section id="intro" className="mb-16">
-              <div className="inline-flex items-center gap-2 mb-6 px-4 py-2 border-2 border-black bg-[#7FE7D6] font-black text-black text-sm shadow-[3px_3px_0_#111217]">
+              <div className="inline-flex items-center gap-2 mb-6 px-4 py-2 border border-[var(--border-strong)] bg-[var(--primary-light)] font-black text-black text-sm shadow-[var(--elevation-card)]">
                 <Terminal className="w-4 h-4" />
                 <span>Documentation v1.0.0</span>
               </div>
               <h1 className="text-5xl font-black text-slate-900 mb-6">GumballZ Library</h1>
-              <p className="text-xl text-slate-600 leading-relaxed font-medium">
+              <p className="text-xl text-[var(--muted)] leading-relaxed font-medium">
                 Thư viện UI hiện đại, mượt mà và dễ sử dụng nhất cho Roblox Scripters. 
                 Hỗ trợ đầy đủ các tính năng nâng cao, key system tích hợp và khả năng tùy biến vô hạn.
               </p>
@@ -99,12 +99,12 @@ export default function DocsPage() {
 
             {/* Setup */}
             <section id="setup" className="mb-16">
-              <div className="clay-card p-8 bg-white border-l-8 border-l-cyan-500">
+              <div className="clay-card p-8 bg-[var(--surface)] border-l-8 border-l-cyan-500">
                 <h2 className="text-2xl font-black text-slate-900 mb-4 flex items-center gap-3">
-                  <Layout className="w-6 h-6 text-[#087d92]" />
+                  <Layout className="w-6 h-6 text-[var(--primary)]" />
                   Installation
                 </h2>
-                <p className="text-slate-600 mb-4 font-medium">
+                <p className="text-[var(--muted)] mb-4 font-medium">
                   Load thư viện trực tiếp từ source để luôn nhận được bản cập nhật mới nhất:
                 </p>
                 <CodeBlock code={`local GumballZ = loadstring(game:HttpGet("https://raw.githubusercontent.com/nughnguyen/GumballZ-UI-Library/refs/heads/main/GUI/GumballZ-UI-Lib.lua"))()`} />
@@ -113,8 +113,8 @@ export default function DocsPage() {
 
             {/* Window */}
             <section id="window" className="mb-16">
-              <h2 className="text-3xl font-black text-slate-900 mb-8 pb-4 border-b-2 border-slate-200">Creating a Window</h2>
-              <p className="text-slate-600 mb-6 font-medium">
+              <h2 className="text-3xl font-black text-slate-900 mb-8 pb-4 border-b-2 border-[var(--border-strong)]">Creating a Window</h2>
+              <p className="text-[var(--muted)] mb-6 font-medium">
                 Khởi tạo window chính với các cấu hình cơ bản và hệ thống Key System.
               </p>
 
@@ -134,13 +134,13 @@ export default function DocsPage() {
     }
 })`} />
                 <div className="grid md:grid-cols-2 gap-4">
-                    <div className="p-4 bg-slate-100 rounded-xl border-2 border-slate-200">
+                    <div className="p-4 bg-[var(--secondary)] rounded-xl border-2 border-[var(--border-strong)]">
                         <span className="font-bold text-slate-900 block mb-1">Name</span>
-                        <span className="text-sm text-slate-600">Tên hiển thị trên tiêu đề UI.</span>
+                        <span className="text-sm text-[var(--muted)]">Tên hiển thị trên tiêu đề UI.</span>
                     </div>
-                    <div className="p-4 bg-slate-100 rounded-xl border-2 border-slate-200">
+                    <div className="p-4 bg-[var(--secondary)] rounded-xl border-2 border-[var(--border-strong)]">
                         <span className="font-bold text-slate-900 block mb-1">KeySettings</span>
-                        <span className="text-sm text-slate-600">Cấu hình hệ thống key bảo mật.</span>
+                        <span className="text-sm text-[var(--muted)]">Cấu hình hệ thống key bảo mật.</span>
                     </div>
                 </div>
               </div>
@@ -148,8 +148,8 @@ export default function DocsPage() {
 
              {/* Tabs & Sections */}
              <section id="tabs" className="mb-16">
-              <h2 className="text-3xl font-black text-slate-900 mb-8 pb-4 border-b-2 border-slate-200">Menu & Sections</h2>
-              <p className="text-slate-600 mb-6 font-medium">
+              <h2 className="text-3xl font-black text-slate-900 mb-8 pb-4 border-b-2 border-[var(--border-strong)]">Menu & Sections</h2>
+              <p className="text-[var(--muted)] mb-6 font-medium">
                 Tổ chức các chức năng thành các Tab (Menu) và chia nhỏ thành các Section.
               </p>
 
@@ -169,7 +169,7 @@ local MainSection = Home:AddSection({
 
             {/* UI Elements */}
             <section id="elements" className="mb-16">
-              <h2 className="text-3xl font-black text-slate-900 mb-8 pb-4 border-b-2 border-slate-200">UI Elements</h2>
+              <h2 className="text-3xl font-black text-slate-900 mb-8 pb-4 border-b-2 border-[var(--border-strong)]">UI Elements</h2>
               
               <div className="space-y-12">
                 {/* Divider */}
@@ -178,7 +178,7 @@ local MainSection = Home:AddSection({
                     <Type className="w-5 h-5 text-purple-500" />
                     Divider
                    </h3>
-                   <p className="text-slate-600 mb-4 text-sm font-medium">Đường kẻ phân cách các nhóm chức năng.</p>
+                   <p className="text-[var(--muted)] mb-4 text-sm font-medium">Đường kẻ phân cách các nhóm chức năng.</p>
                    <CodeBlock code={`Section:AddDivider("SETTINGS")`} />
                 </div>
 
@@ -188,7 +188,7 @@ local MainSection = Home:AddSection({
                     <Type className="w-5 h-5 text-purple-500" />
                     Paragraph
                    </h3>
-                   <p className="text-slate-600 mb-4 text-sm font-medium">Hiển thị đoạn văn bản thông báo hoặc hướng dẫn.</p>
+                   <p className="text-[var(--muted)] mb-4 text-sm font-medium">Hiển thị đoạn văn bản thông báo hoặc hướng dẫn.</p>
                    <CodeBlock code={`Section:AddParagraph({
     Title = "Thông Báo",
     Content = "Phiên bản script hiện tại đang là beta."
@@ -201,7 +201,7 @@ local MainSection = Home:AddSection({
                     <ToggleLeft className="w-5 h-5 text-purple-500" />
                     Toggle
                    </h3>
-                   <p className="text-slate-600 mb-4 text-sm font-medium">Công tắc bật/tắt chức năng.</p>
+                   <p className="text-[var(--muted)] mb-4 text-sm font-medium">Công tắc bật/tắt chức năng.</p>
                    <CodeBlock code={`Section:AddToggle({
     Name = "Auto Farm",
     Default = false,
@@ -217,7 +217,7 @@ local MainSection = Home:AddSection({
                     <MousePointer2 className="w-5 h-5 text-purple-500" />
                     Slider
                    </h3>
-                   <p className="text-slate-600 mb-4 text-sm font-medium">Thanh trượt điều chỉnh giá trị.</p>
+                   <p className="text-[var(--muted)] mb-4 text-sm font-medium">Thanh trượt điều chỉnh giá trị.</p>
                    <CodeBlock code={`Section:AddSlider({
     Name = "WalkSpeed",
     Default = 16,
@@ -237,7 +237,7 @@ local MainSection = Home:AddSection({
                     <MousePointer2 className="w-5 h-5 text-purple-500" />
                     Button
                    </h3>
-                   <p className="text-slate-600 mb-4 text-sm font-medium">Nút bấm thực hiện hành động.</p>
+                   <p className="text-[var(--muted)] mb-4 text-sm font-medium">Nút bấm thực hiện hành động.</p>
                    <CodeBlock code={`Section:AddButton({
     Name = "Kill All",
     Callback = function()
@@ -252,7 +252,7 @@ local MainSection = Home:AddSection({
                     <ChevronRight className="w-5 h-5 text-purple-500" />
                     Dropdown
                    </h3>
-                   <p className="text-slate-600 mb-4 text-sm font-medium">Danh sách lựa chọn.</p>
+                   <p className="text-[var(--muted)] mb-4 text-sm font-medium">Danh sách lựa chọn.</p>
                    <CodeBlock code={`Section:AddDropdown({
     Name = "Weapon",
     Default = "Rifle",
@@ -270,7 +270,7 @@ local MainSection = Home:AddSection({
                     <MousePointer2 className="w-5 h-5 text-purple-500" />
                     ColorPicker
                    </h3>
-                   <p className="text-slate-600 mb-4 text-sm font-medium">Bộ chọn màu sắc.</p>
+                   <p className="text-[var(--muted)] mb-4 text-sm font-medium">Bộ chọn màu sắc.</p>
                    <CodeBlock code={`Section:AddColorPicker({
     Name = "Accent Color",
     Default = Color3.fromRGB(255, 0, 0),
@@ -286,7 +286,7 @@ local MainSection = Home:AddSection({
                     <MousePointer2 className="w-5 h-5 text-purple-500" />
                     Keybind
                    </h3>
-                   <p className="text-slate-600 mb-4 text-sm font-medium">Phím tắt kích hoạt chức năng.</p>
+                   <p className="text-[var(--muted)] mb-4 text-sm font-medium">Phím tắt kích hoạt chức năng.</p>
                    <CodeBlock code={`Section:AddKeybind({
     Name = "Toggle Menu",
     Default = Enum.KeyCode.RightControl,
@@ -302,7 +302,7 @@ local MainSection = Home:AddSection({
                     <MousePointer2 className="w-5 h-5 text-purple-500" />
                     PlayerView
                    </h3>
-                   <p className="text-slate-600 mb-4 text-sm font-medium">Hiển thị nhân vật của người chơi trong UI.</p>
+                   <p className="text-[var(--muted)] mb-4 text-sm font-medium">Hiển thị nhân vật của người chơi trong UI.</p>
                    <CodeBlock code={`Section:AddPlayerView({
     Height = 200 -- Chiều cao của khung nhìn
 })`} />
@@ -314,7 +314,7 @@ local MainSection = Home:AddSection({
                     <Layout className="w-5 h-5 text-purple-500" />
                     Nested Elements (Option)
                    </h3>
-                   <p className="text-slate-600 mb-4 text-sm font-medium">Lồng ghép các element vào trong một element khác (thường là Toggle).</p>
+                   <p className="text-[var(--muted)] mb-4 text-sm font-medium">Lồng ghép các element vào trong một element khác (thường là Toggle).</p>
                    <CodeBlock code={`-- Tạo Toggle có Option = true
 local Toggle = Section:AddToggle({
     Name = "ESP Master",

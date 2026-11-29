@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowDownToLine, ArrowRight, Box, CircleDollarSign, Clock3, Gamepad2, KeyRound, Package, RefreshCw, ShoppingBag, Sparkles, Trash2, Users } from "lucide-react";
+import { ArrowDownToLine, ArrowRight, Box, CircleDollarSign, Clock3, Dices, Gamepad2, KeyRound, Package, RefreshCw, Settings, ShoppingBag, Sparkles, TicketPercent, Trash2, Users, Wallet } from "lucide-react";
 import { supabase } from "@/app/utils/supabaseClient";
 import ManualPaymentQueue from "@/app/admin/ManualPaymentQueue";
 
@@ -27,10 +27,16 @@ const dateTime = (value: string) => new Intl.DateTimeFormat("vi-VN", { dateStyle
 const statusLabels: Record<string, string> = { success: "Thành công", pending: "Đang chờ", failed: "Thất bại", expired: "Hết hạn", late_payment: "Thanh toán trễ", ignored_code_not_found: "Không tìm thấy mã" };
 
 const sections = [
+  { title: "Đơn hàng", desc: "Tìm kiếm, lọc và xem chi tiết mọi giao dịch", href: "/admin/orders", icon: ShoppingBag, color: "bg-[#3BA7F2]" },
+  { title: "Người dùng", desc: "Khách hàng, tổng chi tiêu và khóa/mở tài khoản", href: "/admin/users", icon: Users, color: "bg-[#7FE7D6]" },
+  { title: "Ví tiền", desc: "Số dư, sổ ví và lịch sử nạp tiền", href: "/admin/wallet", icon: Wallet, color: "bg-[#3BA7F2]" },
   { title: "Sản phẩm", desc: "Quản lý tool, key và Coiz", href: "/admin/products", icon: Package, color: "bg-[#3BA7F2]" },
   { title: "Quản lý key", desc: "Tạo key và kiểm soát thời hạn", href: "/admin/keys", icon: KeyRound, color: "bg-[#7FE7D6]" },
+  { title: "Voucher", desc: "Mã giảm giá và lượt sử dụng", href: "/admin/vouchers", icon: TicketPercent, color: "bg-[#7FE7D6]" },
+  { title: "Vòng quay may mắn", desc: "Cấu hình giải thưởng và xem lịch sử quay", href: "/admin/lucky-wheel", icon: Dices, color: "bg-[#3BA7F2]" },
   { title: "Tài nguyên tải", desc: "Quản lý file và đường dẫn tải", href: "/admin/downloads", icon: Box, color: "bg-[#7FE7D6]" },
   { title: "Tài khoản game", desc: "Quản lý acc lẻ, kho túi mù và nhập danh sách acc", href: "/admin/game-accounts", icon: Gamepad2, color: "bg-[#3BA7F2]" },
+  { title: "Cài đặt", desc: "Thông báo, liên hệ và ngân hàng hiển thị", href: "/admin/settings", icon: Settings, color: "bg-[#7FE7D6]" },
 ];
 
 export default function AdminDashboard() {
@@ -143,6 +149,6 @@ export default function AdminDashboard() {
       {loading && <p className="p-6 text-sm font-bold">Đang tải giao dịch…</p>}{!loading && !stats?.recent.length && <p className="p-6 text-sm font-bold">Chưa có giao dịch nào.</p>}</div>
     </section>
 
-    <section><div className="mb-4 flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-black tracking-widest">QUẢN LÝ</p><h2 className="mt-1 text-2xl font-black">Lối tắt quản trị</h2></div><span className="neo-badge">04 KHU VỰC</span></div><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{sections.map(({ title, desc, href, icon: Icon, color }) => <Link href={href} key={href} className="neo-card group flex min-h-48 min-w-0 flex-col bg-white p-5 transition hover:-translate-y-1"><span className={`grid size-11 place-items-center border-[3px] border-black ${color} shadow-[3px_3px_0_#111217]`}><Icon size={20}/></span><h3 className="mt-4 break-words text-lg font-black">{title}</h3><p className="mt-1 text-sm font-medium leading-5 text-slate-600">{desc}</p><span className="mt-auto inline-flex items-center gap-2 pt-4 text-sm font-black">Mở quản lý <ArrowRight size={16}/></span></Link>)}</div></section>
+    <section><div className="mb-4 flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-black tracking-widest">QUẢN LÝ</p><h2 className="mt-1 text-2xl font-black">Lối tắt quản trị</h2></div><span className="neo-badge">{sections.length.toString().padStart(2, "0")} KHU VỰC</span></div><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{sections.map(({ title, desc, href, icon: Icon, color }) => <Link href={href} key={href} className="neo-card group flex min-h-48 min-w-0 flex-col bg-white p-5 transition hover:-translate-y-1"><span className={`grid size-11 place-items-center border-[3px] border-black ${color} shadow-[3px_3px_0_#111217]`}><Icon size={20}/></span><h3 className="mt-4 break-words text-lg font-black">{title}</h3><p className="mt-1 text-sm font-medium leading-5 text-slate-600">{desc}</p><span className="mt-auto inline-flex items-center gap-2 pt-4 text-sm font-black">Mở quản lý <ArrowRight size={16}/></span></Link>)}</div></section>
   </div>;
 }

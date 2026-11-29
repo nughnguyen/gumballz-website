@@ -4,6 +4,10 @@ const nextConfig: NextConfig = {
   /* config options here */
   reactCompiler: true,
   poweredByHeader: false,
+  images: {
+    // Ảnh bìa khoá học (clone từ Chocode) nằm trên Cloudinary.
+    remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com", pathname: "/**" }],
+  },
   outputFileTracingIncludes: {
     "/api/account/purchases": ["./private-data/league-accounts.txt.enc"],
     "/api/game-accounts/offers": ["./private-data/league-accounts.txt.enc"],

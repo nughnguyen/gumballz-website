@@ -94,7 +94,7 @@ export default function FreeKeyClaimPage() {
               <div className="flex gap-3">
                 <button
                   onClick={copyToClipboard}
-                  className="flex-1 py-3 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg font-semibold transition-colors flex items-center justify-center gap-2"
+                  className="flex-1 py-3 bg-[var(--success-bg)]0 hover:bg-emerald-600 text-white rounded-lg font-semibold transition-colors flex items-center justify-center gap-2"
                 >
                   {copied ? (
                     <>
@@ -119,7 +119,7 @@ export default function FreeKeyClaimPage() {
             </div>
 
             {/* Instructions */}
-            <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-xl p-6 mb-6">
+            <div className="bg-[var(--success-bg)]0/10 border border-emerald-500/20 rounded-xl p-6 mb-6">
               <h3 className="font-bold text-white mb-3 flex items-center gap-2">
                 <Key className="w-5 h-5 text-emerald-400" />
                 Hướng dẫn sử dụng
@@ -132,8 +132,8 @@ export default function FreeKeyClaimPage() {
             </div>
 
             {/* Warning */}
-            <div className="bg-[#3BA7F2]/10 border border-[#3BA7F2]/20 rounded-xl p-4 mb-6">
-              <p className="text-xs text-[#3BA7F2]/80 leading-relaxed">
+            <div className="bg-[var(--primary)]/10 border border-[#3BA7F2]/20 rounded-xl p-4 mb-6">
+              <p className="text-xs text-[var(--primary)]/80 leading-relaxed">
                 ⚠️ <strong>Quan trọng:</strong> Key miễn phí chỉ có hiệu lực trong ngày hôm nay (đến 23:59:59). Vào ngày mai, bạn cần lấy key mới.
               </p>
             </div>
