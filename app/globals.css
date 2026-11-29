@@ -193,7 +193,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .hero-slide-in > *:nth-child(3) { animation-delay:.12s; }
 .hero-slide-in > *:nth-child(4) { animation-delay:.18s; }
 .dots-bg { background-image:radial-gradient(rgba(148,163,184,.25) 1px,transparent 1px); background-size:22px 22px; }
-.night-sky { background:linear-gradient(135deg,#0b1030 0%,#101a4a 55%,#0b3d91 100%); }
+.night-sky,.sky-vars { --sky-star:#2563eb; --sky-meteor:#2563eb; --sky-tail:rgba(37,99,235,.55); --sky-glow:rgba(37,99,235,.25); --sky-star-opacity:0.35; }
+.night-sky { background:linear-gradient(135deg,#e8f0ff,#f6f9ff 50%,#e9edff); }
+.dark .night-sky,.dark .sky-vars { --sky-star:#fff; --sky-meteor:#fff; --sky-tail:rgba(191,219,254,.9); --sky-glow:rgba(147,197,253,.7); --sky-star-opacity:0.7; }
+.dark .night-sky { background:linear-gradient(135deg,#0a0f24,#101a3d 55%,#1a2b6d); }
+.night-sky,.sky-vars { --sky-accent:#7c3aed; }
+.dark .night-sky,.dark .sky-vars { --sky-accent:#a78bfa; }
+.sky-full .night-stars { background-size:460px 460px; }
+.sky-full { --meteor-distance:150vmax; }
 .sky-grid { background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px); background-size:44px 44px; }
 
 .sales-marquee:hover .sales-marquee-track { animation-play-state:paused; }
@@ -290,7 +297,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   .hx-in { display:grid; grid-template-columns:216px 24px 14.5em; grid-template-rows:1fr 7px 1fr 7px 1fr; align-items:stretch; height:100%; }
 }
 @media (min-width:1280px) { .hx-art { height:206px; font-size:11.5px; } .hx-in { grid-template-columns:232px 26px 15.2em; grid-template-rows:1fr 8px 1fr 8px 1fr; } }
-.hx-step { position:relative; z-index:1; display:grid; grid-column:1; grid-template-columns:34px minmax(0,1fr); grid-template-rows:auto auto; align-content:center; column-gap:9px; padding:6px 11px; border-radius:13px; color:#fff; text-decoration:none; background:linear-gradient(160deg,hsla(0,0%,100%,.18),hsla(0,0%,100%,.06) 55%,var(--hx-deep)); box-shadow:inset 0 0 0 1px hsla(0,0%,100%,.18), inset 0 1px 0 hsla(0,0%,100%,.45), 0 14px 26px -14px rgba(0,0,0,.55); transition:transform .25s cubic-bezier(.2,.7,.2,1); }
+.hx-step { position:relative; z-index:1; display:grid; grid-column:1; grid-template-columns:34px minmax(0,1fr); grid-template-rows:auto auto; align-content:center; column-gap:9px; padding:6px 11px; border-radius:13px; color:#fff; text-decoration:none; background:linear-gradient(160deg,hsla(0,0%,100%,.18),hsla(0,0%,100%,.06) 55%,var(--hx-deep)); box-shadow:inset 0 0 0 1px hsla(0,0%,100%,.18), inset 0 1px 0 hsla(0,0%,100%,.32), 0 16px 32px -18px rgba(0,0,0,.6); backdrop-filter:blur(10px) saturate(1.3); -webkit-backdrop-filter:blur(10px) saturate(1.3); overflow:hidden; transition:transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .3s; }
 .hx-s1 { grid-row:1; } .hx-s2 { grid-row:3; } .hx-s3 { grid-row:5; }
 .hx-step::before { content:""; position:absolute; inset:0; z-index:-1; border-radius:inherit; background:radial-gradient(120% 70% at 50% 0, color-mix(in srgb, var(--hx-ac) 30%, transparent), transparent 72%); box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--hx-ac) 75%, transparent), 0 0 30px -6px var(--hx-glow); opacity:0; animation:var(--T) var(--D) infinite both; }
 .hx-s1::before { animation-name:hxLit1; } .hx-s2::before { animation-name:hxLit2; } .hx-s3::before { animation-name:hxLit3; }
@@ -459,11 +466,16 @@ a.hx-step:hover::after { left:130%; }
 @media (prefers-reduced-motion:reduce) { .hs-cta::after,.hs-dot i,.hs-orb,.hs-title em,.hx-art *,.hx-art::after,.hx-art::before,.hz-feed * { animation:none !important; transition:none !important; } }
 
 /* ---- Ô tìm kiếm trang chủ: sao + băng sao rơi + tiêu đề shine ---- */
-.text-shine { background:linear-gradient(90deg,#60a5fa,#22d3ee 35%,#60a5fa 60% 100%) 0 0 /220% 100%; -webkit-background-clip:text; background-clip:text; color:transparent; animation:hsShine 5s linear infinite; }
-.night-stars { background-image:radial-gradient(rgba(255,255,255,.7) 1px,transparent 1.5px),radial-gradient(rgba(255,255,255,.45) 1px,transparent 1.5px); background-size:90px 90px,140px 140px; background-position:0 0,45px 60px; }
-.night-stars-far { opacity:.5; background-size:180px 180px,260px 260px; }
-.meteor { position:absolute; top:-8%; width:2px; height:64px; border-radius:9999px; background:linear-gradient(180deg,#fff,transparent); transform:rotate(18deg); opacity:0; animation:meteor-fall 7s linear infinite; }
-@keyframes meteor-fall { 0% { transform:translateY(-10vh) rotate(18deg); opacity:0; } 8% { opacity:.9; } 45% { transform:translateY(46vh) rotate(18deg); opacity:0; } 100% { transform:translateY(46vh) rotate(18deg); opacity:0; } }
+.text-shine { background-image:linear-gradient(90deg,var(--primary),var(--sky-accent),var(--primary)); background-size:200% 100%; -webkit-background-clip:text; background-clip:text; color:transparent; animation:text-flow 7s linear infinite; }
+@keyframes text-flow { to { background-position:-200% 0; } }
+.hero-grid { background-image:linear-gradient(color-mix(in srgb,var(--sky-star) 10%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--sky-star) 10%,transparent) 1px,transparent 1px); background-size:32px 32px; -webkit-mask-image:radial-gradient(ellipse at 85% 0,#000 0,transparent 70%); mask-image:radial-gradient(ellipse at 85% 0,#000 0,transparent 70%); }
+.night-stars { background-image:radial-gradient(1.5px 1.5px at 8% 22%,var(--sky-star) 50%,transparent 51%),radial-gradient(1px 1px at 19% 68%,var(--sky-star) 50%,transparent 51%),radial-gradient(1.5px 1.5px at 33% 14%,var(--sky-star) 50%,transparent 51%),radial-gradient(1px 1px at 47% 82%,var(--sky-star) 50%,transparent 51%),radial-gradient(1.5px 1.5px at 61% 30%,var(--sky-star) 50%,transparent 51%),radial-gradient(1px 1px at 74% 62%,var(--sky-star) 50%,transparent 51%),radial-gradient(1.5px 1.5px at 88% 18%,var(--sky-star) 50%,transparent 51%),radial-gradient(1px 1px at 94% 76%,var(--sky-star) 50%,transparent 51%); opacity:var(--sky-star-opacity); animation:twinkle 4s ease-in-out infinite; }
+.night-stars-far { transform:scaleX(-1); opacity:calc(var(--sky-star-opacity) / 2); animation-duration:6s; animation-delay:1.5s; }
+.meteor { position:absolute; top:-8px; width:2px; height:2px; border-radius:9999px; background:var(--sky-meteor); box-shadow:0 0 6px 1px var(--sky-glow); opacity:0; transform:rotate(215deg) translateX(0); animation:meteor 7s linear infinite; }
+.meteor:before { content:""; position:absolute; top:50%; left:0; width:90px; height:1px; transform:translateY(-50%); background:linear-gradient(90deg,var(--sky-tail),transparent); }
+@keyframes meteor { 0% { transform:rotate(215deg) translateX(0); opacity:0; } 4% { opacity:1; } 30% { opacity:1; } 45% { transform:rotate(215deg) translateX(calc(-1 * var(--meteor-distance, 720px))); opacity:0; } to { transform:rotate(215deg) translateX(calc(-1 * var(--meteor-distance, 720px))); opacity:0; } }
+@keyframes twinkle { 50% { opacity:calc(var(--sky-star-opacity) / 3); } }
+@media (prefers-reduced-motion:reduce) { .meteor { display:none; } .night-stars,.text-shine { animation:none; } }
 
 
 /* Bài viết chi tiết tool (HTML copy từ Chocode, class Tailwind có sẵn trong HTML). */
