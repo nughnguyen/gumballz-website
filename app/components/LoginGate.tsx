@@ -14,6 +14,8 @@ export type LoginGateProps = {
   benefits?: string[];
   /** "page": thẻ lớn giữa trang. "inline": thanh ngang gọn cho footer chat. */
   variant?: "page" | "inline";
+  /** inline xếp dọc luôn (dùng trong bảng chat nổi hẹp) thay vì ngang từ sm trở lên. */
+  stacked?: boolean;
 };
 
 /**
@@ -22,13 +24,13 @@ export type LoginGateProps = {
  * --elevation-card, art gradient + sao/sao băng, 2 CTA Đăng nhập / Đăng ký.
  * Giữ nguyên ?next= redirect sang /login và /register.
  */
-export default function LoginGate({ icon: Icon, title, description, next, benefits, variant = "page" }: LoginGateProps) {
+export default function LoginGate({ icon: Icon, title, description, next, benefits, variant = "page", stacked = false }: LoginGateProps) {
   const loginHref = `/login?next=${encodeURIComponent(next)}`;
   const registerHref = `/register?next=${encodeURIComponent(next)}`;
 
   if (variant === "inline") {
     return (
-      <div className="flex flex-col gap-3 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-4 shadow-[var(--elevation-card)] sm:flex-row sm:items-center sm:gap-4">
+      <div className={`flex flex-col gap-3 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-4 shadow-[var(--elevation-card)] ${stacked ? "" : "sm:flex-row sm:items-center sm:gap-4"}`}>
         <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#2563eb] to-[#7c3aed] text-white shadow-[var(--elevation-card)]">
           <Icon size={20} />
         </span>
