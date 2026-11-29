@@ -25,6 +25,7 @@ export default function HomeSearch() {
 
   return (
     <section className="night-sky relative overflow-hidden rounded-2xl px-5 py-6 shadow-[var(--elevation-card)] ring-1 ring-[var(--card-ring)] sm:px-6">
+      <div aria-hidden="true" className="hero-grid pointer-events-none absolute inset-0" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="night-stars absolute inset-0" />
         <div className="night-stars night-stars-far absolute inset-0" />
