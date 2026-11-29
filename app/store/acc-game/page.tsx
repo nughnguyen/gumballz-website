@@ -44,17 +44,30 @@ export default function IndividualAccountShop(){
   return (
     <main className="min-h-screen bg-[var(--background)] px-5 pb-20 pt-6 text-[var(--foreground)] md:px-10">
       <div className="mx-auto max-w-7xl">
-        <Link href="/store" className="text-sm font-black text-[var(--primary)]">← Cửa hàng</Link>
-        {/* Hero: thẻ giới thiệu + 3 số liệu thật tính từ dữ liệu đã tải. */}
-        <header className="mt-5 rounded-3xl border border-[var(--border-strong)] bg-[var(--surface)] p-6 shadow-[var(--elevation-card)] sm:p-8">
-          <p className="text-xs font-black tracking-widest text-[var(--primary)]">ACC GAME RIÊNG</p>
-          <h1 className="mt-2 text-4xl font-black tracking-tight text-[var(--foreground)]">Tài khoản riêng</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--muted)]">Chọn danh mục tài khoản để xem các acc đang được mở bán. Mỗi acc đều có ảnh và thông tin chi tiết trước khi mua.</p>
-          <dl className="mt-6 flex flex-wrap gap-x-10 gap-y-3 border-t border-[var(--border-strong)] pt-5">
-            <div><dt className="text-xs font-bold text-[var(--muted)]">Danh mục</dt><dd className="mt-0.5 text-xl font-black text-[var(--primary)]">{loading ? "…" : items.length}</dd></div>
-            <div><dt className="text-xs font-bold text-[var(--muted)]">Acc đăng bán riêng</dt><dd className="mt-0.5 text-xl font-black text-[var(--primary)]">{loading ? "…" : offers.length}</dd></div>
-            <div><dt className="text-xs font-bold text-[var(--muted)]">Loại game</dt><dd className="mt-0.5 text-xl font-black text-[var(--primary)]">{loading ? "…" : visibleGames.length}</dd></div>
-          </dl>
+        {/* Hero showroom: nền trời sao + sao băng, tiêu đề shimmer, số liệu
+            thật dạng chip kính; cụm art phải chỉ hiện ≥1024px. */}
+        <header className="night-sky fx-bg-stars relative mt-5 overflow-hidden rounded-3xl border border-[var(--border-strong)] shadow-[var(--elevation-card)]">
+          <span aria-hidden className="meteor" style={{ right: "24%", animationDelay: ".8s" }} />
+          <span aria-hidden className="meteor" style={{ right: "52%", animationDelay: "2.6s" }} />
+          <span aria-hidden className="fx-star" style={{ top: "16%", right: "10%", fontSize: 14, animationDelay: ".4s" }} />
+          <span aria-hidden className="fx-star" style={{ top: "64%", right: "34%", fontSize: 10, animationDelay: "1.5s" }} />
+          <div className="stagger relative grid gap-6 p-6 sm:p-8 lg:grid-cols-[1fr_auto] lg:items-center lg:gap-10">
+            <div>
+              <p className="inline-flex items-center gap-2 rounded-full bg-[var(--primary)] px-3 py-1 text-xs font-black uppercase tracking-wide text-white shadow-[var(--elevation-card)]"><Gamepad2 size={13} /> Acc game riêng</p>
+              <h1 className="mt-3 text-4xl font-black tracking-tight sm:text-5xl"><span className="fx-shimmer">Tài khoản riêng</span></h1>
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--muted)]">Chọn danh mục tài khoản để xem các acc đang được mở bán. Mỗi acc đều có ảnh và thông tin chi tiết trước khi mua.</p>
+              <dl className="mt-6 flex flex-wrap gap-3">
+                <div className="fx-lift rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-3 shadow-[var(--elevation-card)]"><dt className="text-xs font-bold text-[var(--muted)]">Danh mục</dt><dd className="mt-0.5 text-xl font-black tabular-nums text-[var(--primary)]">{loading ? "…" : items.length}</dd></div>
+                <div className="fx-lift rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-3 shadow-[var(--elevation-card)]"><dt className="text-xs font-bold text-[var(--muted)]">Acc đăng bán riêng</dt><dd className="mt-0.5 text-xl font-black tabular-nums text-[var(--primary)]">{loading ? "…" : offers.length}</dd></div>
+                <div className="fx-lift rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-3 shadow-[var(--elevation-card)]"><dt className="text-xs font-bold text-[var(--muted)]">Loại game</dt><dd className="mt-0.5 text-xl font-black tabular-nums text-[var(--primary)]">{loading ? "…" : visibleGames.length}</dd></div>
+              </dl>
+            </div>
+            <div aria-hidden className="relative hidden h-48 w-60 lg:block">
+              <div className="fx-lift absolute right-4 top-2 grid size-28 place-items-center rounded-3xl bg-gradient-to-br from-[#2563eb] to-[#7c3aed] text-white shadow-[var(--elevation-card-hover)] ring-1 ring-white/30"><Gamepad2 size={52} /></div>
+              <div className="absolute bottom-6 left-0 grid size-14 place-items-center rounded-2xl bg-[var(--surface)] text-[#f97316] shadow-[var(--elevation-card)] ring-1 ring-[var(--border-strong)]" style={{ animation: "hero-fade .6s .15s ease both" }}><Flame size={26} /></div>
+              <div className="absolute bottom-0 right-10 grid size-14 place-items-center rounded-2xl bg-[var(--surface)] text-[var(--primary)] shadow-[var(--elevation-card)] ring-1 ring-[var(--border-strong)]" style={{ animation: "hero-fade .6s .3s ease both" }}><Swords size={26} /></div>
+            </div>
+          </div>
         </header>
         {loading ? (
           <div className="mt-7 grid gap-3 sm:grid-cols-3" role="status" aria-label="Đang tải danh mục">
@@ -159,7 +172,6 @@ export default function IndividualAccountShop(){
               <div className="mt-7 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-9 text-center shadow-[var(--elevation-card)]">
                 <Gamepad2 size={32} className="mx-auto text-[var(--primary)]" />
                 <p className="mt-3 font-bold">Chưa có danh mục tài khoản nào.</p>
-                <Link href="/store" className="mt-4 inline-block text-sm font-black text-[var(--primary)]">Xem cửa hàng →</Link>
               </div>
             )}
           </>

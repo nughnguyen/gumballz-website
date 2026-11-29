@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { Bot, LogIn, MessageSquarePlus, PanelLeft, Send, Trash2 } from "lucide-react";
+import { Bot, MessageSquarePlus, PanelLeft, Send, Trash2 } from "lucide-react";
 import { useSession } from "../components/useSession";
+import LoginGate from "../components/LoginGate";
 import { useToast } from "../components/Toast";
 
 const SUGGESTIONS = [
@@ -95,24 +95,13 @@ export default function AssistantPage() {
 
         <footer className="border-t border-[var(--border-strong)] p-3 sm:p-4">
           {!loggedIn ? (
-            <div className="flex flex-col items-center gap-2">
-              <div className="flex w-full items-center gap-2 opacity-60">
-                <input
-                  type="text"
-                  disabled
-                  value={input}
-                  placeholder="Đăng nhập để trò chuyện với trợ lý AI…"
-                  aria-label="Nhập câu hỏi (cần đăng nhập)"
-                  className="h-11 min-w-0 flex-1 rounded-xl border border-[var(--border-strong)] bg-[var(--background)] px-3.5 text-sm outline-none"
-                />
-                <span className="neo-button h-11 w-11 shrink-0 justify-center !px-0 opacity-60">
-                  <Send size={17} />
-                </span>
-              </div>
-              <Link href="/login?next=/assistant" className="inline-flex items-center gap-2 text-sm font-bold text-[var(--primary)] hover:underline">
-                <LogIn size={16} /> Đăng nhập để trò chuyện
-              </Link>
-            </div>
+            <LoginGate
+              variant="inline"
+              icon={Bot}
+              title="Trò chuyện với trợ lý AI"
+              description="Đăng nhập để hỏi đáp và nhận gợi ý từ trợ lý AI Cody."
+              next="/assistant"
+            />
           ) : (
             <div className="flex items-center gap-2">
               <input
