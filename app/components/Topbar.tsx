@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ChevronRight, Menu, Moon, Plus, Sun } from "lucide-react";
 import AccountMenu, { NotificationsBell } from "./AccountMenu";
 import { useSession } from "./useSession";
@@ -63,6 +63,14 @@ export default function Topbar({ onMenu }: { onMenu: () => void }) {
   const [bellOpen, setBellOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [dark, setDark] = useState(() => isDarkNow());
+
+  // Đồng bộ icon khi theme đổi từ nơi khác (vd: mục Giao diện trong
+  // AccountMenu) — applyTheme phát sự kiện gz-theme-change.
+  useEffect(() => {
+    const sync = () => setDark(isDarkNow());
+    window.addEventListener("gz-theme-change", sync);
+    return () => window.removeEventListener("gz-theme-change", sync);
+  }, []);
 
   // Breadcrumb theo chunk gốc: mục đầu "Trang chủ" + mục hiện tại;
   // mục không phải cuối ẩn trên mobile, mục cuối text-base font-semibold.
@@ -127,18 +135,18 @@ export default function Topbar({ onMenu }: { onMenu: () => void }) {
         {loggedIn && (
           <NotificationsBell open={bellOpen} onToggle={() => { setBellOpen((v) => !v); setMenuOpen(false); }} onClose={() => setBellOpen(false)} />
         )}
-        {/* Chưa đăng nhập: nút theme kiểu gốc (icon mặt trời/trăng size-5, không viền). */}
-        {!loggedIn && (
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={dark ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối"}
-            title={t(lang, "menu.theme")}
-            className={`${iconBtn} max-sm:hidden`}
-          >
-            {dark ? <Sun size={20} /> : <Moon size={20} />}
-          </button>
-        )}
+        {/* Nút theme kiểu gốc (icon mặt trời/trăng size-5, không viền) — hiện
+            cả khi đã đăng nhập lẫn chưa (trước đây chỉ hiện khi chưa đăng nhập,
+            lúc đăng nhập phải mở menu tài khoản mới đổi được). */}
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label={dark ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối"}
+          title={t(lang, "menu.theme")}
+          className={`${iconBtn} max-sm:hidden`}
+        >
+          {dark ? <Sun size={20} /> : <Moon size={20} />}
+        </button>
         {/* Công tắc ngôn ngữ: bấm là đổi thẳng VI↔EN, chỉ hiện mã ngôn ngữ hiện tại — giống gốc. */}
         <button
           type="button"

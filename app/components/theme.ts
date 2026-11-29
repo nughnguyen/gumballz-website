@@ -33,4 +33,8 @@ export function applyTheme(mode: ThemeMode) {
     systemMedia.onchange = () => document.documentElement.classList.toggle("dark", systemMedia?.matches ?? true);
   }
   document.documentElement.classList.toggle("dark", dark);
+  // Báo cho Topbar (icon mặt trời/trăng) và mọi nơi khác đang hiển thị
+  // trạng thái theme biết để đồng bộ — applyTheme có thể được gọi từ
+  // AccountMenu trong lúc Topbar không re-render.
+  if (typeof window !== "undefined") window.dispatchEvent(new Event("gz-theme-change"));
 }

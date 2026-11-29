@@ -2,16 +2,40 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { BookOpen, Check, ChevronDown, Mail, MessageCircle, Search, UserRound, Wallet, Zap } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BookOpen, KeyRound, Mail, MessageCircle, Search, ShoppingBag, Sparkles, UserRound, Video } from "lucide-react";
 import HeroCarousel, { API_SLIDES } from "../components/HeroCarousel";
 import { API_FAQ, API_PLATFORMS, formatVnd } from "../lib/chocode/apis";
 
 const GROUPS = ["Tất cả", "AI Suite", "E-commerce API", "Social API"] as const;
 
+// Thẻ kiểu Chocode gốc: rounded-2xl bg-surface shadow-card ring-1 ring-card.
+// shadow-card / ring-card chưa có trong globals.css nên dùng token var tương đương.
+const CARD = "rounded-2xl bg-surface shadow-[var(--elevation-card)] ring-1 ring-[var(--card-ring)]";
+const CARD_HOVER = "transition-shadow duration-200 hover:shadow-[var(--elevation-card-hover)]";
+
+// Màu accent theo từng nền tảng — theo trang chi tiết gốc của Chocode
+// (muse = blue, shopee = amber, shopee-affiliate = rose, tiktok-app = rose).
+// Logo thật của Chocode là ảnh /platforms/*.webp|svg, repo mình chưa có file đó
+// nên tạm dùng tile màu + icon (xem báo cáo cuối).
+const ACCENTS = {
+  muse: { tile: "bg-primary-light text-primary", icon: Sparkles },
+  shopee: { tile: "bg-warning-bg text-warning", icon: ShoppingBag },
+  "shopee-affiliate": { tile: "bg-danger-bg text-danger", icon: ShoppingBag },
+  "tiktok-app": { tile: "bg-danger-bg text-danger", icon: Video },
+} as const;
+
+function PlatformTile({ slug, size = "size-11" }: { slug: keyof typeof ACCENTS; size?: string }) {
+  const { tile, icon: Icon } = ACCENTS[slug];
+  return (
+    <span className={`grid ${size} shrink-0 place-items-center rounded-xl ${tile}`}>
+      <Icon size={20} aria-hidden="true" />
+    </span>
+  );
+}
+
 export default function RentApiPage() {
   const [group, setGroup] = useState<(typeof GROUPS)[number]>("Tất cả");
   const [q, setQ] = useState("");
-  const [openFaq, setOpenFaq] = useState<number | null>(null);
 
   const list = useMemo(() => {
     const query = q.trim().toLowerCase();
@@ -22,118 +46,156 @@ export default function RentApiPage() {
     });
   }, [group, q]);
 
-  const counts = useMemo(() => {
-    const m: Record<string, number> = { "Tất cả": API_PLATFORMS.length };
-    for (const g of GROUPS.slice(1)) m[g] = API_PLATFORMS.filter((p) => p.group === g).length;
-    return m;
-  }, []);
-
   return (
-    <main className="mx-auto w-full max-w-7xl space-y-5 px-4 py-5 sm:px-6">
+    <main className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-5 sm:px-6">
       <HeroCarousel slides={API_SLIDES} label="Thuê API" />
 
-      <section aria-label="Thống kê thuê API" className="chocode-card p-5 sm:p-6">
-        <div className="grid gap-4 text-center sm:grid-cols-3">
-          <div><p className="text-[10px] font-black uppercase tracking-[.16em] text-[var(--muted)]">API đang bán</p><p className="mt-1 text-3xl font-black text-[var(--foreground)]">4</p></div>
-          <div><p className="text-[10px] font-black uppercase tracking-[.16em] text-[var(--muted)]">Giá chỉ từ</p><p className="mt-1 text-3xl font-black text-[var(--foreground)]">199.000đ</p></div>
-          <div><p className="text-[10px] font-black uppercase tracking-[.16em] text-[var(--muted)]">Gói của bạn</p><p className="mt-1 text-3xl font-black text-[var(--foreground)]">0</p></div>
-        </div>
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t border-[var(--border-strong)] pt-4 text-sm font-bold">
-          <Link href="/docs" className="inline-flex items-center gap-1.5 text-[var(--primary)] hover:underline"><BookOpen size={16} /> Tài liệu &amp; Chạy thử API</Link>
-          <Link href="/account" className="inline-flex items-center gap-1.5 text-[var(--primary)] hover:underline"><Wallet size={16} /> Nạp tiền vào ví</Link>
-          <span className="text-[var(--muted)]">Độ trễ trung bình 38ms • Uptime 99.9% • SLA • Zero-Log</span>
-        </div>
-      </section>
-
-      <section aria-label="Danh sách API" className="space-y-4">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Lọc theo nhóm">
+      <section aria-label="Danh sách API" className="flex flex-col gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Lọc theo nhóm">
             {GROUPS.map((g) => (
-              <button key={g} type="button" onClick={() => setGroup(g)} aria-pressed={group === g} className={`rounded-full px-3.5 py-2 text-sm font-bold transition ${group === g ? "bg-[var(--primary)] text-white shadow-[var(--elevation-card)]" : "border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--foreground)] hover:bg-[var(--background)]"}`}>
-                {g} ({counts[g]})
+              <button
+                key={g}
+                type="button"
+                onClick={() => setGroup(g)}
+                aria-pressed={group === g}
+                className={`inline-flex h-8 cursor-pointer items-center rounded-lg px-3 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--ring-focus)] ${group === g ? "bg-secondary text-foreground" : "text-muted hover:bg-item-hover hover:text-foreground"}`}
+              >
+                {g}
+                {g === "Tất cả" && <span className="ml-1.5 tabular-nums text-muted">{API_PLATFORMS.length}</span>}
               </button>
             ))}
           </div>
-          <label className="relative block w-full lg:w-72">
+          <label className="relative w-full sm:max-w-xs">
             <span className="sr-only">Tìm API</span>
-            <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} type="search" placeholder="Tìm API" className="chocode-field !w-full !pl-9" />
+            <Search size={16} className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
+            <input
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              type="search"
+              placeholder="Tìm API…"
+              className="h-11 w-full rounded-xl border border-border-strong bg-surface pl-9 pr-3 text-base text-foreground outline-none placeholder:text-muted focus:border-[var(--border-focus)] focus:ring-2 focus:ring-[var(--ring-focus)] md:h-10 md:text-sm"
+            />
           </label>
         </div>
 
         {list.length === 0 ? (
-          <div className="chocode-card p-10 text-center text-sm font-semibold text-[var(--muted)]">Không tìm thấy API nào phù hợp.</div>
+          <div className={`flex flex-col items-center justify-center px-6 py-10 text-center ${CARD}`}>
+            <div className="mb-4 grid size-12 place-items-center rounded-xl bg-background text-muted">
+              <KeyRound className="h-6 w-6" aria-hidden="true" />
+            </div>
+            <h3 className="mb-1 text-base font-semibold text-foreground">
+              {API_PLATFORMS.length === 0 ? "Chưa có API nào mở bán" : "Không có API khớp"}
+            </h3>
+            {API_PLATFORMS.length === 0 && <p className="mb-4 max-w-[45ch] text-sm text-muted">Quay lại sau nhé.</p>}
+          </div>
         ) : (
-          <div className="grid gap-4 md:grid-cols-2">
-            {list.map((p) => (
-              <article key={p.slug} className="chocode-card flex flex-col p-5 sm:p-6">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-full bg-emerald-500/10 px-2.5 py-1 text-[11px] font-black uppercase text-emerald-600">Đang bán</span>
-                  <span className="rounded-full bg-[var(--primary-light)] px-2.5 py-1 text-[11px] font-black uppercase text-[var(--primary)]">{p.group}</span>
-                </div>
-                <h2 className="mt-3 text-xl font-black text-[var(--foreground)]">{p.name}</h2>
-                <p className="mt-2 text-sm leading-6 text-[var(--muted)]">{p.description}</p>
-                <ul className="mt-3 space-y-2">
-                  {p.highlights.slice(0, 3).map((f) => (
-                    <li key={f} className="flex items-start gap-2 text-sm font-semibold text-[var(--foreground)]"><Check size={16} className="mt-0.5 shrink-0 text-emerald-500" strokeWidth={3} />{f}</li>
-                  ))}
-                </ul>
-                <div className="mt-4 flex flex-wrap items-end justify-between gap-3 border-t border-[var(--border-strong)] pt-4">
-                  <div>
-                    <p className="text-xs font-bold text-[var(--muted)]">Từ <b className="text-base font-black text-[var(--foreground)]">{formatVnd(p.fromPrice)}/tháng</b></p>
-                    <p className="mt-0.5 text-xs font-semibold text-[var(--muted)]">Có gói Free, dùng ngay với API key</p>
+          <div className="stagger grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {list.map((p) => {
+              const hasFree = p.plans.some((plan) => plan.priceMonthly === 0);
+              return (
+                <Link key={p.slug} href={`/rent-api/${p.slug}`} className="group rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring-focus)]">
+                  <div className={`flex h-full flex-col rounded-2xl bg-surface shadow-[var(--elevation-card)] ring-1 ring-[var(--card-ring)] ${CARD_HOVER}`}>
+                    <div className="flex flex-1 flex-col p-5">
+                      <div className="flex items-start gap-3">
+                        <PlatformTile slug={p.slug} />
+                        <div className="min-w-0 flex-1">
+                          <h2 className="truncate text-base font-semibold text-foreground">{p.name}</h2>
+                          <p className="text-xs text-muted">{p.group}</p>
+                        </div>
+                        <span className="inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-xs font-medium bg-success-bg text-success">Đang bán</span>
+                      </div>
+                      <p className="mt-3 line-clamp-2 text-sm text-muted [text-wrap:pretty]">{p.description}</p>
+                      {p.highlights.length > 0 && (
+                        <ul className="mt-3 flex flex-wrap gap-1.5">
+                          {p.highlights.slice(0, 3).map((f) => (
+                            <li key={f} className="inline-flex h-6 items-center rounded-lg bg-background px-2 text-xs text-foreground">{f}</li>
+                          ))}
+                        </ul>
+                      )}
+                      <div className="mt-auto flex items-end justify-between gap-3 pt-5">
+                        <div className="min-w-0 text-sm">
+                          <p>
+                            <span className="text-muted">Từ </span>
+                            <span className="text-base font-semibold tabular-nums text-foreground">{formatVnd(p.fromPrice)}</span>
+                            <span className="text-muted">/tháng</span>
+                          </p>
+                          <p className="mt-0.5 flex items-center gap-1 text-xs">
+                            {hasFree ? (
+                              <span className="text-success">Có gói Free, dùng ngay với API key</span>
+                            ) : (
+                              <span className="text-muted">{p.plans.length} gói</span>
+                            )}
+                          </p>
+                        </div>
+                        <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-primary">
+                          <span className="link-grow">Xem gói</span>
+                          <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden="true" />
+                        </span>
+                      </div>
+                    </div>
                   </div>
-                  <Link href={`/rent-api/${p.slug}`} className="chocode-btn text-sm">Xem gói</Link>
-                </div>
-              </article>
-            ))}
+                </Link>
+              );
+            })}
           </div>
         )}
       </section>
 
-      <section aria-label="Câu hỏi thường gặp" className="space-y-3">
-        <h2 className="text-xl font-black text-[var(--foreground)]">Câu hỏi thường gặp</h2>
-        <div className="grid gap-3 md:grid-cols-2">
-          {API_FAQ.map((item, i) => {
-            const open = openFaq === i;
-            return (
-              <div key={item.q} className="chocode-card overflow-hidden">
-                <button type="button" onClick={() => setOpenFaq(open ? null : i)} aria-expanded={open} className="flex w-full items-center justify-between gap-3 p-4 text-left">
-                  <span className="text-sm font-black text-[var(--foreground)]">{item.q}</span>
-                  <ChevronDown size={17} className={`shrink-0 text-[var(--muted)] transition-transform ${open ? "rotate-180" : ""}`} />
-                </button>
-                {open && <p className="border-t border-[var(--border-strong)] px-4 py-3 text-sm leading-6 text-[var(--muted)]">{item.a}</p>}
-              </div>
-            );
-          })}
-        </div>
+      <section aria-label="Câu hỏi thường gặp" className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+        {API_FAQ.map((item) => (
+          <details key={item.q} className={`group p-5 ${CARD}`}>
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-medium text-foreground">
+              {item.q}
+              <ArrowRight size={16} className="size-4 shrink-0 text-muted transition-transform group-open:rotate-90 motion-reduce:transition-none" aria-hidden="true" />
+            </summary>
+            <p className="mt-2 text-sm text-muted [text-wrap:pretty]">{item.a}</p>
+          </details>
+        ))}
       </section>
 
-      <section aria-label="Kênh liên hệ" className="chocode-card p-5 sm:p-7">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="flex items-center gap-2 text-lg font-black uppercase tracking-tight text-[var(--foreground)] sm:text-xl">
-              Kênh liên hệ &amp; hỗ trợ kỹ thuật trực tiếp <span className="size-2 rounded-full bg-[var(--success)]" />
-            </h2>
-            <p className="mt-1 text-sm text-[var(--muted)]">Phản hồi nhanh 08:00 – 23:00 mỗi ngày</p>
-          </div>
-          <Link href="/contact" className="chocode-btn text-sm">Liên hệ ngay</Link>
-        </div>
-        <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {[
-            { label: "Email hỗ trợ", value: "contact.gumballz@gmail.com", href: "mailto:contact.gumballz@gmail.com", icon: Mail, tone: "bg-sky-500/10 text-sky-500" },
-            { label: "Liên hệ hỗ trợ", value: "Mở trang liên hệ", href: "/contact", icon: MessageCircle, tone: "bg-emerald-500/10 text-emerald-500" },
-            { label: "Tài liệu hướng dẫn", value: "Tài liệu & chạy thử API", href: "/docs", icon: BookOpen, tone: "bg-amber-500/10 text-amber-500" },
-            { label: "Tài khoản / Đơn hàng", value: "Theo dõi đơn của bạn", href: "/account", icon: UserRound, tone: "bg-violet-500/10 text-violet-500" },
-          ].map(({ label, value, href, icon: Icon, tone }) => (
-            <a key={label} href={href} className="group flex items-center gap-3 rounded-xl border border-[var(--border-strong)] bg-[var(--background)] p-3.5 transition hover:-translate-y-0.5 hover:border-[var(--border-focus)]">
-              <span className={`grid size-10 shrink-0 place-items-center rounded-lg ${tone}`}><Icon size={19} /></span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-bold text-[var(--foreground)]">{label}</span>
-                <span className="block truncate text-xs text-[var(--muted)]">{value}</span>
+      <section aria-label="Kênh liên hệ" className={`overflow-hidden ${CARD}`}>
+        {/* Gốc Chocode: khối này nằm trong footer chung, div trong có border-b
+            ngăn với lưới link footer bên dưới. Trang mình chỉ có khối liên hệ
+            nên bỏ border-b để khỏi double-border ở đáy thẻ. */}
+        <div className="bg-background/50 p-3.5 sm:p-5">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className="relative flex size-2">
+                <span className="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-75" />
+                <span className="relative inline-flex size-2 rounded-full bg-success" />
               </span>
-            </a>
-          ))}
+              <span className="text-xs font-semibold uppercase tracking-wider text-foreground">Kênh liên hệ &amp; Hỗ trợ kỹ thuật trực tiếp</span>
+            </div>
+            <span className="text-xs text-muted">Phản hồi nhanh 08:00 – 23:00 mỗi ngày</span>
+          </div>
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
+            {[
+              { label: "Email hỗ trợ", value: "contact.gumballz@gmail.com", href: "mailto:contact.gumballz@gmail.com", icon: Mail, tone: "bg-sky-500/10 text-sky-500" },
+              { label: "Liên hệ hỗ trợ", value: "Mở trang liên hệ", href: "/contact", icon: MessageCircle, tone: "bg-emerald-500/10 text-emerald-500" },
+              { label: "Tài liệu hướng dẫn", value: "Tài liệu & chạy thử API", href: "/docs", icon: BookOpen, tone: "bg-amber-500/10 text-amber-500" },
+              { label: "Tài khoản / Đơn hàng", value: "Theo dõi đơn của bạn", href: "/account", icon: UserRound, tone: "bg-violet-500/10 text-violet-500" },
+            ].map(({ label, value, href, icon: Icon, tone }) => (
+              <a
+                key={label}
+                href={href}
+                className="group flex items-center justify-between gap-3 rounded-xl border border-border-strong bg-surface p-3 outline-none transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--border-focus)] hover:bg-button-hover focus-visible:ring-2 focus-visible:ring-[var(--ring-focus)]"
+              >
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${tone}`}>
+                    <Icon size={20} className="object-contain transition-transform duration-200 group-hover:scale-105" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate text-xs text-muted">{label}</p>
+                    <p className="mt-0.5 truncate text-sm font-semibold text-foreground group-hover:text-primary">{value}</p>
+                  </div>
+                </div>
+                <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-background text-muted transition-all duration-200 group-hover:bg-primary group-hover:text-primary-foreground">
+                  <ArrowUpRight size={14} aria-hidden="true" />
+                </span>
+              </a>
+            ))}
+          </div>
         </div>
       </section>
     </main>
