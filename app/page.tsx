@@ -21,7 +21,8 @@ const contacts = [
 
 export default function HomePage() {
   return (
-    <main className="mx-auto w-full max-w-7xl space-y-5 px-4 py-5 sm:px-6">
+    <main className="mx-auto w-full max-w-7xl space-y-5 px-4 py-4 sm:px-6 sm:py-6">
+      <div className="flex flex-col gap-3.5">
       <HeroCarousel />
 
       <section aria-label="Danh mục chính">
@@ -40,6 +41,7 @@ export default function HomePage() {
           ))}
         </ul>
       </section>
+      </div>
 
       <HomeSearch />
       <LoginStrip />

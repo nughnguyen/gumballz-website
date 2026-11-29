@@ -59,7 +59,7 @@ export default function Topbar({ onMenu }: { onMenu: () => void }) {
 
   return (
     <header className="sticky top-0 z-30 border-b border-[var(--border-strong)] bg-[var(--background)]/85 backdrop-blur-md">
-      <div className="flex h-20 items-center gap-2 px-4 sm:gap-3 sm:px-6">
+      <div className="flex h-16 items-center gap-2 px-4 sm:gap-3 sm:px-6">
         <button type="button" aria-label={t(lang, "topbar.openMenu")} onClick={onMenu} className="grid size-10 shrink-0 place-items-center rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--foreground)] shadow-[var(--elevation-card)] transition hover:bg-[var(--button-hover)] active:scale-[0.98] lg:hidden">
           <Menu size={19} />
         </button>

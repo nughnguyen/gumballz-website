@@ -81,7 +81,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 
   return (
     <div className="flex h-full flex-col">
-      <Link href="/" onClick={onNavigate} className="flex items-center gap-2.5 px-4 pb-4 pt-5">
+      <Link href="/" onClick={onNavigate} className="flex h-16 shrink-0 items-center gap-2.5 border-b border-[var(--border-strong)] px-4">
         <span className="relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-xl bg-[var(--primary)] text-white shadow-[var(--elevation-card)]">
           <Image src="/logo.png" alt="GumballZ Hub" fill sizes="40px" className="object-cover" />
         </span>
@@ -104,7 +104,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
                   return (
                     <li key={item.label}>
                       <div
-                        className={`flex h-12 items-center gap-2.5 rounded-xl px-3 text-sm font-medium transition-colors ${
+                        className={`flex h-10 items-center gap-2.5 rounded-xl px-3 text-sm font-medium transition-colors ${
                           active
                             ? "bg-[var(--primary)] font-bold text-white shadow-[var(--elevation-card)]"
                             : "text-[var(--foreground)]/70 hover:bg-[var(--item-hover)] hover:text-[var(--foreground)]"
@@ -144,7 +144,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
                       href={item.href}
                       onClick={onNavigate}
                       aria-current={active ? "page" : undefined}
-                      className={`flex h-12 items-center gap-2.5 rounded-xl px-3 text-sm font-medium transition-colors ${
+                      className={`flex h-10 items-center gap-2.5 rounded-xl px-3 text-sm font-medium transition-colors ${
                         active
                           ? "bg-[var(--primary)] font-bold text-white shadow-[var(--elevation-card)]"
                           : "text-[var(--foreground)]/70 hover:bg-[var(--item-hover)] hover:text-[var(--foreground)]"
@@ -162,7 +162,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         {isAdmin && (
           <div className="mt-4">
             <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-[.16em] text-[var(--muted)]">{t(lang, "nav.admin")}</p>
-            <Link href="/admin" onClick={onNavigate} className="flex h-12 items-center gap-2.5 rounded-xl px-3 text-sm font-medium text-[var(--foreground)]/70 transition-colors hover:bg-[var(--item-hover)] hover:text-[var(--foreground)]">
+            <Link href="/admin" onClick={onNavigate} className="flex h-10 items-center gap-2.5 rounded-xl px-3 text-sm font-medium text-[var(--foreground)]/70 transition-colors hover:bg-[var(--item-hover)] hover:text-[var(--foreground)]">
               <ShieldCheck size={17} className="shrink-0" />
               <span className="truncate">{t(lang, "nav.adminPage")}</span>
             </Link>
@@ -183,14 +183,14 @@ export default function Sidebar({ open, onClose }: { open: boolean; onClose: () 
   return (
     <>
       {/* Desktop: fixed sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[300px] border-r border-[var(--border-strong)] bg-[var(--background)] lg:block">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-[var(--border-strong)] bg-[var(--background)] lg:block">
         <SidebarContent />
       </aside>
       {/* Mobile: drawer */}
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <button type="button" aria-label="Đóng menu" onClick={onClose} className="fade-in absolute inset-0 bg-black/60" />
-          <aside className="slide-up absolute inset-y-0 left-0 w-[280px] max-w-[85vw] border-r border-[var(--border-strong)] bg-[var(--background)] shadow-[var(--elevation-popover)]">
+          <aside className="slide-up absolute inset-y-0 left-0 w-64 max-w-[calc(100vw-56px)] border-r border-[var(--border-strong)] bg-[var(--background)] shadow-[var(--elevation-popover)]">
             <button type="button" aria-label="Đóng menu" onClick={onClose} className="absolute right-3 top-4 grid size-9 place-items-center rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--foreground)]">
               <X size={18} />
             </button>
