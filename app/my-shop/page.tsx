@@ -1,38 +1,140 @@
+"use client";
+
+import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, MessageCircle, Store } from "lucide-react";
+import { ArrowRight, BarChart3, Package, Plus, Store } from "lucide-react";
+import { useToast } from "../components/Toast";
+import AddProductDialog from "../components/AddProductDialog";
+
+const STATS = [
+  { label: "Doanh thu", value: "0₫" },
+  { label: "Đã bán", value: "0" },
+  { label: "Sản phẩm", value: "0" },
+  { label: "Số dư khả dụng", value: "0₫" },
+];
 
 export default function MyShopPage() {
+  const { toast } = useToast();
+  const [tab, setTab] = useState<"products" | "orders">("products");
+  const [dialogOpen, setDialogOpen] = useState(false);
+
+  const months = useMemo(() => {
+    const now = new Date();
+    const out: string[] = [];
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      out.push(`T${d.getMonth() + 1}/${String(d.getFullYear()).slice(2)}`);
+    }
+    return out;
+  }, []);
+
   return (
     <main className="mx-auto w-full max-w-7xl space-y-5 px-4 py-5 sm:px-6">
-      <header className="rounded-3xl border border-[var(--border-strong)] bg-[var(--surface)] p-6 shadow-[var(--elevation-card)] sm:p-9">
-        <p className="inline-flex items-center gap-2 rounded-full bg-[var(--primary-light)] px-3 py-1 text-xs font-black uppercase text-[var(--primary)]">
-          <Store size={14} /> GumballZ / Bán hàng
-        </p>
-        <h1 className="mt-4 text-4xl font-black uppercase tracking-tight text-[var(--foreground)] sm:text-5xl">
-          Gian hàng của tôi
-        </h1>
-        <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--muted)]">
-          Quản lý gian hàng và sản phẩm bạn đăng bán trên GumballZ Hub.
-        </p>
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-black text-[var(--foreground)] sm:text-3xl">Gian hàng của tôi</h1>
+          <p className="mt-1 max-w-2xl text-sm leading-6 text-[var(--muted)]">
+            Quản lý sản phẩm bạn đăng bán, theo dõi doanh thu và đơn đã bán trên GumballZ Hub.
+          </p>
+        </div>
+        <div className="flex shrink-0 flex-wrap gap-2">
+          <Link href="/store" className="neo-button-secondary h-11">
+            <Store size={17} /> Xem gian hàng
+          </Link>
+          <button
+            type="button"
+            onClick={() => setDialogOpen(true)}
+            className="neo-button h-11"
+          >
+            <Plus size={17} /> Thêm sản phẩm
+          </button>
+        </div>
       </header>
 
-      <section aria-label="Chưa có gian hàng" className="chocode-card flex flex-col items-center p-10 text-center sm:p-14">
-        <span className="grid size-16 place-items-center rounded-2xl bg-[var(--primary-light)] text-[var(--primary)]">
-          <Store size={30} />
-        </span>
-        <h2 className="mt-5 text-2xl font-black text-[var(--foreground)]">Chưa có gian hàng</h2>
-        <p className="mt-2 max-w-md text-sm leading-6 text-[var(--muted)]">
-          Tính năng gian hàng cho người bán đang được chuẩn bị. Trong lúc chờ, bạn có thể xem cửa hàng hoặc liên hệ đội ngũ để được hướng dẫn.
-        </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <Link href="/store" className="neo-button">
-            <Store size={17} /> Mở cửa hàng <ArrowRight size={16} />
-          </Link>
-          <Link href="/contact" className="neo-button-secondary">
-            <MessageCircle size={17} /> Liên hệ hỗ trợ
-          </Link>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <section aria-label="Doanh thu 6 tháng" className="chocode-card p-5">
+          <div className="flex items-center gap-2">
+            <BarChart3 size={18} className="text-[var(--primary)]" />
+            <h2 className="text-sm font-black text-[var(--foreground)]">Doanh thu 6 tháng</h2>
+          </div>
+          <div className="mt-6 flex h-40 items-end gap-3" role="img" aria-label="Biểu đồ doanh thu 6 tháng: chưa có doanh thu">
+            {months.map((m) => (
+              <div key={m} className="flex flex-1 flex-col items-center gap-2">
+                <span className="text-[11px] font-bold text-[var(--muted)]">0₫</span>
+                <div className="h-24 w-full max-w-10 rounded-t-lg border border-dashed border-[var(--border-strong)] bg-[var(--background)]" />
+                <span className="text-[11px] font-bold text-[var(--muted)]">{m}</span>
+              </div>
+            ))}
+          </div>
+          <p className="mt-4 text-xs text-[var(--muted)]">Chưa có doanh thu. Sản phẩm bạn đăng bán sẽ hiện doanh thu tại đây.</p>
+        </section>
+
+        <section aria-label="Thống kê gian hàng" className="chocode-card p-5">
+          <h2 className="text-sm font-black text-[var(--foreground)]">Thống kê</h2>
+          <dl className="mt-4 divide-y divide-[var(--border-strong)]">
+            {STATS.map((s) => (
+              <div key={s.label} className="flex items-center justify-between py-3.5 first:pt-0 last:pb-0">
+                <dt className="text-sm text-[var(--muted)]">{s.label}</dt>
+                <dd className="text-base font-black text-[var(--foreground)]">{s.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      </div>
+
+      <section aria-label="Sản phẩm và đơn đã bán" className="chocode-card p-4 sm:p-5">
+        <div className="flex gap-2" role="tablist" aria-label="Tab gian hàng">
+          {([
+            { key: "products", label: "Sản phẩm (0)" },
+            { key: "orders", label: "Đơn đã bán (0)" },
+          ] as const).map((t) => (
+            <button
+              key={t.key}
+              type="button"
+              role="tab"
+              aria-selected={tab === t.key}
+              onClick={() => setTab(t.key)}
+              className={`h-10 rounded-full px-4 text-sm font-bold transition ${
+                tab === t.key
+                  ? "bg-[var(--primary)] text-white"
+                  : "bg-[var(--background)] text-[var(--foreground)] ring-1 ring-[var(--border-strong)] hover:ring-[var(--primary)]"
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+        <div className="flex flex-col items-center p-10 text-center sm:p-12">
+          <span className="grid size-16 place-items-center rounded-2xl bg-[var(--primary-light)] text-[var(--primary)]">
+            {tab === "products" ? <Package size={30} /> : <Store size={30} />}
+          </span>
+          <h2 className="mt-5 text-xl font-black text-[var(--foreground)]">
+            {tab === "products" ? "Chưa có sản phẩm nào" : "Chưa có đơn đã bán nào"}
+          </h2>
+          <p className="mt-2 max-w-md text-sm leading-6 text-[var(--muted)]">
+            {tab === "products"
+              ? "Đăng sản phẩm đầu tiên của bạn để bắt đầu bán trên GumballZ Hub."
+              : "Khi có người mua sản phẩm của bạn, đơn hàng sẽ hiện tại đây."}
+          </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            {tab === "products" ? (
+              <>
+                <button type="button" onClick={() => setDialogOpen(true)} className="neo-button">
+                  <Plus size={17} /> Đăng bán sản phẩm mới
+                </button>
+                <button type="button" onClick={() => setDialogOpen(true)} className="neo-button-secondary">
+                  Đăng bán ngay
+                </button>
+              </>
+            ) : (
+              <Link href="/store" className="neo-button">
+                <Store size={17} /> Mở cửa hàng <ArrowRight size={16} />
+              </Link>
+            )}
+          </div>
         </div>
       </section>
+      <AddProductDialog open={dialogOpen} onClose={() => setDialogOpen(false)} />
     </main>
   );
 }

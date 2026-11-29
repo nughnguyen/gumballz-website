@@ -2,20 +2,17 @@
 
 import { useState } from "react";
 import { Moon, Sun } from "lucide-react";
+import { applyTheme, isDarkNow } from "./theme";
 
 export default function ThemeToggle() {
-  // Lazy init reads the saved choice (the inline theme script in layout.tsx
-  // already applied the matching class before paint, so no flash / mismatch).
-  const [dark, setDark] = useState(() => {
-    if (typeof window === "undefined") return true;
-    try { return localStorage.getItem("gz-theme") !== "light"; } catch { return true; }
-  });
+  // Lazy init: chế độ đã lưu ("light" | "dark" | "system") — script inline
+  // trong layout.tsx đã áp dụng trước khi paint, không chớp / không lệch.
+  const [dark, setDark] = useState(() => isDarkNow());
 
   function toggle() {
     const next = !dark;
     setDark(next);
-    try { localStorage.setItem("gz-theme", next ? "dark" : "light"); } catch { /* ignore */ }
-    document.documentElement.classList.toggle("dark", next);
+    applyTheme(next ? "dark" : "light");
   }
 
   return (

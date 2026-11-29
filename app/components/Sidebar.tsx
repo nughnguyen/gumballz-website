@@ -6,69 +6,75 @@ import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { BookOpen, Bot, ChevronDown, Coins, Dices, Gamepad2, GraduationCap, History, Home, KeyRound, MessageCircle, MessageSquare, MessagesSquare, Package, Plug, ShieldCheck, Store, Wallet, Wrench, X } from "lucide-react";
 import { useSession } from "./useSession";
+import { t, useLang, type Lang } from "./language";
 
 type NavItem = { label: string; href: string; icon: React.ComponentType<{ size?: number | string; className?: string }>; children?: { label: string; href: string }[] };
 type NavGroup = { label: string; items: NavItem[] };
 
-const groups: NavGroup[] = [
-  {
-    label: "Tài khoản",
-    items: [
-      { label: "Trang chủ", href: "/", icon: Home },
-      { label: "Đơn dịch vụ", href: "/account", icon: Package },
-      { label: "Đã mua", href: "/history", icon: History },
-      { label: "Ví tiền", href: "/account", icon: Wallet },
-    ],
-  },
-  {
-    // Thứ tự theo nhóm KHÁM PHÁ của Chocode (Sản phẩm, Khoá học, Thư viện Tool, …, Tài liệu API):
-    // Tài liệu (/docs) nằm CUỐI nhóm, đúng vị trí tương đương "Tài liệu API", mở rộng thành danh sách bài viết.
-    // Khoá học hiện chưa có nội dung nên trang /courses chỉ hiện trạng thái trống.
-    label: "Khám phá",
-    items: [
-      { label: "Sản phẩm", href: "/store", icon: Store },
-      { label: "Khoá học", href: "/courses", icon: GraduationCap },
-      { label: "Thư viện Tool", href: "/tools", icon: Wrench },
-      { label: "Tài khoản game", href: "/store/cong-dong", icon: Gamepad2 },
-      { label: "Key", href: "/keys", icon: KeyRound },
-      { label: "Thuê API", href: "/rent-api", icon: Plug },
-      { label: "Nạp Coiz", href: "/store/coiz", icon: Coins },
-      { label: "Vòng quay may mắn", href: "/lucky-wheel", icon: Dices },
-      {
-        label: "Tài liệu",
-        href: "/docs",
-        icon: BookOpen,
-        children: [
-          { label: "Bắt đầu tại GumballZ", href: "/docs?article=overview" },
-          { label: "Nhận và kích hoạt key", href: "/docs?article=key-activation" },
-          { label: "Cài đặt GumballZPay", href: "/docs?article=minecraft-install" },
-          { label: "Lệnh & mã nhận thưởng", href: "/docs?article=minecraft-commands" },
-          { label: "Khởi chạy Roblox Script", href: "/docs?article=roblox-script" },
-          { label: "Tất cả tài liệu", href: "/docs" },
-        ],
-      },
-    ],
-  },
-  {
-    label: "Cộng đồng",
-    items: [
-      { label: "Diễn đàn", href: "/forum", icon: MessagesSquare },
-      { label: "Tin nhắn", href: "/messages", icon: MessageSquare },
-      { label: "Trợ lý AI", href: "/assistant", icon: Bot },
-      { label: "Liên hệ", href: "/contact", icon: MessageCircle },
-    ],
-  },
-  {
-    label: "Bán hàng",
-    items: [
-      { label: "Gian hàng của tôi", href: "/my-shop", icon: Store },
-    ],
-  },
-];
+function buildGroups(lang: Lang): NavGroup[] {
+  return [
+    {
+      label: t(lang, "nav.account"),
+      items: [
+        { label: t(lang, "nav.home"), href: "/", icon: Home },
+        { label: t(lang, "nav.orders"), href: "/account", icon: Package },
+        { label: t(lang, "nav.purchased"), href: "/history", icon: History },
+        { label: t(lang, "nav.wallet"), href: "/account", icon: Wallet },
+      ],
+    },
+    {
+      // Thứ tự theo nhóm KHÁM PHÁ của Chocode (Sản phẩm, Khoá học, Thư viện Tool, …, Tài liệu API):
+      // Tài liệu (/docs) nằm CUỐI nhóm, đúng vị trí tương đương "Tài liệu API", mở rộng thành danh sách bài viết.
+      // Khoá học hiện chưa có nội dung nên trang /courses chỉ hiện trạng thái trống.
+      // Mỗi mục là một mục RIÊNG dẫn tới trang riêng của nó, không gộp chung.
+      label: t(lang, "nav.explore"),
+      items: [
+        { label: t(lang, "nav.products"), href: "/store", icon: Store },
+        { label: t(lang, "nav.courses"), href: "/courses", icon: GraduationCap },
+        { label: t(lang, "nav.tools"), href: "/tools", icon: Wrench },
+        { label: t(lang, "nav.gameAccounts"), href: "/store/cong-dong", icon: Gamepad2 },
+        { label: t(lang, "nav.keys"), href: "/keys", icon: KeyRound },
+        { label: t(lang, "nav.rentApi"), href: "/rent-api", icon: Plug },
+        { label: t(lang, "nav.coiz"), href: "/store/coiz", icon: Coins },
+        { label: t(lang, "nav.luckyWheel"), href: "/lucky-wheel", icon: Dices },
+        {
+          label: t(lang, "nav.docs"),
+          href: "/docs",
+          icon: BookOpen,
+          children: [
+            { label: t(lang, "docs.overview"), href: "/docs?article=overview" },
+            { label: t(lang, "docs.keyActivation"), href: "/docs?article=key-activation" },
+            { label: t(lang, "docs.mcInstall"), href: "/docs?article=minecraft-install" },
+            { label: t(lang, "docs.mcCommands"), href: "/docs?article=minecraft-commands" },
+            { label: t(lang, "docs.robloxScript"), href: "/docs?article=roblox-script" },
+            { label: t(lang, "docs.all"), href: "/docs" },
+          ],
+        },
+      ],
+    },
+    {
+      label: t(lang, "nav.community"),
+      items: [
+        { label: t(lang, "nav.forum"), href: "/forum", icon: MessagesSquare },
+        { label: t(lang, "nav.messages"), href: "/messages", icon: MessageSquare },
+        { label: t(lang, "nav.assistant"), href: "/assistant", icon: Bot },
+        { label: t(lang, "nav.contact"), href: "/contact", icon: MessageCircle },
+      ],
+    },
+    {
+      label: t(lang, "nav.selling"),
+      items: [
+        { label: t(lang, "nav.myShop"), href: "/my-shop", icon: Store },
+      ],
+    },
+  ];
+}
 
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const { isAdmin } = useSession();
+  const lang = useLang();
+  const groups = buildGroups(lang);
   const [docsOpen, setDocsOpen] = useState(true);
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
@@ -96,9 +102,9 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
                 const Icon = item.icon;
                 if (item.children) {
                   return (
-                    <li key={item.href}>
+                    <li key={item.label}>
                       <div
-                        className={`flex h-10 items-center gap-2.5 rounded-xl px-3 text-sm font-medium transition-colors ${
+                        className={`flex h-12 items-center gap-2.5 rounded-xl px-3 text-sm font-medium transition-colors ${
                           active
                             ? "bg-[var(--primary)] font-bold text-white shadow-[var(--elevation-card)]"
                             : "text-[var(--foreground)]/70 hover:bg-[var(--item-hover)] hover:text-[var(--foreground)]"
@@ -133,12 +139,12 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
                   );
                 }
                 return (
-                  <li key={item.href}>
+                  <li key={item.label}>
                     <Link
                       href={item.href}
                       onClick={onNavigate}
                       aria-current={active ? "page" : undefined}
-                      className={`flex h-10 items-center gap-2.5 rounded-xl px-3 text-sm font-medium transition-colors ${
+                      className={`flex h-12 items-center gap-2.5 rounded-xl px-3 text-sm font-medium transition-colors ${
                         active
                           ? "bg-[var(--primary)] font-bold text-white shadow-[var(--elevation-card)]"
                           : "text-[var(--foreground)]/70 hover:bg-[var(--item-hover)] hover:text-[var(--foreground)]"
@@ -155,18 +161,18 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         ))}
         {isAdmin && (
           <div className="mt-4">
-            <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-[.16em] text-[var(--muted)]">Quản trị</p>
-            <Link href="/admin" onClick={onNavigate} className="flex h-10 items-center gap-2.5 rounded-xl px-3 text-sm font-medium text-[var(--foreground)]/70 transition-colors hover:bg-[var(--item-hover)] hover:text-[var(--foreground)]">
+            <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-[.16em] text-[var(--muted)]">{t(lang, "nav.admin")}</p>
+            <Link href="/admin" onClick={onNavigate} className="flex h-12 items-center gap-2.5 rounded-xl px-3 text-sm font-medium text-[var(--foreground)]/70 transition-colors hover:bg-[var(--item-hover)] hover:text-[var(--foreground)]">
               <ShieldCheck size={17} className="shrink-0" />
-              <span className="truncate">Trang Admin</span>
+              <span className="truncate">{t(lang, "nav.adminPage")}</span>
             </Link>
           </div>
         )}
       </nav>
       <div className="mx-3 mb-4 rounded-2xl bg-[var(--surface)] p-3.5 shadow-[var(--elevation-card)] ring-1 ring-[var(--card-ring)]">
-        <p className="text-xs font-bold leading-5 text-[var(--foreground)]">Tool, key bản quyền và Coiz — xem rõ giá và trạng thái trước khi mua.</p>
+        <p className="text-xs font-bold leading-5 text-[var(--foreground)]">{t(lang, "sidebar.promo")}</p>
         <Link href="/store" onClick={onNavigate} className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-[var(--primary)] hover:underline">
-          Mở cửa hàng →
+          {t(lang, "sidebar.openStore")}
         </Link>
       </div>
     </div>
@@ -177,7 +183,7 @@ export default function Sidebar({ open, onClose }: { open: boolean; onClose: () 
   return (
     <>
       {/* Desktop: fixed sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[250px] border-r border-[var(--border-strong)] bg-[var(--background)] lg:block">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[300px] border-r border-[var(--border-strong)] bg-[var(--background)] lg:block">
         <SidebarContent />
       </aside>
       {/* Mobile: drawer */}

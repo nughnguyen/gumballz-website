@@ -18,9 +18,9 @@ export default function SiteChrome({children}:{children:React.ReactNode}){
   return (
     <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)]">
       <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} />
-      <div className="lg:pl-[250px]">
+      <div className="lg:pl-[300px]">
         <Topbar onMenu={() => setMenuOpen(true)} />
-        <div className="min-h-[calc(100vh-4rem)]">{children}</div>
+        <div className="min-h-[calc(100vh-5rem)]">{children}</div>
         <Footer />
       </div>
       <FloatingActions />

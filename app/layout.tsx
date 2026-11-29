@@ -17,8 +17,8 @@ export const metadata:Metadata={
   icons:{icon:"/logo.png"},
 };
 
-// Runs before paint: default dark (as Chocode appears), honour saved choice, no flash.
-const themeScript=`(function(){try{var t=localStorage.getItem("gz-theme");if(t==="light"){document.documentElement.classList.remove("dark")}else{document.documentElement.classList.add("dark")}}catch(e){document.documentElement.classList.add("dark")}})();`;
+// Runs before paint: default dark (as Chocode appears), honour saved choice ("light" | "dark" | "system"), no flash.
+const themeScript=`(function(){try{var t=localStorage.getItem("gz-theme");var d=t==="light"?false:t==="dark"?true:window.matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.classList.toggle("dark",d);var l=localStorage.getItem("gz-lang");if(l==="en"||l==="vi")document.documentElement.lang=l}catch(e){document.documentElement.classList.add("dark")}})();`;
 
 export default function RootLayout({children}:{children:React.ReactNode}){
   // Không đặt className="dark" ở đây: script inline trong <head> đã thêm/bỏ

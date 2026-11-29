@@ -30,7 +30,7 @@ export default function FeaturedProducts() {
     return sorted;
   }, [products, category, sort]);
 
-  // Phân trang kiểu Chocode: 8 sản phẩm/trang (lưới 4 cột x 2 hàng).
+  // Lưới kiểu Chocode: 1 cột mobile, 2 cột sm, 3 cột lg, 4 cột 2xl.
   const PAGE_SIZE = 8;
   const pageCount = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
   const safePage = Math.min(page, pageCount);
@@ -38,32 +38,49 @@ export default function FeaturedProducts() {
   const rangeStart = visible.length === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1;
   const rangeEnd = Math.min(safePage * PAGE_SIZE, visible.length);
 
-  if (!loaded) return <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{Array.from({ length: 4 }).map((_, i) => <div key={i} className="animate-pulse rounded-2xl bg-[var(--surface)] p-4 shadow-[var(--elevation-card)] ring-1 ring-[var(--card-ring)]"><div className="aspect-[16/10] rounded-xl bg-[var(--skeleton)]" /><div className="mt-3 h-5 w-2/3 rounded bg-[var(--skeleton)]" /><div className="mt-2 h-4 w-full rounded bg-[var(--skeleton)]" /></div>)}</div>;
+  const header = (
+    <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="flex items-baseline gap-2.5">
+        <h2 className="text-lg font-semibold text-[var(--foreground)]">Sản phẩm mới</h2>
+        <span className="text-sm tabular-nums text-[var(--muted)]">({loaded ? `${visible.length} sản phẩm` : "…"})</span>
+      </div>
+      <Link href="/store" className="group inline-flex h-8 shrink-0 items-center gap-1 text-sm font-medium text-[var(--primary)]"><span className="group-hover:underline">Xem tất cả</span><ArrowRight size={16} className="transition-transform duration-200 group-hover:translate-x-0.5" /></Link>
+    </div>
+  );
 
-  if (products.length === 0) return <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{[
+  if (!loaded) return <div>{header}<div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">{Array.from({ length: 4 }).map((_, i) => <div key={i} className="animate-pulse rounded-2xl bg-[var(--surface)] p-4 shadow-[var(--elevation-card)] ring-1 ring-[var(--card-ring)]"><div className="aspect-[16/10] rounded-xl bg-[var(--skeleton)]" /><div className="mt-3 h-5 w-2/3 rounded bg-[var(--skeleton)]" /><div className="mt-2 h-4 w-full rounded bg-[var(--skeleton)]" /></div>)}</div></div>;
+
+  if (products.length === 0) return <div>{header}<div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{[
     { title: "Tool số", cat: "tool", desc: "Công cụ số gọn gàng, mô tả rõ ràng và có hướng dẫn sử dụng.", icon: Box },
     { title: "Key bản quyền", cat: "key", desc: "Chọn thời hạn phù hợp, kiểm tra trạng thái ngay tại GumballZ.", icon: KeyRound },
     { title: "Coiz", cat: "coiz", desc: "Nạp Coiz và theo dõi giao dịch qua trang thanh toán quen thuộc.", icon: ArrowUpRight },
-  ].map(x => <Link key={x.cat} href={x.cat === "coiz" ? "/store/coiz" : `/store?category=${x.cat}`} className="chocode-card group flex min-h-52 flex-col p-6"><span className="grid size-12 place-items-center rounded-xl bg-[var(--primary-light)] text-[var(--primary)]"><x.icon size={21} /></span><h3 className="mt-5 text-xl font-bold text-[var(--foreground)]">{x.title}</h3><p className="mt-2 text-sm leading-6 text-[var(--muted)]">{x.desc}</p><span className="mt-auto pt-5 text-sm font-bold text-[var(--primary)]">Khám phá <ArrowUpRight size={15} className="inline" /></span></Link>)}</div>;
+  ].map(x => <Link key={x.cat} href={x.cat === "coiz" ? "/store/coiz" : `/store?category=${x.cat}`} className="chocode-card group flex min-h-52 flex-col p-6"><span className="grid size-12 place-items-center rounded-xl bg-[var(--primary-light)] text-[var(--primary)]"><x.icon size={21} /></span><h3 className="mt-5 text-xl font-bold text-[var(--foreground)]">{x.title}</h3><p className="mt-2 text-sm leading-6 text-[var(--muted)]">{x.desc}</p><span className="mt-auto pt-5 text-sm font-bold text-[var(--primary)]">Khám phá <ArrowUpRight size={15} className="inline" /></span></Link>)}</div></div>;
 
   return (
     <div>
-      <div className="mb-5 flex flex-wrap items-center gap-2">
-        <select value={category} onChange={(e) => { setCategory(e.target.value); setPage(1); }} aria-label="Danh mục" className="chocode-field !w-auto !py-2.5 text-sm font-medium">
-          {Object.entries(categoryLabels).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-        </select>
-        <select value={sort} onChange={(e) => { setSort(e.target.value); setPage(1); }} aria-label="Sắp xếp" className="chocode-field !w-auto !py-2.5 text-sm font-medium">
-          <option value="featured">Nổi bật</option>
-          <option value="price-asc">Giá thấp</option>
-          <option value="price-desc">Giá cao</option>
-        </select>
+      {header}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <div className="w-full sm:w-52">
+          <select value={category} onChange={(e) => { setCategory(e.target.value); setPage(1); }} aria-label="Danh mục" className="chocode-field !h-11 !w-full !py-0 !text-base md:!h-10 md:!text-sm">
+            {Object.entries(categoryLabels).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          </select>
+        </div>
+        <div className="flex flex-1 items-center justify-end gap-2">
+          <div className="w-36 sm:w-44">
+            <select value={sort} onChange={(e) => { setSort(e.target.value); setPage(1); }} aria-label="Sắp xếp" className="chocode-field !h-11 !w-full !py-0 !text-base md:!h-10 md:!text-sm">
+              <option value="featured">Nổi bật</option>
+              <option value="price-asc">Giá thấp</option>
+              <option value="price-desc">Giá cao</option>
+            </select>
+          </div>
         <div className="ml-auto flex overflow-hidden rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] shadow-[var(--elevation-card)]" role="group" aria-label="Kiểu hiển thị">
           <button type="button" aria-label="Hiển thị dạng lưới" aria-pressed={view === "grid"} onClick={() => setView("grid")} className={`grid size-10 place-items-center transition ${view === "grid" ? "bg-[var(--primary)] text-white" : "text-[var(--muted)] hover:bg-[var(--item-hover)]"}`}><LayoutGrid size={17} /></button>
           <button type="button" aria-label="Hiển thị dạng danh sách" aria-pressed={view === "list"} onClick={() => setView("list")} className={`grid size-10 place-items-center transition ${view === "list" ? "bg-[var(--primary)] text-white" : "text-[var(--muted)] hover:bg-[var(--item-hover)]"}`}><List size={17} /></button>
         </div>
+        </div>
       </div>
 
-      <div className={view === "grid" ? "grid gap-4 sm:grid-cols-2 xl:grid-cols-4" : "flex flex-col gap-4"}>
+      <div className={view === "grid" ? "grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4" : "flex flex-col gap-3"}>
         {pageItems.map((p) => (
           <Link key={p.id} href={`/store/${p.slug}`} className={`chocode-card group overflow-hidden ${view === "list" ? "sm:flex" : "flex flex-col"}`}>
             <div className={`relative shrink-0 overflow-hidden bg-[var(--secondary)] ${view === "list" ? "aspect-[16/10] sm:aspect-auto sm:w-64" : "aspect-[16/10]"}`}>
@@ -96,7 +113,6 @@ export default function FeaturedProducts() {
           ))}
           <button type="button" aria-label="Trang sau" disabled={safePage === pageCount} onClick={() => setPage(safePage + 1)} className="grid size-9 place-items-center rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--foreground)] shadow-[var(--elevation-card)] transition enabled:hover:bg-[var(--button-hover)] disabled:opacity-40"><ChevronRight size={17} /></button>
         </div>
-        <Link href="/store" className="inline-flex items-center gap-1 text-sm font-bold text-[var(--primary)] hover:underline">Xem tất cả <ArrowRight size={16} /></Link>
       </div>
     </div>
   );

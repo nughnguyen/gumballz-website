@@ -26,32 +26,27 @@ export default function HomePage() {
     <main className="mx-auto w-full max-w-7xl space-y-5 px-4 py-5 sm:px-6">
       <HeroCarousel />
 
-      <section aria-label="Danh mục chính" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {strips.map(({ label, title, copy, href, icon: Icon, tone }) => (
-          <Link key={title} href={href} className="chocode-card group flex min-h-[190px] flex-col p-5">
-            <div className="flex items-start justify-between">
-              <span className={`grid size-11 place-items-center rounded-xl ${tone}`}><Icon size={21} /></span>
-              <ArrowUpRight size={17} className="text-[var(--muted)] transition group-hover:text-[var(--primary)]" />
-            </div>
-            <p className="mt-5 text-[10px] font-bold uppercase tracking-[.16em] text-[var(--muted)]">{label}</p>
-            <h2 className="mt-1 text-lg font-black text-[var(--foreground)]">{title}</h2>
-            <p className="mt-1 text-sm leading-6 text-[var(--muted)]">{copy}</p>
-            <span className="mt-auto flex items-center gap-1 pt-4 text-sm font-bold text-[var(--primary)]">Xem ngay <ArrowRight size={15} /></span>
-          </Link>
-        ))}
+      <section aria-label="Danh mục chính">
+        <ul className="flex flex-wrap gap-2.5">
+          {strips.map(({ title, copy, href, icon: Icon, tone }) => (
+            <li key={title} className="w-full sm:w-auto sm:flex-1">
+              <Link href={href} className="group flex h-full items-center gap-3 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 py-3 pr-6 shadow-[var(--elevation-card)] transition hover:bg-[var(--button-hover)]">
+                <span className={`grid size-11 shrink-0 place-items-center rounded-lg ${tone}`}><Icon size={21} /></span>
+                <span className="min-w-0">
+                  <span className="block truncate text-sm font-bold text-[var(--foreground)]">{title}</span>
+                  <span className="block truncate text-xs text-[var(--muted)]">{copy}</span>
+                </span>
+                <ArrowUpRight size={16} className="ml-auto shrink-0 text-[var(--muted)] transition group-hover:text-[var(--primary)]" />
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <HomeSearch />
       <LoginStrip />
 
       <section aria-labelledby="new-products-title" className="pt-3">
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[.16em] text-[var(--muted)]">Mới nhất / Featured</p>
-            <h2 id="new-products-title" className="mt-1 text-2xl font-black uppercase tracking-tight text-[var(--foreground)] sm:text-3xl">Sản phẩm mới</h2>
-          </div>
-          <Link href="/store" className="inline-flex items-center gap-1 text-sm font-bold text-[var(--primary)] hover:underline">Xem tất cả <ArrowRight size={16} /></Link>
-        </div>
         <FeaturedProducts />
       </section>
 

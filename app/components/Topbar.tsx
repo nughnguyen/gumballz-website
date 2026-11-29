@@ -2,10 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 import { ChevronRight, Globe, Menu, Plus, UserRound } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
+import AccountMenu, { NotificationsBell } from "./AccountMenu";
 import { useSession } from "./useSession";
 import { useToast } from "./Toast";
+import { setLang, t, useLang } from "./language";
 
 const crumbs: Record<string, string> = {
   "/": "Trang chủ",
@@ -13,6 +16,8 @@ const crumbs: Record<string, string> = {
   "/keys": "Key",
   "/docs": "Tài liệu",
   "/account": "Tài khoản",
+  "/profile": "Hồ sơ",
+  "/orders/new": "Đặt dịch vụ",
   "/history": "Lịch sử mua",
   "/login": "Đăng nhập",
   "/register": "Đăng ký",
@@ -44,15 +49,18 @@ function currentLabel(pathname: string) {
 
 export default function Topbar({ onMenu }: { onMenu: () => void }) {
   const pathname = usePathname();
-  const { account, loggedIn } = useSession();
+  const { account, email, loggedIn } = useSession();
   const { toast } = useToast();
+  const lang = useLang();
   const label = currentLabel(pathname);
   const isHome = pathname === "/";
+  const [bellOpen, setBellOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   return (
     <header className="sticky top-0 z-30 border-b border-[var(--border-strong)] bg-[var(--background)]/85 backdrop-blur-md">
-      <div className="flex h-16 items-center gap-2 px-4 sm:gap-3 sm:px-6">
-        <button type="button" aria-label="Mở menu" onClick={onMenu} className="grid size-10 shrink-0 place-items-center rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--foreground)] shadow-[var(--elevation-card)] transition hover:bg-[var(--button-hover)] active:scale-[0.98] lg:hidden">
+      <div className="flex h-20 items-center gap-2 px-4 sm:gap-3 sm:px-6">
+        <button type="button" aria-label={t(lang, "topbar.openMenu")} onClick={onMenu} className="grid size-10 shrink-0 place-items-center rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--foreground)] shadow-[var(--elevation-card)] transition hover:bg-[var(--button-hover)] active:scale-[0.98] lg:hidden">
           <Menu size={19} />
         </button>
         {/* Breadcrumb: full on desktop, short page name on mobile (never a single truncated letter) */}
@@ -67,23 +75,35 @@ export default function Topbar({ onMenu }: { onMenu: () => void }) {
         </nav>
         <span className="min-w-0 flex-1 truncate text-sm font-bold text-[var(--foreground)] sm:hidden">{label}</span>
         <div className="ml-auto flex shrink-0 items-center gap-2">
-          <Link href="/store" className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[var(--primary)] px-3.5 text-sm font-bold text-white shadow-[var(--elevation-card)] transition hover:bg-[var(--primary-hover)] active:scale-[0.98] sm:px-4">
+          <Link href="/orders/new" className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[var(--primary)] px-3.5 text-sm font-bold text-white shadow-[var(--elevation-card)] transition hover:bg-[var(--primary-hover)] active:scale-[0.98] sm:px-4">
             <Plus size={17} strokeWidth={2.6} />
-            <span className="hidden sm:inline">Mua ngay</span>
-            <span className="sm:hidden">Mua</span>
+            <span>{t(lang, "topbar.order")}</span>
           </Link>
-          <ThemeToggle />
+          {loggedIn && (
+            <NotificationsBell open={bellOpen} onToggle={() => { setBellOpen((v) => !v); setMenuOpen(false); }} onClose={() => setBellOpen(false)} />
+          )}
+          {!loggedIn && <ThemeToggle />}
           <button
             type="button"
-            onClick={() => toast("Ngôn ngữ hiện tại là Tiếng Việt", { kind: "info", message: "GumballZ Hub hiện chỉ hỗ trợ Tiếng Việt." })}
+            onClick={() => {
+              const next = lang === "vi" ? "en" : "vi";
+              setLang(next);
+              toast(next === "en" ? "English UI is on the way" : "Đã chuyển sang Tiếng Việt", { kind: "info", message: next === "en" ? "Topbar and sidebar are now in English. Full English UI is coming soon — prices stay in VND." : "Giao diện đã chuyển sang Tiếng Việt." });
+            }}
+            aria-label={lang === "vi" ? "Chuyển sang English" : "Switch to Vietnamese"}
+            title={lang === "vi" ? "Tiếng Việt — bấm để chuyển sang English" : "English — click to switch to Vietnamese"}
             className="hidden h-10 items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-sm font-bold text-[var(--foreground)] shadow-[var(--elevation-card)] transition hover:bg-[var(--button-hover)] active:scale-[0.98] sm:inline-flex"
           >
-            <Globe size={16} /> VI
+            <Globe size={16} /> {lang.toUpperCase()}
           </button>
-          <Link href={account} className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-sm font-bold text-[var(--foreground)] shadow-[var(--elevation-card)] transition hover:bg-[var(--button-hover)] active:scale-[0.98] sm:px-4">
-            <UserRound size={16} />
-            <span className="hidden md:inline">{loggedIn ? "Tài khoản" : "Đăng nhập"}</span>
-          </Link>
+          {loggedIn ? (
+            <AccountMenu email={email} open={menuOpen} onToggle={() => { setMenuOpen((v) => !v); setBellOpen(false); }} onClose={() => setMenuOpen(false)} onOpenNotifications={() => setBellOpen(true)} />
+          ) : (
+            <Link href={account} className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-sm font-bold text-[var(--foreground)] shadow-[var(--elevation-card)] transition hover:bg-[var(--button-hover)] active:scale-[0.98] sm:px-4">
+              <UserRound size={16} />
+              <span className="hidden md:inline">{t(lang, "topbar.login")}</span>
+            </Link>
+          )}
         </div>
       </div>
     </header>
