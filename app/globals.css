@@ -16,7 +16,7 @@
   --elevation-card:0 1px 2px 0 rgba(0,0,0,.04),0 2px 8px -2px rgba(0,0,0,.06);
   --elevation-card-hover:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1);
   --elevation-popover:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);
-  --font-sans:var(--font-outfit),Arial,sans-serif;
+  --font-sans:"Outfit","Be Vietnam Pro",Arial,sans-serif;
 }
 .dark {
   --background:#05060f; --foreground:#e9edf5; --muted:#8b93a7;
@@ -41,7 +41,7 @@
   --color-surface:var(--surface); --color-surface-hover:var(--surface-hover);
   --color-border:var(--border); --color-border-strong:var(--border-strong);
   --color-secondary:var(--secondary); --color-success:var(--success); --color-danger:var(--danger);
-  --font-sans:var(--font-outfit),Arial,sans-serif;
+  --font-sans:"Outfit","Be Vietnam Pro",Arial,sans-serif;
 }
 
 html { scroll-behavior:smooth; }

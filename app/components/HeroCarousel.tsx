@@ -162,15 +162,22 @@ export default function HeroCarousel() {
         </div>
         <div className="relative">{slide.card}</div>
       </div>
-      <div className="relative flex items-center justify-between px-6 pb-5 sm:px-10 lg:px-12">
-        <div className="flex items-center gap-2" role="tablist" aria-label="Chọn slide">
-          {slides.map((s, i) => (
-            <button key={i} type="button" role="tab" aria-selected={i === index} aria-label={`Slide ${i + 1}`} onClick={() => setIndex(i)} className={`h-2.5 rounded-full transition-all ${i === index ? "w-8 bg-[var(--primary)]" : `w-2.5 ${darkBg ? "bg-white/40 hover:bg-white/70" : "bg-black/20 hover:bg-black/40"}`}`} />
-          ))}
+      <div className="relative flex items-center justify-between gap-3 px-6 pb-5 sm:px-10 lg:px-12">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3" role="tablist" aria-label="Chọn cảnh">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            {slides.map((s, i) => (
+              <button key={i} type="button" aria-label={`Chuyển tới cảnh ${i + 1}`} aria-current={i === index} onClick={() => setIndex(i)} className={`h-2 rounded-full transition-all sm:h-2.5 ${i === index ? "w-6 bg-[var(--primary)] sm:w-8" : `w-2 sm:w-2.5 ${darkBg ? "bg-white/40 hover:bg-white/70" : "bg-black/20 hover:bg-black/40"}`}`} />
+            ))}
+          </div>
+          <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+            {slides.map((s, i) => (
+              <button key={i} type="button" role="tab" aria-selected={i === index} onClick={() => setIndex(i)} className={`h-6 rounded-full px-2 text-[10px] font-bold transition sm:h-7 sm:px-2.5 sm:text-[11px] ${i === index ? (darkBg ? "bg-white text-[#0b3d91]" : "bg-[var(--primary)] text-white") : (darkBg ? "bg-white/10 text-white/80 ring-1 ring-white/25 hover:bg-white/20 hover:text-white" : "bg-black/5 text-[#0b3d91]/70 ring-1 ring-black/10 hover:bg-black/10")}`}>Cảnh {i + 1}</button>
+            ))}
+          </div>
         </div>
-        <div className="flex gap-2">
-          <button type="button" aria-label="Slide trước" onClick={() => setIndex((index - 1 + slides.length) % slides.length)} className={`grid size-9 place-items-center rounded-full ring-1 transition active:scale-[0.98] ${darkBg ? "bg-white/10 text-white ring-white/30 hover:bg-white/20" : "bg-white text-[#0b3d91] ring-black/10 hover:bg-white/80"}`}><ChevronLeft size={18} /></button>
-          <button type="button" aria-label="Slide sau" onClick={() => setIndex((index + 1) % slides.length)} className={`grid size-9 place-items-center rounded-full ring-1 transition active:scale-[0.98] ${darkBg ? "bg-white/10 text-white ring-white/30 hover:bg-white/20" : "bg-white text-[#0b3d91] ring-black/10 hover:bg-white/80"}`}><ChevronRight size={18} /></button>
+        <div className="flex shrink-0 gap-2">
+          <button type="button" aria-label="Slide trước" onClick={() => setIndex((index - 1 + slides.length) % slides.length)} className={`grid size-8 place-items-center rounded-full ring-1 transition active:scale-[0.98] sm:size-9 ${darkBg ? "bg-white/10 text-white ring-white/30 hover:bg-white/20" : "bg-white text-[#0b3d91] ring-black/10 hover:bg-white/80"}`}><ChevronLeft size={18} /></button>
+          <button type="button" aria-label="Slide sau" onClick={() => setIndex((index + 1) % slides.length)} className={`grid size-8 place-items-center rounded-full ring-1 transition active:scale-[0.98] sm:size-9 ${darkBg ? "bg-white/10 text-white ring-white/30 hover:bg-white/20" : "bg-white text-[#0b3d91] ring-black/10 hover:bg-white/80"}`}><ChevronRight size={18} /></button>
         </div>
       </div>
     </section>

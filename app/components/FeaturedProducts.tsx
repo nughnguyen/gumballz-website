@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, ArrowUpRight, Box, KeyRound, LayoutGrid, List, ShoppingBag } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Box, ChevronLeft, ChevronRight, KeyRound, LayoutGrid, List, ShoppingBag } from "lucide-react";
 
 // Data flow unchanged: same fetch, same Product shape, same is_featured filter.
 // Only the presentation changed: Chocode-style 4-col grid + filter bar instead of carousel.
@@ -18,6 +18,7 @@ export default function FeaturedProducts() {
   const [category, setCategory] = useState("all");
   const [sort, setSort] = useState("featured");
   const [view, setView] = useState<"grid" | "list">("grid");
+  const [page, setPage] = useState(1);
 
   useEffect(() => { let mounted = true; fetch("/api/products", { cache: "no-store" }).then(r => r.json()).then(d => { if (mounted && d.success) setProducts((d.data as Product[]).filter(p => p.is_featured)); }).catch(() => {}).finally(() => { if (mounted) setLoaded(true); }); return () => { mounted = false; }; }, []);
 
@@ -28,6 +29,14 @@ export default function FeaturedProducts() {
     if (sort === "price-desc") sorted.sort((a, b) => finalPrice(b) - finalPrice(a));
     return sorted;
   }, [products, category, sort]);
+
+  // Phân trang kiểu Chocode: 8 sản phẩm/trang (lưới 4 cột x 2 hàng).
+  const PAGE_SIZE = 8;
+  const pageCount = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
+  const safePage = Math.min(page, pageCount);
+  const pageItems = visible.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+  const rangeStart = visible.length === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1;
+  const rangeEnd = Math.min(safePage * PAGE_SIZE, visible.length);
 
   if (!loaded) return <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{Array.from({ length: 4 }).map((_, i) => <div key={i} className="animate-pulse rounded-2xl bg-[var(--surface)] p-4 shadow-[var(--elevation-card)] ring-1 ring-[var(--card-ring)]"><div className="aspect-[16/10] rounded-xl bg-[var(--skeleton)]" /><div className="mt-3 h-5 w-2/3 rounded bg-[var(--skeleton)]" /><div className="mt-2 h-4 w-full rounded bg-[var(--skeleton)]" /></div>)}</div>;
 
@@ -40,10 +49,10 @@ export default function FeaturedProducts() {
   return (
     <div>
       <div className="mb-5 flex flex-wrap items-center gap-2">
-        <select value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Danh mục" className="chocode-field !w-auto !py-2.5 text-sm font-medium">
+        <select value={category} onChange={(e) => { setCategory(e.target.value); setPage(1); }} aria-label="Danh mục" className="chocode-field !w-auto !py-2.5 text-sm font-medium">
           {Object.entries(categoryLabels).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </select>
-        <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sắp xếp" className="chocode-field !w-auto !py-2.5 text-sm font-medium">
+        <select value={sort} onChange={(e) => { setSort(e.target.value); setPage(1); }} aria-label="Sắp xếp" className="chocode-field !w-auto !py-2.5 text-sm font-medium">
           <option value="featured">Nổi bật</option>
           <option value="price-asc">Giá thấp</option>
           <option value="price-desc">Giá cao</option>
@@ -55,7 +64,7 @@ export default function FeaturedProducts() {
       </div>
 
       <div className={view === "grid" ? "grid gap-4 sm:grid-cols-2 xl:grid-cols-4" : "flex flex-col gap-4"}>
-        {visible.map((p) => (
+        {pageItems.map((p) => (
           <Link key={p.id} href={`/store/${p.slug}`} className={`chocode-card group overflow-hidden ${view === "list" ? "sm:flex" : "flex flex-col"}`}>
             <div className={`relative shrink-0 overflow-hidden bg-[var(--secondary)] ${view === "list" ? "aspect-[16/10] sm:aspect-auto sm:w-64" : "aspect-[16/10]"}`}>
               {p.cover_image_url ? <img src={p.cover_image_url} alt="" width={720} height={450} loading="lazy" className="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]" /> : <div className="grid size-full place-items-center bg-[var(--primary-light)]"><span className="text-4xl font-black text-[var(--primary)]">GZ</span></div>}
@@ -78,8 +87,17 @@ export default function FeaturedProducts() {
           </Link>
         ))}
       </div>
-      <p className="mt-5 text-xs text-[var(--muted)]">Hiển thị 1–{visible.length} trong tổng số {products.length} sản phẩm</p>
-      <div className="mt-4 text-right"><Link href="/store" className="inline-flex items-center gap-1 text-sm font-bold text-[var(--primary)] hover:underline">Xem tất cả <ArrowRight size={16} /></Link></div>
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-xs text-[var(--muted)]">Hiển thị {rangeStart}–{rangeEnd} trong tổng số {visible.length} sản phẩm</p>
+        <div className="flex items-center gap-1.5" role="group" aria-label="Phân trang">
+          <button type="button" aria-label="Trang trước" disabled={safePage === 1} onClick={() => setPage(safePage - 1)} className="grid size-9 place-items-center rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--foreground)] shadow-[var(--elevation-card)] transition enabled:hover:bg-[var(--button-hover)] disabled:opacity-40"><ChevronLeft size={17} /></button>
+          {Array.from({ length: pageCount }).map((_, i) => (
+            <button key={i} type="button" aria-label={`Trang ${i + 1}`} aria-current={safePage === i + 1 ? "page" : undefined} onClick={() => setPage(i + 1)} className={`grid size-9 place-items-center rounded-xl border text-sm font-bold shadow-[var(--elevation-card)] transition ${safePage === i + 1 ? "border-[var(--primary)] bg-[var(--primary)] text-white" : "border-[var(--border-strong)] bg-[var(--surface)] text-[var(--foreground)] hover:bg-[var(--button-hover)]"}`}>{i + 1}</button>
+          ))}
+          <button type="button" aria-label="Trang sau" disabled={safePage === pageCount} onClick={() => setPage(safePage + 1)} className="grid size-9 place-items-center rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--foreground)] shadow-[var(--elevation-card)] transition enabled:hover:bg-[var(--button-hover)] disabled:opacity-40"><ChevronRight size={17} /></button>
+        </div>
+        <Link href="/store" className="inline-flex items-center gap-1 text-sm font-bold text-[var(--primary)] hover:underline">Xem tất cả <ArrowRight size={16} /></Link>
+      </div>
     </div>
   );
 }

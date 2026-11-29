@@ -22,9 +22,15 @@ const crumbs: Record<string, string> = {
   "/downloads": "Tải xuống",
   "/privacy": "Chính sách bảo mật",
   "/terms": "Điều khoản dịch vụ",
-  "/tools": "Công cụ",
+  "/tools": "Thư viện Tool",
   "/roblox": "Roblox",
   "/minecraft": "Minecraft",
+  "/courses": "Khoá học",
+  "/rent-api": "Thuê API",
+  "/forum": "Diễn đàn",
+  "/messages": "Tin nhắn",
+  "/assistant": "Trợ lý AI",
+  "/my-shop": "Gian hàng của tôi",
 };
 
 function currentLabel(pathname: string) {

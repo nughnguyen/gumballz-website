@@ -1,0 +1,41 @@
+import Link from "next/link";
+import { BookOpen, Bot, KeyRound, MessageCircle } from "lucide-react";
+
+export default function AssistantPage() {
+  return (
+    <main className="mx-auto w-full max-w-7xl space-y-5 px-4 py-5 sm:px-6">
+      <header className="rounded-3xl border border-[var(--border-strong)] bg-[var(--surface)] p-6 shadow-[var(--elevation-card)] sm:p-9">
+        <p className="inline-flex items-center gap-2 rounded-full bg-[var(--primary-light)] px-3 py-1 text-xs font-black uppercase text-[var(--primary)]">
+          <Bot size={14} /> GumballZ / Trợ lý AI
+        </p>
+        <h1 className="mt-4 text-4xl font-black uppercase tracking-tight text-[var(--foreground)] sm:text-5xl">
+          Trợ lý AI
+        </h1>
+        <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--muted)]">
+          Trợ lý AI đang được chuẩn bị để trả lời nhanh các câu hỏi về sản phẩm, key bản quyền và đơn hàng.
+        </p>
+      </header>
+
+      <section aria-label="Trợ lý AI sắp ra mắt" className="chocode-card flex flex-col items-center p-10 text-center sm:p-14">
+        <span className="grid size-16 place-items-center rounded-2xl bg-[var(--primary-light)] text-[var(--primary)]">
+          <Bot size={30} />
+        </span>
+        <h2 className="mt-5 text-2xl font-black text-[var(--foreground)]">Trợ lý AI sắp ra mắt</h2>
+        <p className="mt-2 max-w-md text-sm leading-6 text-[var(--muted)]">
+          Trong lúc chờ, bạn có thể tra cứu tài liệu hướng dẫn, kiểm tra key hoặc liên hệ đội ngũ hỗ trợ.
+        </p>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <Link href="/docs" className="neo-button">
+            <BookOpen size={17} /> Xem tài liệu
+          </Link>
+          <Link href="/keys" className="neo-button-secondary">
+            <KeyRound size={17} /> Tra cứu key
+          </Link>
+          <Link href="/contact" className="neo-button-secondary">
+            <MessageCircle size={17} /> Liên hệ hỗ trợ
+          </Link>
+        </div>
+      </section>
+    </main>
+  );
+}
