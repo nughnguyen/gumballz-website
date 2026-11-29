@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/app/utils/supabaseClient";
 import { extractPayosQrContent } from "@/app/utils/payosQrContent";
-import { ArrowDownToLine, ArrowUpRight, Banknote, Blocks, Check, CheckCircle2, Clock, Copy, CreditCard, Download, ExternalLink, Gamepad2, Info, Landmark, LifeBuoy, Loader2, LogIn, LogOut, MessageSquare, PackageCheck, Plus, RefreshCw, RotateCcw, Search, ShieldCheck, Trash2, User, Wallet } from "lucide-react";
+import { ArrowDownToLine, ArrowUpRight, Banknote, Check, CheckCircle2, Clock, Copy, CreditCard, Download, ExternalLink, Gamepad2, Info, Landmark, LifeBuoy, Loader2, LogIn, LogOut, MessageSquare, PackageCheck, Plus, RefreshCw, RotateCcw, Search, ShieldCheck, Trash2, User, Wallet } from "lucide-react";
 
 type Purchase = { id: string; amount: number; status: string; metadata: { type?: string; category?: string; duration_days?: number; product_title?: string; offer_title?: string; prize_type?: string; prize_amount?: number; prize_label?: string; quantity?:number; offer_type?:string; manual_review_requested?: boolean; manual_review_status?: string; game_account_delivery?: { username: string; password: string }; game_account_deliveries?:{username:string;password:string}[] }; created_at: string };
 type LedgerEntry = { id: string; amount: number; entry_type: string; description: string | null; created_at: string };
@@ -16,6 +16,10 @@ const money = (amount: number) => `${new Intl.NumberFormat("vi-VN").format(amoun
 const entryLabels: Record<string, string> = { topup: "Nạp tiền", purchase: "Mua hàng", refund: "Hoàn tiền", withdraw: "Rút tiền", fee: "Trừ phí dịch vụ", adjustment: "Điều chỉnh" };
 
 // ── Nạp xu Minecraft / Coiz Discord: gói + rank lấy y hệt trang /store/coiz ──
+// TẠM TẮT nạp game trong ví theo yêu cầu 29/11 — đổi thành true để bật lại
+// (sau này nối CMS). Khi tắt, tab + form Coiz Discord / xu Minecraft bị ẩn;
+// logic + form vẫn nằm trong file nên bật lại không cần viết lại.
+const WALLET_GAME_TOPUPS_ENABLED = false;
 const MC_PACKAGES = [
   { id: "20k", label: "20.000đ", vnd: 20000, xu: 20000 },
   { id: "50k", label: "50.000đ", vnd: 50000, xu: 50000 },
@@ -57,7 +61,7 @@ export default function AccountPage() {
   const [historyRefreshing, setHistoryRefreshing] = useState(false);
   // Bố cục ví kiểu Chocode: tab Nạp tiền / Rút tiền / Lịch sử.
   const [walletTab, setWalletTab] = useState<"deposit" | "withdraw" | "history">("deposit");
-  const [depositSub, setDepositSub] = useState<"wallet" | "discord" | "minecraft" | "roblox">("wallet");
+  const [depositSub, setDepositSub] = useState<"wallet" | "discord" | "minecraft">("wallet");
   const [historyQuery, setHistoryQuery] = useState("");
   const [historyFilter, setHistoryFilter] = useState<"all" | "topup" | "purchase" | "refund" | "withdraw" | "fee">("all");
   // Form rút tiền (chưa có backend — chỉ giao diện + thông báo).
@@ -479,14 +483,13 @@ export default function AccountPage() {
 
     {walletTab === "deposit" && (
       <div className="flex flex-col gap-5">
-        {/* Mục nạp trong tab Nạp tiền: ví / Coiz Discord / xu Minecraft / Roblox */}
+        {/* Mục nạp trong tab Nạp tiền: ví (+ Coiz Discord / xu Minecraft khi bật WALLET_GAME_TOPUPS_ENABLED; mục Roblox đã xoá 29/11) */}
         <div className="flex flex-wrap gap-2" role="tablist" aria-label="Chọn mục nạp">
           {([
             ["wallet", "Ví GumballZ", Wallet],
             ["discord", "Coiz Discord", MessageSquare],
             ["minecraft", "Xu Minecraft", Gamepad2],
-            ["roblox", "Roblox", Blocks],
-          ] as const).map(([value, label, Icon]) => (
+          ] as const).filter(([value]) => value === "wallet" || WALLET_GAME_TOPUPS_ENABLED).map(([value, label, Icon]) => (
             <button key={value} type="button" role="tab" aria-selected={depositSub === value} onClick={() => setDepositSub(value)} className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-bold transition ${depositSub === value ? "bg-[var(--primary)] text-white shadow-[var(--elevation-card)]" : "border border-border-strong bg-surface hover:bg-button-hover"}`}><Icon size={15} />{label}</button>
           ))}
         </div>
@@ -521,7 +524,7 @@ export default function AccountPage() {
           </section>
         )}
 
-        {depositSub === "discord" && (
+        {WALLET_GAME_TOPUPS_ENABLED && depositSub === "discord" && (
           <section className="grid items-start gap-5 lg:grid-cols-12">
             <div className={`${card} lg:col-span-8`}>
               <h2 className="flex items-center gap-2 text-base font-semibold"><MessageSquare size={19} className="text-[var(--primary)]" /> Nạp Coiz cho Discord</h2>
@@ -551,7 +554,7 @@ export default function AccountPage() {
           </section>
         )}
 
-        {depositSub === "minecraft" && (
+        {WALLET_GAME_TOPUPS_ENABLED && depositSub === "minecraft" && (
           <section>
             {mcStep === "form" && (
               <div className="grid items-start gap-5 lg:grid-cols-12">
@@ -650,16 +653,6 @@ export default function AccountPage() {
           </section>
         )}
 
-        {depositSub === "roblox" && (
-          <section className={`${card} max-w-2xl`}>
-            <h2 className="flex items-center gap-2 text-base font-semibold"><Blocks size={19} className="text-[var(--primary)]" /> Nạp xu Roblox</h2>
-            <p className="mt-2 text-sm leading-6 text-muted">GumballZ Hub chưa có flow nạp Robux / xu Roblox — trang Roblox hiện tại là thư viện script và lấy key, không có form nạp xu. Bạn vẫn có thể mở trang Roblox để xem tài liệu script và lấy key.</p>
-            <div className="mt-5 flex flex-wrap gap-2">
-              <Link href="/roblox" className="neo-button">Mở trang Roblox <ExternalLink size={15} /></Link>
-              <Link href="/keys?type=roblox" className="neo-button-secondary">Lấy key Roblox <ArrowUpRight size={16} /></Link>
-            </div>
-          </section>
-        )}
       </div>
     )}
 
