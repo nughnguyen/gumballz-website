@@ -419,11 +419,6 @@ export default function HeroCarousel({ slides = HOME_SLIDES, label = "Giới thi
               <button key={i} type="button" role="tab" aria-selected={i === index} aria-label={`Cảnh ${i + 1}`} onClick={() => setIndex(i)} className={`hs-dot ${i === index ? "is-on" : ""} ${i === index && paused ? "is-paused" : ""}`}><i /></button>
             ))}
           </div>
-          <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
-            {slides.map((s, i) => (
-              <button key={i} type="button" role="tab" aria-selected={i === index} onClick={() => setIndex(i)} className={`h-6 rounded-full px-2 text-[10px] font-bold transition sm:h-7 sm:px-2.5 sm:text-[11px] ${i === index ? (isLight ? "bg-[var(--primary)] text-white" : "bg-white text-[#0b2a6b]") : (isLight ? "bg-black/5 text-[#0b2a6b]/70 ring-1 ring-black/10 hover:bg-black/10" : "bg-white/10 text-white/80 ring-1 ring-white/25 hover:bg-white/20 hover:text-white")}`}>Cảnh {i + 1}</button>
-            ))}
-          </div>
         </div>
         <div className="pointer-events-auto flex shrink-0 gap-2">
           <button type="button" aria-label="Slide trước" onClick={() => setIndex((index - 1 + slides.length) % slides.length)} className={`grid size-8 place-items-center rounded-full ring-1 transition active:scale-[0.98] sm:size-9 ${isLight ? "bg-white text-[#0b2a6b] ring-black/10 hover:bg-white/80" : "bg-white/10 text-white ring-white/30 hover:bg-white/20"}`}><ChevronLeft size={18} /></button>
