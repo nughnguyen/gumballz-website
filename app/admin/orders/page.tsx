@@ -18,6 +18,7 @@ const typeLabels: Record<string, string> = {
   lucky_wheel_spin_fee: "Phí quay", lucky_wheel_prize: "Trúng quay",
 };
 const orderType = (o: Order) => typeof o.metadata?.type === "string" ? o.metadata.type : "—";
+const statusPill = (status: string) => status === "success" ? "bg-[var(--success-bg)] text-[var(--success)]" : status === "pending" || status === "late_payment" ? "bg-[var(--warning-bg)] text-[var(--warning)]" : "bg-[var(--danger-bg)] text-[var(--danger)]";
 const orderTitle = (o: Order) =>
   typeof o.metadata?.product_title === "string" ? o.metadata.product_title
   : typeof o.metadata?.offer_title === "string" ? o.metadata.offer_title
@@ -108,7 +109,7 @@ export default function AdminOrders() {
         <td className="px-4 py-3 font-mono text-xs">{o.user_id ? `${o.user_id.slice(0, 8)}…` : "Khách"}</td>
         <td className="px-4 py-3">{typeLabels[orderType(o)] || orderType(o)}</td>
         <td className="whitespace-nowrap px-4 py-3">{dateTime(o.created_at)}</td>
-        <td className="px-4 py-3"><span className="neo-badge">{statusLabels[o.status] || o.status}</span></td>
+        <td className="px-4 py-3"><span className={`neo-badge ${statusPill(o.status)}`}>{statusLabels[o.status] || o.status}</span></td>
         <td className="whitespace-nowrap px-4 py-3 text-right font-black">{money(o.amount)}</td>
         <td className="px-4 py-3 text-right">{o.status !== "success" && <button type="button" onClick={(e) => { e.stopPropagation(); void remove(o); }} disabled={!!deletingId} className="neo-button-secondary min-h-9 px-3 py-2 text-xs disabled:opacity-50"><Trash2 size={14}/> Xóa</button>}</td>
       </tr>)}</tbody></table>
@@ -128,7 +129,7 @@ export default function AdminOrders() {
         <div><dt className="font-bold text-[var(--muted)]">Khách hàng (user id)</dt><dd className="break-all font-mono text-xs">{selected.user_id || "Khách vãng lai"}</dd></div>
         <div><dt className="font-bold text-[var(--muted)]">Phương thức</dt><dd className="font-bold">{selected.method || "—"}</dd></div>
         <div><dt className="font-bold text-[var(--muted)]">Số tiền</dt><dd className="font-black">{money(selected.amount)}</dd></div>
-        <div><dt className="font-bold text-[var(--muted)]">Trạng thái</dt><dd><span className="neo-badge">{statusLabels[selected.status] || selected.status}</span></dd></div>
+        <div><dt className="font-bold text-[var(--muted)]">Trạng thái</dt><dd><span className={`neo-badge ${statusPill(selected.status)}`}>{statusLabels[selected.status] || selected.status}</span></dd></div>
         <div><dt className="font-bold text-[var(--muted)]">Thời gian</dt><dd className="font-bold">{dateTime(selected.created_at)}</dd></div>
       </dl>
       <details className="mt-4"><summary className="cursor-pointer text-sm font-black">Dữ liệu kèm theo (metadata)</summary><pre className="neo-code mt-2 max-h-72 overflow-auto text-xs">{JSON.stringify(selected.metadata || {}, null, 2)}</pre></details>

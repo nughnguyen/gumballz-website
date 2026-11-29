@@ -79,7 +79,12 @@ function DocsContent() {
         setLoaded(true);
         const params = new URLSearchParams(window.location.search);
         const wanted = params.get("endpoint");
-        const first = wanted && all.some((e) => e.id === wanted) ? wanted : all[0]?.id;
+        // Sidebar "Tài liệu API" link tới /docs?platform=<platform> — lọc theo nền tảng đó.
+        const platformParam = params.get("platform");
+        const platformOk = platformParam && Object.prototype.hasOwnProperty.call(PLATFORM_NAMES, platformParam) ? platformParam : null;
+        if (platformOk) setPlatform(platformOk);
+        const pool = platformOk ? all.filter((e) => e.platform === platformOk) : all;
+        const first = wanted && pool.some((e) => e.id === wanted) ? wanted : pool[0]?.id;
         if (first) {
           setSelectedId(first);
           const ep = all.find((e) => e.id === first);

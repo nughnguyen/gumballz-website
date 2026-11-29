@@ -11,6 +11,7 @@ type PurchasedDownload = { transaction_id: string; title: string; created_at: st
 const protectedPurchaseTypes = new Set(["product", "key", "game_account", "game_account_offer_purchase", "external_game_account"]);
 const canHidePurchase = (purchase: Purchase) => !protectedPurchaseTypes.has(purchase.metadata?.type || "");
 const money = (amount: number) => `${new Intl.NumberFormat("vi-VN").format(amount)}₫`;
+const entryLabels: Record<string, string> = { topup: "Nạp tiền", purchase: "Mua hàng", refund: "Hoàn tiền", withdraw: "Rút tiền", fee: "Trừ phí dịch vụ", adjustment: "Điều chỉnh" };
 
 export default function AccountPage() {
   const [email, setEmail] = useState("");
@@ -26,10 +27,11 @@ export default function AccountPage() {
   const [copiedCredential, setCopiedCredential] = useState("");
   const [historyBusy, setHistoryBusy] = useState(false);
   const [historyMessage, setHistoryMessage] = useState("");
+  const [historyRefreshing, setHistoryRefreshing] = useState(false);
   // Bố cục ví kiểu Chocode: tab Nạp tiền / Rút tiền / Lịch sử.
   const [walletTab, setWalletTab] = useState<"deposit" | "withdraw" | "history">("deposit");
   const [historyQuery, setHistoryQuery] = useState("");
-  const [historyFilter, setHistoryFilter] = useState<"all" | "topup" | "purchase" | "other">("all");
+  const [historyFilter, setHistoryFilter] = useState<"all" | "topup" | "purchase" | "refund" | "withdraw" | "fee">("all");
   // Form rút tiền (chưa có backend — chỉ giao diện + thông báo).
   const [withdrawBank, setWithdrawBank] = useState("");
   const [withdrawAccount, setWithdrawAccount] = useState("");
@@ -57,11 +59,29 @@ export default function AccountPage() {
   const totalTopup = ledger.filter((e) => e.entry_type === "topup").reduce((sum, e) => sum + (e.amount || 0), 0);
   const totalSpent = ledger.filter((e) => e.entry_type === "purchase").reduce((sum, e) => sum + (e.amount || 0), 0);
   const filteredLedger = ledger.filter((e) => {
-    const typeOk = historyFilter === "all" ? true : historyFilter === "other" ? (e.entry_type !== "topup" && e.entry_type !== "purchase") : e.entry_type === historyFilter;
+    const typeOk = historyFilter === "all" ? true : e.entry_type === historyFilter;
     const q = historyQuery.trim().toLowerCase();
     const textOk = !q || (e.description || "").toLowerCase().includes(q) || e.entry_type.toLowerCase().includes(q);
     return typeOk && textOk;
   });
+
+  // Làm mới lịch sử ví từ API thật (/api/wallet).
+  async function refreshHistory() {
+    setHistoryRefreshing(true);
+    setHistoryMessage("");
+    try {
+      const { data } = await supabase.auth.getSession();
+      const response = await fetch("/api/wallet", { headers: { Authorization: `Bearer ${data.session?.access_token || ""}` }, cache: "no-store" });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.error || "Không tải được lịch sử ví.");
+      setBalance(Number(result.balance) || 0);
+      setLedger(result.ledger || []);
+    } catch (error) {
+      setHistoryMessage(error instanceof Error ? error.message : "Không tải được lịch sử ví.");
+    } finally {
+      setHistoryRefreshing(false);
+    }
+  }
 
   useEffect(() => {
     let active = true;
@@ -203,7 +223,7 @@ export default function AccountPage() {
 
     {/* Tab viên thuốc */}
     <div className="mt-6 flex flex-wrap gap-2" role="tablist" aria-label="Ví tiền">
-      {([["deposit", "Nạp tiền (VietQR/USDT)"], ["withdraw", "Rút tiền (Ngân hàng)"], ["history", `Lịch sử (${ledger.length})`]] as const).map(([value, label]) => (
+      {([["deposit", "Nạp tiền (VietQR / USDT)"], ["withdraw", "Rút tiền (Ngân hàng)"], ["history", "Lịch sử"]] as const).map(([value, label]) => (
         <button key={value} type="button" role="tab" aria-selected={walletTab === value} onClick={() => setWalletTab(value)} className={`inline-flex h-10 items-center rounded-full px-4 text-sm font-bold transition ${walletTab === value ? "bg-[var(--primary)] text-white shadow-[var(--elevation-card)]" : "border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--foreground)] hover:bg-[var(--button-hover)]"}`}>{label}</button>
       ))}
     </div>
@@ -211,22 +231,22 @@ export default function AccountPage() {
     {walletTab === "deposit" && (
       <section className="mt-4 grid items-start gap-5 lg:grid-cols-2">
         <form onSubmit={topUp} className="neo-card bg-[var(--surface)] p-6 sm:p-8">
-          <h2 className="flex items-center gap-2 text-xl font-black"><CreditCard size={20} /> VietQR — Chuyển khoản ngân hàng</h2>
-          <p className="mt-2 text-sm font-semibold leading-6 text-[var(--muted)]">Chọn số tiền rồi thanh toán bằng chuyển khoản. Hệ thống cộng số dư tự động sau khi nhận xác nhận.</p>
+          <h2 className="flex items-center gap-2 text-xl font-black"><CreditCard size={20} /> Ngân hàng Việt Nam (VietQR)</h2>
+          <p className="mt-2 text-sm font-semibold leading-6 text-[var(--muted)]">Mã QR tạo tự động, hệ thống kiểm tra tự động 24/7. Chọn số tiền rồi thanh toán bằng chuyển khoản — số dư được cộng tự động sau khi nhận xác nhận.</p>
           <div className="mt-5 flex flex-wrap gap-2">{[50000, 100000, 200000, 500000, 1000000, 2000000].map((value) => <button key={value} type="button" aria-pressed={amount === value} onClick={() => setAmount(value)} className={`flex min-h-11 items-center justify-center rounded-xl border border-[var(--border-strong)] px-3 text-sm font-black shadow-[var(--elevation-card)] ${amount === value ? "bg-[var(--primary)] text-white" : "bg-[var(--surface)] hover:bg-[var(--background)]"}`}>{money(value)}</button>)}</div>
-          <label htmlFor="wallet-amount" className="mt-5 block text-sm font-extrabold">Số tiền khác (tối thiểu 10.000₫, bội số 1.000₫)</label>
+          <label htmlFor="wallet-amount" className="mt-5 block text-sm font-extrabold">Hoặc nhập số tiền khác (VNĐ) — tối thiểu 10.000₫, bội số 1.000₫</label>
           <input id="wallet-amount" type="number" min={10000} max={20000000} step={1000} value={amount} onChange={(event) => setAmount(Number(event.target.value))} className="neo-field mt-2" />
           <div className="mt-3 flex flex-wrap gap-2">
             {[50000, 100000, 500000].map((step) => <button key={step} type="button" onClick={() => setAmount((v) => v + step)} className="neo-button-secondary min-h-9 px-3 py-1.5 text-xs">+{money(step)}</button>)}
             <button type="button" onClick={() => setAmount(50000)} className="neo-button-secondary min-h-9 px-3 py-1.5 text-xs"><RotateCcw size={13} /> Đặt lại</button>
           </div>
-          <button type="submit" disabled={walletBusy} className="neo-button mt-5 w-full">{walletBusy ? "Đang tạo giao dịch…" : "Tạo mã QR thanh toán"}<ArrowUpRight size={17} /></button>
+          <button type="submit" disabled={walletBusy} className="neo-button mt-5 w-full">{walletBusy ? "Đang tạo giao dịch…" : `Tạo mã QR Nạp ${money(amount)}`}<ArrowUpRight size={17} /></button>
           {walletMessage && <p role="status" className="mt-3 border border-[var(--border-strong)] bg-[var(--background)] p-3 text-sm font-bold">{walletMessage}</p>}
         </form>
 
         <div className="neo-card bg-[var(--surface)] p-6 opacity-90 sm:p-8">
-          <h2 className="flex items-center gap-2 text-xl font-black"><Banknote size={20} /> USDT — Crypto</h2>
-          <p className="mt-2 text-sm font-semibold leading-6 text-[var(--muted)]">Nạp USDT qua mạng TRC20. Phương thức này đang được chuẩn bị.</p>
+          <h2 className="flex items-center gap-2 text-xl font-black"><Banknote size={20} /> Nạp Quốc tế USDT (BEP-20)</h2>
+          <p className="mt-2 text-sm font-semibold leading-6 text-[var(--muted)]">Nạp USDT qua mạng BEP-20. Phương thức này đang được chuẩn bị.</p>
           <button type="button" disabled className="neo-button-secondary mt-5 w-full cursor-not-allowed opacity-60"><RefreshCw size={16} /> Tỷ giá USDT — sắp mở</button>
           <div className="mt-5 flex flex-wrap gap-2">{[5, 10, 20, 50, 100, 200].map((value) => <button key={value} type="button" aria-pressed={usdtAmount === value} onClick={() => setUsdtAmount(value)} className={`flex min-h-11 items-center justify-center rounded-xl border border-[var(--border-strong)] px-3 text-sm font-black shadow-[var(--elevation-card)] ${usdtAmount === value ? "bg-[var(--primary)] text-white" : "bg-[var(--surface)] hover:bg-[var(--background)]"}`}>{value} USDT</button>)}</div>
           <label htmlFor="usdt-amount" className="mt-5 block text-sm font-extrabold">Số USDT khác (tối thiểu 5 USDT)</label>
@@ -319,13 +339,37 @@ export default function AccountPage() {
             <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--muted)]" size={17} />
             <input type="search" value={historyQuery} onChange={(event) => setHistoryQuery(event.target.value)} placeholder="Tìm theo mô tả giao dịch…" className="neo-field !pl-10" />
           </label>
+          <button type="button" disabled={historyRefreshing} onClick={() => void refreshHistory()} className="neo-button-secondary min-h-9 px-3 py-2 text-xs disabled:opacity-50"><RefreshCw size={14} /> {historyRefreshing ? "Đang làm mới…" : "Làm mới"}</button>
           <div className="flex flex-wrap gap-2" role="group" aria-label="Lọc lịch sử ví">
-            {([["all", "Tất cả"], ["topup", "Nạp tiền"], ["purchase", "Chi tiêu"], ["other", "Khác"]] as const).map(([value, label]) => (
+            {([["all", "Tất cả"], ["topup", "Nạp tiền"], ["purchase", "Mua hàng"], ["refund", "Hoàn tiền"], ["withdraw", "Rút tiền"], ["fee", "Trừ phí dịch vụ"]] as const).map(([value, label]) => (
               <button key={value} type="button" aria-pressed={historyFilter === value} onClick={() => setHistoryFilter(value)} className={`inline-flex h-9 items-center rounded-full px-3.5 text-xs font-bold transition ${historyFilter === value ? "bg-[var(--primary)] text-white" : "border border-[var(--border-strong)] bg-[var(--surface)] hover:bg-[var(--button-hover)]"}`}>{label}</button>
             ))}
           </div>
         </div>
-        {filteredLedger.length ? <ul className="mt-4 divide-y-2 divide-black">{filteredLedger.map((entry) => <li key={entry.id} className="flex flex-wrap items-center justify-between gap-3 py-4"><div className="min-w-0"><p className="break-words font-black">{entry.description || (entry.entry_type === "topup" ? "Nạp tiền vào ví" : "Giao dịch ví")}</p><p className="mt-1 text-xs font-semibold text-[var(--muted)]">{new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium", timeStyle: "short" }).format(new Date(entry.created_at))}</p></div><div className="flex items-center gap-3"><b className={`shrink-0 text-lg font-black ${entry.entry_type === "purchase" ? "text-rose-700" : "text-[var(--success)]"}`}>{entry.entry_type === "purchase" ? "-" : "+"}{money(entry.amount)}</b><button type="button" disabled={historyBusy} onClick={() => void hideHistory("wallet", entry.id)} aria-label="Xóa mục lịch sử ví" className="grid size-9 place-items-center rounded-lg border border-[var(--border-strong)] hover:bg-rose-100 disabled:opacity-50"><Trash2 size={15} /></button></div></li>)}</ul> : <p className="mt-4 border-2 border-dashed border-[var(--border-strong)] p-5 text-sm font-semibold text-[var(--muted)]">{ledger.length === 0 ? "Chưa có giao dịch trong ví." : "Không tìm thấy giao dịch nào khớp."}</p>}
+        {historyMessage && <p role="status" className="mt-3 border border-[var(--border-strong)] bg-[var(--background)] p-3 text-sm font-bold">{historyMessage}</p>}
+        {filteredLedger.length ? (
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full min-w-[760px] text-left text-sm">
+              <thead className="bg-[var(--background)]">
+                <tr>{["Thời gian", "Nội dung", "Loại giao dịch", "Số tiền", "Số dư", "Trạng thái", ""].map((h) => <th key={h} className="px-3 py-3 font-black">{h}</th>)}</tr>
+              </thead>
+              <tbody>
+                {filteredLedger.map((entry) => (
+                  <tr key={entry.id} className="border-t border-[var(--border-strong)] hover:bg-[var(--item-hover)]">
+                    <td className="whitespace-nowrap px-3 py-3 text-[var(--muted)]">{new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium", timeStyle: "short" }).format(new Date(entry.created_at))}</td>
+                    <td className="max-w-64 px-3 py-3 font-bold">{entry.description || (entry.entry_type === "topup" ? "Nạp tiền vào ví" : "Giao dịch ví")}</td>
+                    <td className="whitespace-nowrap px-3 py-3"><span className="neo-badge">{entryLabels[entry.entry_type] || entry.entry_type}</span></td>
+                    <td className={`whitespace-nowrap px-3 py-3 text-right font-black ${entry.entry_type === "purchase" ? "text-rose-700" : "text-[var(--success)]"}`}>{entry.entry_type === "purchase" ? "-" : "+"}{money(entry.amount)}</td>
+                    <td className="whitespace-nowrap px-3 py-3 text-right text-[var(--muted)]">—</td>
+                    <td className="whitespace-nowrap px-3 py-3"><span className="font-bold text-[var(--success)]">Hoàn thành</span></td>
+                    <td className="px-3 py-3 text-right"><button type="button" disabled={historyBusy} onClick={() => void hideHistory("wallet", entry.id)} aria-label="Xóa mục lịch sử ví" className="grid size-9 place-items-center rounded-lg border border-[var(--border-strong)] hover:bg-rose-100 disabled:opacity-50"><Trash2 size={15} /></button></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="mt-3 text-xs leading-5 text-[var(--muted)]">Cột Số dư đang để trống vì API ví chưa trả số dư sau từng giao dịch; cột Trạng thái hiển thị “Hoàn thành” vì sổ ví chỉ ghi các giao dịch đã chốt.</p>
+          </div>
+        ) : <p className="mt-4 border-2 border-dashed border-[var(--border-strong)] p-5 text-sm font-semibold text-[var(--muted)]">{ledger.length === 0 ? "Chưa có giao dịch trong ví." : "Không tìm thấy giao dịch nào khớp."}</p>}
       </section>
     )}
 

@@ -1,11 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Bot, Box, Globe, Search, Search as SearchIcon, Wrench, Zap } from "lucide-react";
-import { useSession } from "./useSession";
-import { supabase } from "@/app/utils/supabaseClient";
 
 const chips = [
   { label: "Tool / Script", href: "/orders/new", icon: Box, color: "text-emerald-500 bg-emerald-500/10" },
@@ -18,30 +16,7 @@ const chips = [
 
 export default function HomeSearch() {
   const router = useRouter();
-  const { loggedIn } = useSession();
   const [q, setQ] = useState("");
-  // Số đơn đang mở (đơn chờ thanh toán/duyệt) — chỉ tải khi đã đăng nhập,
-  // giống dòng thông báo trong thẻ tìm kiếm của Chocode khi đăng nhập.
-  const [openOrders, setOpenOrders] = useState<number | null>(null);
-
-  useEffect(() => {
-    if (!loggedIn) { setOpenOrders(null); return; }
-    let active = true;
-    void (async () => {
-      try {
-        const { data } = await supabase.auth.getSession();
-        const token = data.session?.access_token;
-        if (!token) return;
-        const res = await fetch("/api/account/purchases", { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
-        const json = await res.json();
-        if (active && json.success) {
-          const list = (json.data || []) as { status: string }[];
-          setOpenOrders(list.filter((p) => p.status === "pending").length);
-        }
-      } catch { /* không có dữ liệu thì ẩn dòng thông báo */ }
-    })();
-    return () => { active = false; };
-  }, [loggedIn]);
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -71,15 +46,16 @@ export default function HomeSearch() {
           </label>
           <button type="submit" className="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-xl bg-[var(--primary)] px-4 text-sm font-bold text-white transition hover:bg-[var(--primary-hover)] active:scale-[0.98] md:h-10">Tìm</button>
         </form>
-        {loggedIn && openOrders !== null && (
-          <p className="mt-3 text-sm text-white/75">
-            {openOrders === 0 ? (
-              <>Bạn chưa có đơn hàng nào đang mở. <Link href="/history" className="font-bold text-white underline underline-offset-2">Xem lịch sử mua</Link></>
-            ) : (
-              <>Bạn có <b className="text-white">{openOrders} đơn đang mở</b>. <Link href="/account" className="font-bold text-white underline underline-offset-2">Xem trong Tài khoản</Link></>
-            )}
-          </p>
-        )}
+        {/* QUIRK CỐ TÌNH SAO CHÉP TỪ CHOCODE (quan sát thật 29/11, đã đăng nhập):
+            khối "Bạn cần làm gì hôm nay?" bên họ vẫn hiện dòng mời đăng nhập +
+            nút "Đăng nhập" DÙ NGƯỜI DÙNG ĐÃ ĐĂNG NHẬP (lỗi hiển thị bên họ).
+            Dòng này hiện CẢ khi chưa đăng nhập (lúc đó là CTA đúng) lẫn khi đã
+            đăng nhập (lúc đó là quirk). Giữ y hệt cho tới khi coordinator/parent
+            quyết bỏ quirk — khi đó thay bằng dòng trạng thái đơn theo phiên. */}
+        <p className="mt-3 text-sm text-white/75">
+          Đăng nhập để đặt đơn và theo dõi đơn hàng của bạn.{" "}
+          <Link href="/login" className="font-bold text-white underline underline-offset-2">Đăng nhập</Link>
+        </p>
         <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
           {chips.map(({ label, href, icon: Icon, color }) => (
             <a key={label} href={href} className="group flex items-center gap-2.5 rounded-xl border border-white/15 bg-white/5 p-2 text-white/85 outline-none backdrop-blur transition-colors hover:bg-white/15 hover:text-white">

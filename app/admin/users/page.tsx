@@ -90,7 +90,7 @@ export default function AdminUsers() {
         <td className="whitespace-nowrap px-4 py-3">{dateTime(u.lastSignInAt || "")}</td>
         <td className="px-4 py-3 text-right font-black">{u.orderCount}</td>
         <td className="whitespace-nowrap px-4 py-3 text-right font-black">{money(u.totalSpent)}</td>
-        <td className="px-4 py-3">{u.banned ? <span className="neo-badge" style={{ background: "var(--danger-bg)", color: "var(--danger)" }}>Đã khóa</span> : <span className="neo-badge">Hoạt động</span>}</td>
+        <td className="px-4 py-3">{u.banned ? <span className="neo-badge bg-[var(--danger-bg)] text-[var(--danger)]">Đã khóa</span> : <span className="neo-badge bg-[var(--success-bg)] text-[var(--success)]">Hoạt động</span>}</td>
         <td className="px-4 py-3 text-right">{authAvailable && <button type="button" onClick={() => void setBan(u, !u.banned)} disabled={busyId === u.id} className="neo-button-secondary min-h-9 px-3 py-2 text-xs disabled:opacity-50">{u.banned ? <><UserCheck size={14}/> Mở khóa</> : <><Ban size={14}/> Khóa</>}</button>}</td>
       </tr>)}</tbody></table>
       {loading && <p className="p-6 text-sm font-bold">Đang tải người dùng…</p>}
