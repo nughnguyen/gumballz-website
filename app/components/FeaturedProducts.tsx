@@ -101,7 +101,7 @@ export default function FeaturedProducts() {
               <p className="mt-1 line-clamp-2 min-h-10 text-xs leading-5 text-[var(--muted)]">{p.description}</p>
               <p className="mt-2 flex items-center gap-2 text-xs text-[var(--muted)]">
                 <span className="chocode-badge !text-[10px]">{categoryLabels[p.category] ?? p.category}</span>
-                {p.stock_count !== null && <span>{p.stock_count > 0 ? `Còn hàng · Còn ${p.stock_count}` : "Hết hàng"}</span>}
+                {p.stock_count === 0 ? <span>Hết hàng</span> : <span>Còn hàng · Đã bán {p.sales_count}</span>}
               </p>
               <span className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2 text-xs font-bold text-[var(--foreground)] transition group-hover:border-[var(--border-focus)] group-hover:bg-[var(--button-hover)]"><ShoppingBag size={14} /> Mua ngay</span>
             </div>
