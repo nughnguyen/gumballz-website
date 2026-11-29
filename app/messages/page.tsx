@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { AtSign, LogIn, MessageCircle, Paperclip, Plus, Search, Send, Smile, Users, X } from "lucide-react";
+import { AtSign, MessageCircle, Paperclip, Plus, Search, Send, Smile, Users, X } from "lucide-react";
 import { useSession } from "../components/useSession";
+import LoginGate from "../components/LoginGate";
 import { useToast } from "../components/Toast";
 
 export default function MessagesPage() {
@@ -160,9 +161,13 @@ export default function MessagesPage() {
 
           <footer className="border-t border-[var(--border-strong)] p-3">
             {!loggedIn ? (
-              <Link href="/login?next=/messages" className="neo-button h-11 w-full justify-center">
-                <LogIn size={17} /> Đăng nhập để chat
-              </Link>
+              <LoginGate
+                variant="inline"
+                icon={MessageCircle}
+                title="Đăng nhập để chat"
+                description="Tham gia kênh chung, nhắn riêng với Admin và cộng đồng GumballZ."
+                next="/messages"
+              />
             ) : (
               <div className="flex items-center gap-2">
                 <button

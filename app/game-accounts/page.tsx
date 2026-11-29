@@ -53,9 +53,6 @@ export default async function GameAccountsHubPage() {
 
   return (
     <main className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6">
-      <Link href="/store" className="text-sm font-black text-[var(--primary)]">
-        ← Cửa hàng
-      </Link>
       <header className="mt-4">
         <h1 className="text-3xl font-black text-[var(--foreground)] sm:text-4xl">Tài khoản game</h1>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--muted)]">

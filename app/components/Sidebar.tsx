@@ -247,11 +247,23 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   // Trạng thái mở/đóng từng nhóm có mục con (Tài liệu, Tài khoản game...):
   // mặc định mở (giống nhóm Tài liệu trước đây), khoá theo href của mục cha.
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
-  const isGroupOpen = (href: string) => openGroups[href] ?? true;
-  const toggleGroup = (href: string) => setOpenGroups((m) => ({ ...m, [href]: !(m[href] ?? true) }));
+  // Nhóm mở khi được ghim (bấm chevron) hoặc đang di chuột vào. Mặc định
+  // ĐÓNG hết khi mới vào web; di chuột vào thì xổ ra, bấm vào thì mở hẳn.
+  const [hoverGroup, setHoverGroup] = useState<string | null>(null);
+  const isGroupOpen = (href: string) => (openGroups[href] ?? false) || hoverGroup === href;
+  const toggleGroup = (href: string) => setOpenGroups((m) => ({ ...m, [href]: !(m[href] ?? false) }));
   const [dark, setDark] = useState(() => isDarkNow());
-  const isActive = (href: string) =>
-    href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+  // Mục đang xem = href dài nhất khớp pathname (khớp đúng hoặc tiền tố).
+  // Cách cũ (tiền tố từng mục) làm "Sản phẩm" (/store) sáng cả khi đang ở
+  // /store/acc-game, /store/tui-mu, /store/cong-dong — người dùng tưởng bị
+  // nhảy về tab Sản phẩm. Cách mới chỉ sáng đúng 1 mục cha (nhóm chứa mục
+  // con khớp) + mục con đó; chi tiết sản phẩm /store/[slug] vẫn sáng Sản phẩm.
+  const activeHref = groups
+    .flatMap((g) => g.items.flatMap((it) => [it.href, ...(it.children?.map((c) => c.href) ?? [])]))
+    .filter((h) => pathname === h || (h !== "/" && pathname.startsWith(`${h}/`)))
+    .sort((a, b) => b.length - a.length)[0] ?? null;
+  const isActive = (item: NavItem) =>
+    item.href === activeHref || (item.children?.some((c) => c.href === activeHref) ?? false);
 
   function toggleTheme() {
     const next = !dark;
@@ -284,13 +296,17 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             <p className="flex h-10 items-center px-3 text-xs font-medium uppercase tracking-wide text-muted">{group.label}</p>
             <ul className="flex flex-col gap-1">
               {group.items.map((item, ii) => {
-                const active = isActive(item.href);
+                const active = isActive(item);
                 const Icon = item.icon;
                 if (item.children) {
                   const open = isGroupOpen(item.href);
                   const submenuId = `sidebar-submenu-${gi}-${ii}`;
                   return (
-                    <li key={item.label}>
+                    <li
+                      key={item.label}
+                      onMouseEnter={() => setHoverGroup(item.href)}
+                      onMouseLeave={() => setHoverGroup(null)}
+                    >
                       <div className="relative">
                         <Link
                           href={item.href}

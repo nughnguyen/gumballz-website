@@ -4,8 +4,9 @@ import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/app/utils/supabaseClient";
+import LoginGate from "@/app/components/LoginGate";
 import { extractPayosQrContent } from "@/app/utils/payosQrContent";
-import { ArrowDownToLine, ArrowUpRight, Banknote, Check, CheckCircle2, Clock, Copy, CreditCard, Download, ExternalLink, Gamepad2, Info, Landmark, LifeBuoy, Loader2, LogIn, LogOut, MessageSquare, PackageCheck, Plus, RefreshCw, RotateCcw, Search, ShieldCheck, Trash2, User, Wallet } from "lucide-react";
+import { ArrowDownToLine, ArrowUpRight, Banknote, Check, CheckCircle2, Clock, Copy, CreditCard, Download, ExternalLink, Gamepad2, Info, Landmark, LifeBuoy, Loader2, LogOut, MessageSquare, PackageCheck, Plus, RefreshCw, RotateCcw, Search, ShieldCheck, Trash2, User, Wallet } from "lucide-react";
 
 type Purchase = { id: string; amount: number; status: string; metadata: { type?: string; category?: string; duration_days?: number; product_title?: string; offer_title?: string; prize_type?: string; prize_amount?: number; prize_label?: string; quantity?:number; offer_type?:string; manual_review_requested?: boolean; manual_review_status?: string; game_account_delivery?: { username: string; password: string }; game_account_deliveries?:{username:string;password:string}[] }; created_at: string };
 type LedgerEntry = { id: string; amount: number; entry_type: string; description: string | null; created_at: string };
@@ -410,12 +411,13 @@ export default function AccountPage() {
     return (
       <main className="mx-auto w-full max-w-7xl px-4 py-4 sm:px-6 sm:py-6">
         <div className="page-in flex flex-col gap-6">
-          <div className="flex flex-col items-center justify-center rounded-2xl bg-surface px-6 py-10 text-center shadow-[var(--elevation-card)] ring-1 ring-[var(--card-ring)]">
-            <div className="mb-4 grid size-12 place-items-center rounded-xl bg-background text-muted"><Wallet className="h-6 w-6" /></div>
-            <h3 className="mb-1 text-base font-semibold">Ví GumballZ Hub</h3>
-            <p className="mb-4 max-w-[45ch] text-sm text-muted">Vui lòng đăng nhập để sử dụng số dư ví và quản lý giao dịch.</p>
-            <div className="flex items-center justify-center"><Link href="/login?next=/account" className="neo-button"><LogIn size={16} /> Đăng nhập ngay</Link></div>
-          </div>
+          <LoginGate
+            icon={Wallet}
+            title="Ví GumballZ Hub"
+            description="Vui lòng đăng nhập để sử dụng số dư ví và quản lý giao dịch."
+            next="/account"
+            benefits={["Xem số dư ví và lịch sử giao dịch", "Nạp tiền bằng VietQR", "Rút tiền về ngân hàng"]}
+          />
         </div>
       </main>
     );

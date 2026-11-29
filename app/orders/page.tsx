@@ -8,7 +8,6 @@ import {
   Gamepad2,
   KeyRound,
   Layers,
-  LogIn,
   Package,
   Plus,
   Search,
@@ -16,6 +15,7 @@ import {
   Workflow,
 } from "lucide-react";
 import { useSession } from "../components/useSession";
+import LoginGate from "../components/LoginGate";
 
 const TYPE_LABELS: Record<string, string> = {
   tool: "Tool / Script",
@@ -120,16 +120,13 @@ export default function OrdersPage() {
   if (!loggedIn) {
     return (
       <main className="mx-auto w-full max-w-7xl px-4 py-4 sm:px-6 sm:py-6">
-        <section aria-label="Cần đăng nhập" className="chocode-card mx-auto flex max-w-xl flex-col items-center p-10 text-center sm:p-14">
-          <span className="grid size-16 place-items-center rounded-2xl bg-[var(--primary-light)] text-[var(--primary)]">
-            <LogIn size={30} />
-          </span>
-          <h1 className="mt-5 text-2xl font-black text-[var(--foreground)]">Đăng nhập để xem đơn dịch vụ</h1>
-          <p className="mt-2 max-w-md text-sm leading-6 text-[var(--muted)]">
-            Đăng nhập vào tài khoản GumballZ Hub để xem các đơn dịch vụ bạn đã đặt và theo dõi tiến độ xử lý.
-          </p>
-          <Link href="/login?next=/orders" className="chocode-btn mt-6">Đăng nhập</Link>
-        </section>
+        <LoginGate
+          icon={Package}
+          title="Đăng nhập để xem đơn dịch vụ"
+          description="Đăng nhập vào tài khoản GumballZ Hub để xem các đơn dịch vụ bạn đã đặt và theo dõi tiến độ xử lý."
+          next="/orders"
+          benefits={["Theo dõi tiến độ xử lý từng đơn", "Xem lại các đơn dịch vụ đã đặt"]}
+        />
       </main>
     );
   }

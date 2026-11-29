@@ -884,6 +884,24 @@ h1 .box-decoration-clone { padding-top: 0.55em; }
   to { opacity: 0; transform: rotate(var(--fx-a, 45deg)) translateX(30px) scale(1); }
 }
 
+/* --- 3e. .fx-gradient-pan: gradient nền trôi chậm (dùng cho hero túi mù).
+   Chỉ đổi background-position, không repaint. --- */
+.fx-gradient-pan {
+  background-size: 200% 200%;
+  animation: fx-gradient-pan 12s ease-in-out infinite alternate;
+}
+@keyframes fx-gradient-pan {
+  from { background-position: 0% 50%; }
+  to { background-position: 100% 50%; }
+}
+
+/* --- .meteor-light: sao băng trắng cho nền gradient đậm (hero túi mù). --- */
+.meteor-light {
+  --sky-meteor: #fff;
+  --sky-tail: rgba(255, 255, 255, .75);
+  --sky-glow: rgba(255, 255, 255, .55);
+}
+
 /* ==========================================================================
    5) prefers-reduced-motion — TẮT TOÀN BỘ hiệu ứng trong bộ này.
    (globals.css đã có rule chung rút animation về .01ms; block này là

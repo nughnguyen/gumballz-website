@@ -5,6 +5,7 @@ import Link from "next/link";
 import { CheckCircle2, Clock, Package, RefreshCw, Search, XCircle } from "lucide-react";
 import { supabase } from "@/app/utils/supabaseClient";
 import { fetchCmsSettings } from "@/app/lib/cms";
+import LoginGate from "@/app/components/LoginGate";
 
 // Trang "Đã mua" kiểu Chocode (/purchases): danh sách sản phẩm đã mua + tab
 // "Tra cứu giao dịch" giữ lại form tra cứu cũ (public, không cần đăng nhập).
@@ -262,8 +263,13 @@ export default function HistoryPage() {
                 </section>
               </>
             ) : !loggedIn ? (
-              // Gốc khi chưa đăng nhập chỉ hiện đúng dòng này (không có ô tìm kiếm).
-              <p className="py-6 text-sm text-muted">Vui lòng đăng nhập để xem sản phẩm đã mua.</p>
+              <LoginGate
+                icon={Package}
+                title="Sản phẩm đã mua"
+                description="Vui lòng đăng nhập để xem sản phẩm đã mua."
+                next="/history"
+                benefits={["Xem toàn bộ sản phẩm đã mua", "Tải lại file và key đã mua", "Tra cứu trạng thái giao dịch"]}
+              />
             ) : (
               <>
                 <label className="relative block min-w-0 sm:max-w-md">
