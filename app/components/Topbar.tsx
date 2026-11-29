@@ -17,6 +17,7 @@ const crumbs: Record<string, string> = {
   "/docs": "Tài liệu",
   "/account": "Tài khoản",
   "/profile": "Hồ sơ",
+  "/orders": "Đơn dịch vụ",
   "/orders/new": "Đặt dịch vụ",
   "/history": "Lịch sử mua",
   "/login": "Đăng nhập",

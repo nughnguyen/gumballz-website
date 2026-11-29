@@ -17,7 +17,7 @@ function buildGroups(lang: Lang): NavGroup[] {
       label: t(lang, "nav.account"),
       items: [
         { label: t(lang, "nav.home"), href: "/", icon: Home },
-        { label: t(lang, "nav.orders"), href: "/account", icon: Package },
+        { label: t(lang, "nav.orders"), href: "/orders", icon: Package },
         { label: t(lang, "nav.purchased"), href: "/history", icon: History },
         { label: t(lang, "nav.wallet"), href: "/account", icon: Wallet },
       ],

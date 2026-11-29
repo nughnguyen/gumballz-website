@@ -7,6 +7,8 @@ import Topbar from "./Topbar";
 import { Footer } from "./Footer";
 import FloatingActions from "./FloatingActions";
 import WelcomePopup from "./WelcomePopup";
+import WelcomeModal from "./WelcomeModal";
+import TelegramBanner from "./TelegramBanner";
 
 export default function SiteChrome({children}:{children:React.ReactNode}){
   const pathname = usePathname();
@@ -25,6 +27,8 @@ export default function SiteChrome({children}:{children:React.ReactNode}){
       </div>
       <FloatingActions />
       <WelcomePopup />
+      <WelcomeModal />
+      <TelegramBanner />
     </div>
   );
 }
