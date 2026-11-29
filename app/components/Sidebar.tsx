@@ -43,7 +43,12 @@ export const DEFAULT_SIDEBAR: CmsSidebarGroup[] = [
       { label: "Sản phẩm", labelEn: "Products", href: "/store", icon: "store" },
       { label: "Khoá học", labelEn: "Courses", href: "/courses", icon: "graduation-cap" },
       { label: "Thư viện Tool", labelEn: "Tool library", href: "/tools", icon: "wrench" },
-      { label: "Tài khoản game", labelEn: "Game accounts", href: "/game-accounts", icon: "gamepad-2" },
+      { label: "Tài khoản game", labelEn: "Game accounts", href: "/game-accounts", icon: "gamepad-2",
+        children: [
+          { label: "Acc game riêng", labelEn: "Individual accounts", href: "/store/acc-game" },
+          { label: "Túi mù tài khoản", labelEn: "Mystery accounts", href: "/store/tui-mu" },
+          { label: "Acc cộng đồng", labelEn: "Community accounts", href: "/store/cong-dong" },
+        ] },
       { label: "Key", labelEn: "Keys", href: "/keys", icon: "key-round" },
       { label: "Thuê API", labelEn: "Rent API", href: "/rent-api", icon: "plug" },
       { label: "Nạp Coiz", labelEn: "Top up Coiz", href: "/store/coiz", icon: "coins" },
@@ -211,6 +216,15 @@ function ApiDocsSubListActive({ children, onNavigate }: { children: { label: str
   return <ApiDocsSubList children={children} activePath={activePath} activePlatform={activePlatform} onNavigate={onNavigate} />;
 }
 
+// Danh sách con cho các nhóm mở rộng khác (vd Tài khoản game): highlight mục con
+// khi đang ở chính trang đó hoặc trang chi tiết bên trong (so khớp theo tiền tố
+// dài nhất, vd /store/acc-game/[slug] vẫn highlight "Acc game riêng").
+function GenericSubListActive({ children, onNavigate }: { children: { label: string; href: string; platform: string | null }[]; onNavigate?: () => void }) {
+  const pathname = usePathname();
+  const activePath = children.filter((c) => pathname === c.href || pathname.startsWith(`${c.href}/`)).sort((a, b) => b.href.length - a.href.length)[0]?.href ?? null;
+  return <ApiDocsSubList children={children} activePath={activePath} activePlatform={null} onNavigate={onNavigate} />;
+}
+
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const { isAdmin, loggedIn } = useSession();
@@ -230,7 +244,11 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   }, []);
 
   const groups = resolveGroups(lang, cmsGroups ?? DEFAULT_SIDEBAR);
-  const [apiDocsOpen, setApiDocsOpen] = useState(true);
+  // Trạng thái mở/đóng từng nhóm có mục con (Tài liệu, Tài khoản game...):
+  // mặc định mở (giống nhóm Tài liệu trước đây), khoá theo href của mục cha.
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
+  const isGroupOpen = (href: string) => openGroups[href] ?? true;
+  const toggleGroup = (href: string) => setOpenGroups((m) => ({ ...m, [href]: !(m[href] ?? true) }));
   const [dark, setDark] = useState(() => isDarkNow());
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
@@ -265,10 +283,12 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           <div key={group.label} className={cx(gi > 0 && "mt-4")}>
             <p className="flex h-10 items-center px-3 text-xs font-medium uppercase tracking-wide text-muted">{group.label}</p>
             <ul className="flex flex-col gap-1">
-              {group.items.map((item) => {
+              {group.items.map((item, ii) => {
                 const active = isActive(item.href);
                 const Icon = item.icon;
                 if (item.children) {
+                  const open = isGroupOpen(item.href);
+                  const submenuId = `sidebar-submenu-${gi}-${ii}`;
                   return (
                     <li key={item.label}>
                       <div className="relative">
@@ -283,21 +303,25 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
                         </Link>
                         <button
                           type="button"
-                          aria-label={apiDocsOpen ? "Thu gọn tài liệu" : "Mở rộng tài liệu"}
-                          aria-expanded={apiDocsOpen}
-                          aria-controls="sidebar-api-docs-menu"
-                          onClick={() => setApiDocsOpen(!apiDocsOpen)}
+                          aria-label={open ? `Thu gọn ${item.label}` : `Mở rộng ${item.label}`}
+                          aria-expanded={open}
+                          aria-controls={submenuId}
+                          onClick={() => toggleGroup(item.href)}
                           className={cx(
                             "absolute right-1 top-1 grid size-8 cursor-pointer place-items-center rounded-lg outline-none transition-colors",
                             active ? "text-primary" : "text-muted hover:text-foreground",
                           )}
                         >
-                          <ChevronDown size={16} className={cx("transition-transform duration-200 motion-reduce:transition-none", !apiDocsOpen && "-rotate-90")} />
+                          <ChevronDown size={16} className={cx("transition-transform duration-200 motion-reduce:transition-none", !open && "-rotate-90")} />
                         </button>
                       </div>
-                      <div id="sidebar-api-docs-menu" className={cx("grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none", apiDocsOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
+                      <div id={submenuId} className={cx("grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none", open ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
                         <Suspense fallback={<ApiDocsSubList children={item.children} activePath={null} activePlatform={null} onNavigate={onNavigate} />}>
-                          <ApiDocsSubListActive children={item.children} onNavigate={onNavigate} />
+                          {item.href === "/docs" ? (
+                            <ApiDocsSubListActive children={item.children} onNavigate={onNavigate} />
+                          ) : (
+                            <GenericSubListActive children={item.children} onNavigate={onNavigate} />
+                          )}
                         </Suspense>
                       </div>
                     </li>
