@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
-import { ArrowRight, Bell, BookOpen, Check, ChevronLeft, ChevronRight, ClipboardCheck, Headphones, KeyRound, Mail, MessageSquare, PenLine, ShieldCheck, ShoppingBag, TrendingUp, Trophy, Wallet, Zap, Clock } from "lucide-react";
+import { ArrowRight, Bell, BookOpen, Check, ChevronLeft, ChevronRight, ClipboardCheck, Headphones, KeyRound, Mail, MessageSquare, PenLine, ShieldCheck, ShoppingBag, TrendingUp, Trophy, Wallet, Zap, Clock, Coins } from "lucide-react";
 
 /* ------------------------------------------------------------------ */
 /* Cấu trúc theo đúng hero thật của chocode.com.vn (.hs / .hx / .hz):  */
@@ -177,7 +177,7 @@ export const HOME_SLIDES: HeroSlide[] = [
           { icon: <KeyRound size={19} />, title: "Kích hoạt API Key", from: "Đang kích hoạt gói", to: "Đã cấp API Key", href: "/rent-api" },
           { icon: <Zap size={19} />, title: "Gọi API tốc độ cao", from: "Đang gửi request", to: "Phản hồi 200 OK", href: "/rent-api" },
         ]}
-        core={<IconCore href="/rent-api" icon={<KeyRound size={58} />} pop="Đã kích hoạt API Key" tagTop="Giá từ" tagMain="199K" tagBottom="/ tháng" badge="Tự động 24/7" tip="Xem bảng giá" />}
+        core={<IconCore href="/rent-api" icon={<Coins size={58} />} pop="Đã kích hoạt API Key" tagTop="Giá từ" tagMain="199K" tagBottom="/ tháng" badge="Tự động 24/7" tip="Xem bảng giá" />}
       />
     ),
   },

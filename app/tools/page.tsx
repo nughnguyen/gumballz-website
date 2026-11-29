@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ChevronLeft, ChevronRight, Code2, Database, Globe, Laptop, Play, Search, Terminal, Wrench, X } from "lucide-react";
-import { TOOLS, toolCategoryLabel, toolSafetyLabel, type ChocodeTool } from "../lib/chocode/tools";
+import { TOOLS, stripMarkdown, toolCategoryLabel, toolSafetyLabel, type ChocodeTool } from "../lib/chocode/tools";
 
 const ICONS: Record<string, typeof Globe> = { Globe, Wrench, Code2, Play, Terminal, Database, Laptop, x: X };
 
@@ -98,7 +98,7 @@ export default function ToolsPage() {
                 <span className={`rounded-full px-2.5 py-1 text-[11px] font-black ${toolSafetyLabel(t) === "Đang quét" ? "bg-amber-500/10 text-amber-600" : "bg-[var(--secondary)] text-[var(--muted)]"}`}>{toolSafetyLabel(t)}</span>
               </div>
               <h2 className="mt-3 text-lg font-black leading-6 text-[var(--foreground)]">{t.name}</h2>
-              <p className="mt-2 line-clamp-3 flex-1 text-sm leading-6 text-[var(--muted)]">{t.excerpt}</p>
+              <p className="mt-2 line-clamp-3 flex-1 text-sm leading-6 text-[var(--muted)]">{stripMarkdown(t.excerpt)}</p>
               <p className="mt-3 text-xs font-bold text-[var(--muted)]">{toolCategoryLabel(t.category)} • {formatDate(t.createdAt)}</p>
               <Link href={`/tools/${t.id}`} className="mt-3 inline-flex items-center gap-1 text-sm font-black text-[var(--primary)] hover:underline">Xem chi tiết <ArrowRight size={15} /></Link>
             </article>
