@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
+import { fetchCmsSettings, type CmsHeroSlide as BaseCmsHeroSlide } from "@/app/lib/cms";
 import { ArrowRight, Bell, BookOpen, Check, Headphones, Mail, MessageSquare, PenLine, ShieldCheck, ShoppingBag, Trophy, Zap, Clock } from "lucide-react";
 
 /* ------------------------------------------------------------------ */
@@ -13,8 +15,23 @@ import { ArrowRight, Bell, BookOpen, Check, Headphones, Mail, MessageSquare, Pen
 /* khác mỗi cái tên). Mô tả/nút bấm vẫn là nội dung GumballZ thật.    */
 /* ------------------------------------------------------------------ */
 
-export type HeroSlide = {
-  theme: "hs-blue" | "hs-violet" | "hs-sky";
+/* ------------------------------------------------------------------ */
+/* Slide CMS (serializable — lưu được JSONB) + slide legacy (ReactNode, */
+/* vd. STORE_SLIDES ở /store, chưa chuyển sang dữ liệu). Component     */
+/* chấp nhận cả hai; slide CMS render từ dữ liệu + preset art bên dưới.*/
+/* ------------------------------------------------------------------ */
+
+export type HeroArtKey = "coin" | "steps" | "gauge" | "none";
+export type HeroArtSet = "home" | "api" | "forum";
+
+// Theme gồm 3 theme gốc (trang chủ: hs-blue/hs-violet/hs-sky) + 3 theme mới
+// chỉ cho carousel /store (hs-amber/hs-rose/hs-emerald). Type dùng chung với
+// app/lib/cms.ts — lib đã có đủ 6 theme (coordinator gộp lúc cuối).
+export type CmsHeroSlide = BaseCmsHeroSlide;
+
+export type LegacyHeroSlide = {
+  // Cùng 6 theme như CmsHeroSlide để Agent 5 migrate STORE_SLIDES không gãy type.
+  theme: "hs-blue" | "hs-violet" | "hs-sky" | "hs-amber" | "hs-rose" | "hs-emerald";
   kicker: string;
   title: ReactNode;
   price?: ReactNode;
@@ -24,6 +41,81 @@ export type HeroSlide = {
   points?: string[];
   cards?: ReactNode;
   art: ReactNode;
+};
+
+export type HeroSlide = CmsHeroSlide | LegacyHeroSlide;
+
+// Quy ước render text thuần (giữ đúng JSX cũ): title dùng "\n" ngắt dòng,
+// các dòng sau render trong <em>; price/desc dùng **...** cho phần <b>
+// (vd. price "Giá từ **199.000đ/tháng.**").
+
+function isCta(v: unknown): v is { label: string; href: string } {
+  return !!v && typeof v === "object" && typeof (v as Record<string, unknown>).label === "string" && typeof (v as Record<string, unknown>).href === "string";
+}
+
+const HERO_ART_KEYS: HeroArtKey[] = ["coin", "steps", "gauge", "none"];
+
+function isCmsHeroSlide(v: unknown): v is CmsHeroSlide {
+  if (!v || typeof v !== "object") return false;
+  const s = v as Record<string, unknown>;
+  if (s.theme !== "hs-blue" && s.theme !== "hs-violet" && s.theme !== "hs-sky" && s.theme !== "hs-amber" && s.theme !== "hs-rose" && s.theme !== "hs-emerald") return false;
+  if (typeof s.kicker !== "string" || typeof s.title !== "string" || typeof s.desc !== "string") return false;
+  if (!isCta(s.ctaPrimary) || !isCta(s.ctaSecondary)) return false;
+  if (s.art !== undefined && !HERO_ART_KEYS.includes(s.art as HeroArtKey)) return false;
+  if (s.price !== undefined && typeof s.price !== "string") return false;
+  if (s.points !== undefined && (!Array.isArray(s.points) || !s.points.every((p) => typeof p === "string"))) return false;
+  if (s.buttonFx !== undefined && typeof s.buttonFx !== "string") return false;
+  if (s.thumbUrl !== undefined && typeof s.thumbUrl !== "string") return false;
+  if (s.icon !== undefined && typeof s.icon !== "string") return false;
+  return true;
+}
+
+function parseCmsSlides(value: unknown): CmsHeroSlide[] | null {
+  // Giá trị CMS thật là { slides: [...] } (theo app/lib/cms.ts); mảng trần chỉ để dự phòng.
+  const arr = Array.isArray(value) ? value : (value && typeof value === "object" ? (value as Record<string, unknown>).slides : undefined);
+  if (!Array.isArray(arr) || arr.length === 0) return null;
+  const slides = arr.filter(isCmsHeroSlide).map((s) => ({ ...s, art: s.art ?? "none" }));
+  return slides.length > 0 ? slides : null;
+}
+
+/** Title CMS: dòng đầu text thuần, các dòng sau (sau "\n") trong <em>. */
+function renderTitle(title: string) {
+  const lines = title.split("\n");
+  return (
+    <>
+      {lines.map((line, i) => (
+        <Fragment key={i}>
+          {i > 0 && <br />}
+          {i === 0 ? line : <em>{line}</em>}
+        </Fragment>
+      ))}
+    </>
+  );
+}
+
+/** Text thuần với **...** → <b>; không có ** thì render đúng chuỗi gốc. */
+function renderInline(text: string) {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  return (
+    <>
+      {parts.map((p, i) => {
+        const m = /^\*\*(.+)\*\*$/.exec(p);
+        return m ? <b key={i}>{m[1]}</b> : <Fragment key={i}>{p}</Fragment>;
+      })}
+    </>
+  );
+}
+
+function setFromPathname(pathname: string | null): HeroArtSet {
+  if (pathname?.startsWith("/rent-api")) return "api";
+  if (pathname?.startsWith("/forum")) return "forum";
+  return "home";
+}
+
+const CMS_KEY_BY_SET: Record<HeroArtSet, "cms_hero" | "cms_hero_api" | "cms_hero_forum"> = {
+  home: "cms_hero",
+  api: "cms_hero_api",
+  forum: "cms_hero_forum",
 };
 
 type Step = { icon: ReactNode; title: string; from: string; to: string; href: string };
@@ -160,7 +252,7 @@ function HzCards({ items }: { items: { icon: ReactNode; small: string; b: string
   );
 }
 
-export const HOME_SLIDES: HeroSlide[] = [
+const HOME_SLIDES_LEGACY: LegacyHeroSlide[] = [
   {
     theme: "hs-blue",
     kicker: "GumballZ • Cho thuê API TMĐT",
@@ -254,7 +346,7 @@ export const HOME_SLIDES: HeroSlide[] = [
   },
 ];
 
-export const API_SLIDES: HeroSlide[] = [
+const API_SLIDES_LEGACY: LegacyHeroSlide[] = [
   {
     theme: "hs-blue",
     kicker: "GumballZ API Gateway • X-API-Key",
@@ -314,7 +406,7 @@ export const API_SLIDES: HeroSlide[] = [
   },
 ];
 
-export const FORUM_SLIDES: HeroSlide[] = [
+const FORUM_SLIDES_LEGACY: LegacyHeroSlide[] = [
   {
     theme: "hs-blue",
     kicker: "GumballZ Hub • Cộng đồng",
@@ -383,17 +475,191 @@ export const FORUM_SLIDES: HeroSlide[] = [
   },
 ];
 
-export default function HeroCarousel({ slides = HOME_SLIDES, label = "Giới thiệu GumballZ Hub" }: { slides?: HeroSlide[]; label?: string }) {
+/* ------------------------------------------------------------------ */
+/* Nội dung slide CMS mặc định — chép Y NGUYÊN chữ hiện tại (kicker,   */
+/* title, desc, price, CTA, points). Title dùng "\n": dòng sau <em>;   */
+/* price dùng **...** cho phần in đậm (đúng JSX cũ).                   */
+/* ------------------------------------------------------------------ */
+
+export const HOME_SLIDES_DATA: CmsHeroSlide[] = [
+  {
+    theme: "hs-blue",
+    kicker: "GumballZ • Cho thuê API TMĐT",
+    title: "Cho thuê API Shopee, TikTok,\ntự động 24/7",
+    price: "Giá từ **199.000đ/tháng.**",
+    desc: "Thuê API thương mại điện tử theo tháng, trả bằng số dư ví, gói kích hoạt tự động trên API key sau vài giây.",
+    ctaPrimary: { label: "Thuê API ngay", href: "/rent-api" },
+    ctaSecondary: { label: "Xem bảng giá", href: "/rent-api" },
+    points: ["Kích hoạt tự động", "RESTful tài liệu đủ", "Uptime 99.9% ổn định"],
+    art: "coin",
+  },
+  {
+    theme: "hs-violet",
+    kicker: "GumballZ • Sản phẩm & Dịch vụ",
+    title: "Thuê code, mua Tool MMO &\nbàn giao tự động",
+    desc: "Đặt đơn lập trình Website, Automation, MMO Bot theo yêu cầu hoặc mua ngay Source Code, Khoá học thực chiến bàn giao tự động 24/7.",
+    ctaPrimary: { label: "Đặt đơn dịch vụ", href: "/orders/new" },
+    ctaSecondary: { label: "Kho sản phẩm số", href: "/store" },
+    points: ["Tải xuống tức thì", "Theo dõi trực tiếp", "Bảo hành uy tín"],
+    art: "gauge",
+  },
+  {
+    theme: "hs-sky",
+    kicker: "GumballZ • Hỗ trợ khách hàng",
+    title: "Hỗ trợ kỹ thuật nhanh qua\nTelegram & Facebook",
+    desc: "Cập nhật API mới, thông báo bảo trì và hỗ trợ tích hợp trực tiếp trong nhóm. Cần hỗ trợ đơn hàng vui lòng nhắn kèm mã đơn.",
+    ctaPrimary: { label: "Vào Group Telegram", href: "/contact" },
+    ctaSecondary: { label: "Channel thông báo", href: "/contact" },
+    art: "none",
+  },
+];
+
+export const API_SLIDES_DATA: CmsHeroSlide[] = [
+  {
+    theme: "hs-blue",
+    kicker: "GumballZ API Gateway • X-API-Key",
+    title: "Thuê API theo tháng, trả bằng ví,\ngọi được ngay",
+    desc: "Chọn gói, bấm mua là kích hoạt tự động trên API key của bạn. Một key dùng chung cho mọi nền tảng, hạn mức và tốc độ minh bạch theo từng gói.",
+    ctaPrimary: { label: "Tài liệu & Chạy thử API", href: "/docs" },
+    ctaSecondary: { label: "Nạp tiền vào ví", href: "/account" },
+    art: "coin",
+  },
+  {
+    theme: "hs-violet",
+    kicker: "GumballZ API Gateway • Đa nền tảng TMĐT",
+    title: "Băng thông tốc độ cao, hạ tầng\nổn định 99.9%",
+    desc: "Hỗ trợ đầy đủ Shopee, TikTok, Lazada, Taobao với cơ chế tự động cân bằng tải, chống nghẽn request và theo dõi lưu lượng thời gian thực.",
+    ctaPrimary: { label: "Tài liệu & Chạy thử API", href: "/docs" },
+    ctaSecondary: { label: "Nạp tiền vào ví", href: "/account" },
+    art: "gauge",
+  },
+  {
+    theme: "hs-sky",
+    kicker: "GumballZ API Gateway • RESTful & Playground",
+    title: "Tài liệu chuẩn RESTful, tích hợp\ntrong 5 phút",
+    desc: "Cung cấp sẵn mẫu code cURL, Node.js, Python, Go và môi trường chạy thử trực tiếp trên trình duyệt. Nâng hoặc đổi gói linh hoạt bất cứ lúc nào.",
+    ctaPrimary: { label: "Tài liệu & Chạy thử API", href: "/docs" },
+    ctaSecondary: { label: "Nạp tiền vào ví", href: "/account" },
+    art: "none",
+  },
+];
+
+export const FORUM_SLIDES_DATA: CmsHeroSlide[] = [
+  {
+    theme: "hs-blue",
+    kicker: "GumballZ Hub • Cộng đồng",
+    title: "Cộng đồng Tool, Key &\ntài khoản game",
+    desc: "Trao đổi kinh nghiệm dùng tool, key bản quyền, Coiz và tài khoản game cùng cộng đồng GumballZ.",
+    ctaPrimary: { label: "Xem tài liệu", href: "/docs" },
+    ctaSecondary: { label: "Liên hệ hỗ trợ", href: "/contact" },
+    points: ["Chia sẻ kinh nghiệm", "Hỏi đáp nhanh", "Cộng đồng thân thiện"],
+    art: "coin",
+  },
+  {
+    theme: "hs-violet",
+    kicker: "GumballZ Hub • Chia sẻ",
+    title: "Chia sẻ tool, script &\nmẹo hay mỗi ngày",
+    desc: "Mẹo dùng tool, script hữu ích và kinh nghiệm mua key, Coiz an toàn do cộng đồng đóng góp.",
+    ctaPrimary: { label: "Xem bài viết", href: "/forum" },
+    ctaSecondary: { label: "Mở cửa hàng", href: "/store" },
+    points: ["Bài viết mỗi ngày", "Mẹo thực chiến", "An toàn khi mua"],
+    art: "gauge",
+  },
+  {
+    theme: "hs-sky",
+    kicker: "GumballZ Hub • Hỗ trợ",
+    title: "Hỏi đáp &\nhỗ trợ kỹ thuật nhanh",
+    desc: "Gặp lỗi khi cài tool, kích hoạt key hay nạp Coiz? Đặt câu hỏi, cộng đồng và đội ngũ hỗ trợ sẽ trả lời.",
+    ctaPrimary: { label: "Đặt câu hỏi", href: "/contact" },
+    ctaSecondary: { label: "Xem tài liệu", href: "/docs" },
+    art: "none",
+  },
+];
+
+// Tên cũ — /rent-api và /forum vẫn import API_SLIDES / FORUM_SLIDES.
+export const HOME_SLIDES: HeroSlide[] = HOME_SLIDES_DATA;
+export const API_SLIDES: HeroSlide[] = API_SLIDES_DATA;
+export const FORUM_SLIDES: HeroSlide[] = FORUM_SLIDES_DATA;
+
+/* ------------------------------------------------------------------ */
+/* Preset art: JSX art gốc, chỉ di chuyển vào record keyed theo        */
+/* (art, bộ slide). Vì nội dung 3 bước / feed khác nhau giữa 3 bộ     */
+/* (home/api/forum) nên mỗi key có 1 biến thể cho từng bộ — component  */
+/* chọn biến thể theo route (pathname) hoặc prop artSet/cmsKey.        */
+/* Art JSX chỉ tồn tại 1 lần: preset tham chiếu .art/.cards của slide  */
+/* legacy tương ứng (HOME/API/FORUM_SLIDES_LEGACY bên trên).           */
+/*   coin  = khối 3 bước + lõi icon/đồng xu (slide 1 mỗi bộ).          */
+/*   gauge = khối 3 bước + đồng hồ đo (slide 2 mỗi bộ).                */
+/*   steps = khối 3 bước + lõi icon (bộ home không có slide lõi-icon   */
+/*           riêng nên dùng lại khối coin; admin chọn "steps" trên     */
+/*           trang chủ sẽ thấy khối đồng xu).                          */
+/*   none  = KHÔNG dùng khối HxArt 3 bước; preset none của mỗi bộ là   */
+/*           khối feed trò chuyện (+ thẻ HzCards nếu có) vì cả 3 slide */
+/*           sky mặc định đều dùng feed. Muốn "none" = thật sự trống,  */
+/*           đổi HERO_ART_PRESETS.none thành { art: null } — nhưng    */
+/*           khi đó slide 3 mặc định sẽ mất feed (khác ảnh trước).     */
+/* ------------------------------------------------------------------ */
+
+type HeroArtPreset = { art: ReactNode; cards?: ReactNode };
+
+const HERO_ART_PRESETS: Record<HeroArtKey, Record<HeroArtSet, HeroArtPreset>> = {
+  coin: {
+    home: { art: HOME_SLIDES_LEGACY[0].art },
+    api: { art: API_SLIDES_LEGACY[0].art },
+    forum: { art: FORUM_SLIDES_LEGACY[0].art },
+  },
+  gauge: {
+    home: { art: HOME_SLIDES_LEGACY[1].art },
+    api: { art: API_SLIDES_LEGACY[1].art },
+    forum: { art: FORUM_SLIDES_LEGACY[1].art },
+  },
+  steps: {
+    home: { art: HOME_SLIDES_LEGACY[0].art },
+    api: { art: API_SLIDES_LEGACY[0].art },
+    forum: { art: FORUM_SLIDES_LEGACY[0].art },
+  },
+  none: {
+    home: { art: HOME_SLIDES_LEGACY[2].art, cards: HOME_SLIDES_LEGACY[2].cards },
+    api: { art: API_SLIDES_LEGACY[2].art },
+    forum: { art: FORUM_SLIDES_LEGACY[2].art, cards: FORUM_SLIDES_LEGACY[2].cards },
+  },
+};
+
+export default function HeroCarousel({ slides = HOME_SLIDES_DATA, label = "Giới thiệu GumballZ Hub", cmsKey, artSet }: { slides?: HeroSlide[]; label?: string; cmsKey?: "cms_hero" | "cms_hero_api" | "cms_hero_forum"; artSet?: HeroArtSet }) {
+  const pathname = usePathname();
+  const set: HeroArtSet = artSet ?? setFromPathname(pathname);
+  const key = cmsKey ?? CMS_KEY_BY_SET[set];
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [cmsSlides, setCmsSlides] = useState<CmsHeroSlide[] | null>(null);
+  // Chỉ đọc CMS khi slide đang dùng là dạng dữ liệu CMS (title chuỗi).
+  // Slide legacy (title ReactNode, vd. STORE_SLIDES ở /store) không đọc CMS.
+  const cmsShaped = slides.every((s) => typeof (s as CmsHeroSlide).title === "string");
 
   useEffect(() => {
-    if (paused) return;
-    const timer = window.setInterval(() => setIndex((i) => (i + 1) % slides.length), 6500);
-    return () => window.clearInterval(timer);
-  }, [paused, slides.length]);
+    if (!cmsShaped) return;
+    let active = true;
+    void fetchCmsSettings([key]).then((settings) => {
+      if (!active) return;
+      const parsed = parseCmsSlides(settings[key]);
+      if (parsed) setCmsSlides(parsed);
+    });
+    return () => {
+      active = false;
+    };
+  }, [key, cmsShaped]);
 
-  const slide = slides[index];
+  const effective = cmsSlides ?? slides;
+
+  useEffect(() => {
+    if (paused || effective.length === 0) return;
+    const timer = window.setInterval(() => setIndex((i) => (i + 1) % effective.length), 6500);
+    return () => window.clearInterval(timer);
+  }, [paused, effective.length]);
+
+  if (effective.length === 0) return null;
+  const safeIndex = index % effective.length;
+  const slide = effective[safeIndex];
   const isLight = slide.theme === "hs-sky";
 
   return (
@@ -404,10 +670,15 @@ export default function HeroCarousel({ slides = HOME_SLIDES, label = "Giới thi
       onMouseLeave={() => setPaused(false)}
       className={`hs ${isLight ? "is-sky" : ""}`}
     >
-      {slides.map((s, i) => {
+      {effective.map((s, i) => {
         const TitleTag = i === 0 ? "h1" : "h2";
+        // Slide CMS (title chuỗi) render từ dữ liệu + preset art; slide legacy
+        // (title ReactNode, vd. STORE_SLIDES) render y nguyên như trước.
+        const cms = typeof s.title === "string" ? (s as CmsHeroSlide) : null;
+        const legacy = cms ? null : (s as LegacyHeroSlide);
+        const preset = cms ? HERO_ART_PRESETS[cms.art ?? "none"][set] : null;
         return (
-          <div key={i} className={`hs-slide ${s.theme} fx-sparkle ${i === index ? "is-on" : ""}`} role="group" aria-roledescription="slide" aria-label={`${i + 1} / ${slides.length}`} aria-hidden={i !== index}>
+          <div key={i} className={`hs-slide ${s.theme} fx-sparkle ${i === safeIndex ? "is-on" : ""}`} role="group" aria-roledescription="slide" aria-label={`${i + 1} / ${effective.length}`} aria-hidden={i !== safeIndex}>
             <div className="hs-grid" aria-hidden="true" />
             <div className="hs-orb hs-orb-a" aria-hidden="true" />
             <div className="hs-orb hs-orb-b" aria-hidden="true" />
@@ -415,11 +686,15 @@ export default function HeroCarousel({ slides = HOME_SLIDES, label = "Giới thi
               <p className="hs-in hs-kicker" style={{ "--d": "0.05s" } as CSSProperties}>
                 <span />{s.kicker}
               </p>
-              <TitleTag className="hs-in hs-title" style={{ "--d": "0.12s" } as CSSProperties}>{s.title}</TitleTag>
-              {s.price && <p className="hs-in hs-price" style={{ "--d": "0.16s" } as CSSProperties}>{s.price}</p>}
-              <p className="hs-in hs-text" style={{ "--d": "0.2s" } as CSSProperties}>{s.desc}</p>
+              <TitleTag className="hs-in hs-title" style={{ "--d": "0.12s" } as CSSProperties}>{cms ? renderTitle(cms.title) : s.title}</TitleTag>
+              {cms ? (
+                cms.price ? <p className="hs-in hs-price" style={{ "--d": "0.16s" } as CSSProperties}>{renderInline(cms.price)}</p> : null
+              ) : (
+                legacy?.price ? <p className="hs-in hs-price" style={{ "--d": "0.16s" } as CSSProperties}>{legacy.price}</p> : null
+              )}
+              <p className="hs-in hs-text" style={{ "--d": "0.2s" } as CSSProperties}>{cms ? renderInline(cms.desc) : s.desc}</p>
               <div className="hs-in hs-ctas" style={{ "--d": "0.28s" } as CSSProperties}>
-                <Link href={s.ctaPrimary.href} className="hs-cta fx-press">{s.ctaPrimary.label} <ArrowRight size={14} /></Link>
+                <Link href={s.ctaPrimary.href} className={`hs-cta fx-press${cms?.buttonFx ? ` ${cms.buttonFx}` : ""}`}>{s.ctaPrimary.label} <ArrowRight size={14} /></Link>
                 <Link href={s.ctaSecondary.href} className="hs-alt">{s.ctaSecondary.label}</Link>
               </div>
               {s.points && (
@@ -429,9 +704,17 @@ export default function HeroCarousel({ slides = HOME_SLIDES, label = "Giới thi
                   ))}
                 </ul>
               )}
-              {s.cards}
+              {cms ? preset?.cards : legacy?.cards}
             </div>
-            {s.art}
+            {cms ? (
+              <>
+                {preset?.art}
+                {cms.thumbUrl ? <img src={cms.thumbUrl} alt="" decoding="async" className="hs-thumb" /> : null}
+                {cms.icon ? <img src={`/icons/hero/${cms.icon.includes(".") ? cms.icon : `${cms.icon}.svg`}`} alt="" decoding="async" className="hs-thumb" /> : null}
+              </>
+            ) : (
+              legacy?.art
+            )}
           </div>
         );
       })}
@@ -439,8 +722,8 @@ export default function HeroCarousel({ slides = HOME_SLIDES, label = "Giới thi
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] flex items-end justify-between gap-3 px-4 pb-2.5 sm:px-[22px] lg:px-6">
         <div className="pointer-events-auto flex min-w-0 items-center gap-2 sm:gap-3">
           <div className="hs-dots flex shrink-0 items-center gap-1.5" role="tablist" aria-label="Chọn cảnh">
-            {slides.map((s, i) => (
-              <button key={i} type="button" role="tab" aria-selected={i === index} aria-label={`Cảnh ${i + 1}`} onClick={() => setIndex(i)} className={`hs-dot ${i === index ? "is-on" : ""} ${i === index && paused ? "is-paused" : ""}`}><i /></button>
+            {effective.map((s, i) => (
+              <button key={i} type="button" role="tab" aria-selected={i === safeIndex} aria-label={`Cảnh ${i + 1}`} onClick={() => setIndex(i)} className={`hs-dot ${i === safeIndex ? "is-on" : ""} ${i === safeIndex && paused ? "is-paused" : ""}`}><i /></button>
             ))}
           </div>
         </div>

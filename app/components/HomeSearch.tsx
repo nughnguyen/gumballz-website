@@ -1,22 +1,92 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState, type ComponentType } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Bot, Box, Globe, Search, Search as SearchIcon, Wrench, Zap } from "lucide-react";
+import { fetchCmsSettings, type CmsHomeAction } from "@/app/lib/cms";
+import { useLang } from "./language";
 
-const chips = [
-  { label: "Tool / Script", href: "/orders/new", icon: Box, color: "text-emerald-500 bg-emerald-500/10" },
-  { label: "Website / Web App", href: "/orders/new", icon: Globe, color: "text-sky-500 bg-sky-500/10" },
-  { label: "MMO Tool", href: "/orders/new", icon: Wrench, color: "text-amber-500 bg-amber-500/10" },
-  { label: "Bot (Chat/Discord)", href: "/orders/new", icon: Bot, color: "text-violet-500 bg-violet-500/10" },
-  { label: "Automation", href: "/orders/new", icon: Zap, color: "text-rose-500 bg-rose-500/10" },
-  { label: "Khác", href: "/orders/new", icon: SearchIcon, color: "text-cyan-500 bg-cyan-500/10" },
+export type { CmsHomeAction } from "@/app/lib/cms";
+export type CmsHomeActions = { title: string; titleEn?: string; actions: CmsHomeAction[] };
+
+// Nội dung cứng hiện tại — chép y nguyên nhãn/link. Màu icon theo vị trí,
+// đo từ SVG gốc trên chocode.com.vn (a.css/b.css + home.html, /tmp/chocode2):
+// Tool/Script #22C55E, Website #00D8FF, MMO Tool #F59E0B, Bot #5865F2,
+// Automation #ff4f5e, Khác #3B82F6. Ô icon nền bg-background như gốc.
+export const DEFAULT_HOME_ACTIONS: CmsHomeActions = {
+  title: "Bạn cần làm gì hôm nay?",
+  actions: [
+    { label: "Tool / Script", href: "/orders/new", icon: "box" },
+    { label: "Website / Web App", href: "/orders/new", icon: "globe" },
+    { label: "MMO Tool", href: "/orders/new", icon: "wrench" },
+    { label: "Bot (Chat/Discord)", href: "/orders/new", icon: "bot" },
+    { label: "Automation", href: "/orders/new", icon: "zap" },
+    { label: "Khác", href: "/orders/new", icon: "search" },
+  ],
+};
+
+type HomeActionIcon = ComponentType<{ size?: number | string; className?: string }>;
+
+const HOME_ACTION_ICONS: Record<string, HomeActionIcon> = {
+  box: Box,
+  globe: Globe,
+  wrench: Wrench,
+  bot: Bot,
+  zap: Zap,
+  search: SearchIcon,
+};
+
+const HOME_ACTION_COLORS = [
+  "text-green-500",
+  "text-cyan-400",
+  "text-amber-500",
+  "text-indigo-500",
+  "text-rose-500",
+  "text-blue-500",
 ];
+
+function isCmsHomeAction(v: unknown): v is CmsHomeAction {
+  return !!v && typeof v === "object" && typeof (v as Record<string, unknown>).label === "string" && typeof (v as Record<string, unknown>).href === "string";
+}
+
+function parseCmsHomeActions(value: unknown): CmsHomeActions | null {
+  if (Array.isArray(value)) {
+    const actions = value.filter(isCmsHomeAction);
+    return actions.length > 0 ? { ...DEFAULT_HOME_ACTIONS, actions } : null;
+  }
+  if (!value || typeof value !== "object") return null;
+  const v = value as Record<string, unknown>;
+  const actions = Array.isArray(v.actions) ? v.actions.filter(isCmsHomeAction) : [];
+  if (actions.length === 0) return null;
+  return {
+    title: typeof v.title === "string" && v.title.trim() ? v.title : DEFAULT_HOME_ACTIONS.title,
+    titleEn: typeof v.titleEn === "string" ? v.titleEn : undefined,
+    actions,
+  };
+}
 
 export default function HomeSearch() {
   const router = useRouter();
+  const lang = useLang();
   const [q, setQ] = useState("");
+  const [cmsActions, setCmsActions] = useState<CmsHomeActions | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void fetchCmsSettings(["cms_home_actions"]).then((settings) => {
+      if (!active) return;
+      const parsed = parseCmsHomeActions(settings["cms_home_actions"]);
+      if (parsed) setCmsActions(parsed);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const data = cmsActions ?? DEFAULT_HOME_ACTIONS;
+  const actions = data.actions.filter((a) => !a.hidden);
+  const title = lang === "en" && data.titleEn ? data.titleEn : data.title;
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -38,14 +108,14 @@ export default function HomeSearch() {
         <span className="meteor" style={{ left: "97%", animationDelay: "4.4s", animationDuration: "8.5s" }} />
       </div>
       <div className="relative">
-        <h2 className="text-shine w-fit text-balance text-lg font-semibold">Bạn cần làm gì hôm nay?</h2>
+        <h2 className="text-shine w-fit text-balance text-lg font-semibold">{title}</h2>
         <form role="search" onSubmit={submit} className="mt-3 flex flex-col gap-2 sm:flex-row">
           <label className="relative block min-w-0 flex-1">
             <span className="sr-only">Tìm sản phẩm, tool, khoá học</span>
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-white/50" size={16} />
-            <input value={q} onChange={(e) => setQ(e.target.value)} type="search" placeholder="Tìm sản phẩm, tool, khoá học" className="h-11 w-full rounded-xl border border-white/20 bg-white/10 pl-10 pr-3 text-base text-white outline-none transition-shadow placeholder:text-white/50 focus:border-white/50 focus:ring-2 focus:ring-white/30 md:h-10 md:text-sm" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" size={16} />
+            <input value={q} onChange={(e) => setQ(e.target.value)} type="search" placeholder="Tìm sản phẩm, tool, khoá học" className="h-11 w-full rounded-xl border border-border-strong bg-surface pl-10 pr-3 text-base text-foreground outline-none transition-shadow placeholder:text-muted focus:border-focus focus:ring-2 focus:ring-focus md:h-10 md:text-sm" />
           </label>
-          <button type="submit" className="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-xl bg-[var(--primary)] px-4 text-sm font-bold text-white transition hover:bg-[var(--primary-hover)] active:scale-[0.98] md:h-10">Tìm</button>
+          <button type="submit" className="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-border-strong bg-surface px-4 text-sm font-medium text-foreground outline-none transition-colors hover:bg-button-hover md:h-10">Tìm</button>
         </form>
         {/* QUIRK CỐ TÌNH SAO CHÉP TỪ CHOCODE (quan sát thật 29/11, đã đăng nhập):
             khối "Bạn cần làm gì hôm nay?" bên họ vẫn hiện dòng mời đăng nhập +
@@ -53,17 +123,22 @@ export default function HomeSearch() {
             Dòng này hiện CẢ khi chưa đăng nhập (lúc đó là CTA đúng) lẫn khi đã
             đăng nhập (lúc đó là quirk). Giữ y hệt cho tới khi coordinator/parent
             quyết bỏ quirk — khi đó thay bằng dòng trạng thái đơn theo phiên. */}
-        <p className="mt-3 text-sm text-white/75">
+        <p className="mt-3 text-sm text-muted">
           Đăng nhập để đặt đơn và theo dõi đơn hàng của bạn.{" "}
-          <Link href="/login" className="font-bold text-white underline underline-offset-2">Đăng nhập</Link>
+          <Link href="/login" className="font-bold text-primary underline underline-offset-2">Đăng nhập</Link>
         </p>
         <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
-          {chips.map(({ label, href, icon: Icon, color }) => (
-            <a key={label} href={href} className="group flex items-center gap-2.5 rounded-xl border border-white/15 bg-white/5 p-2 text-white/85 outline-none backdrop-blur transition-colors hover:bg-white/15 hover:text-white">
-              <span className={`grid size-8 shrink-0 place-items-center rounded-lg ${color}`}><Icon size={16} className="transition-transform duration-200 group-hover:scale-110" /></span>
-              <span className="min-w-0 truncate text-sm font-medium">{label}</span>
-            </a>
-          ))}
+          {actions.map((a, i) => {
+            const Icon = HOME_ACTION_ICONS[a.icon] ?? SearchIcon;
+            const color = HOME_ACTION_COLORS[i % HOME_ACTION_COLORS.length];
+            const label = lang === "en" && a.labelEn ? a.labelEn : a.label;
+            return (
+              <a key={`${a.href}|${a.label}`} href={a.href} className="group flex items-center gap-2.5 rounded-xl border border-border-strong bg-surface p-2 outline-none transition-colors hover:bg-button-hover">
+                <span className={`grid size-8 shrink-0 place-items-center rounded-lg bg-background ${color}`}><Icon size={16} className="transition-transform duration-200 group-hover:scale-110" /></span>
+                <span className="min-w-0 truncate text-sm font-medium text-foreground">{label}</span>
+              </a>
+            );
+          })}
         </div>
       </div>
     </section>

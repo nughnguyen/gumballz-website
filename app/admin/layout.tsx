@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowLeft, Box, Dices, Gamepad2, LayoutDashboard, LogOut, Menu, Package, Settings, ShieldCheck, ShoppingBag, Users, Wallet, X, KeyRound, TicketPercent, RefreshCw } from "lucide-react";
+import { ArrowLeft, Box, Dices, Gamepad2, LayoutDashboard, LayoutTemplate, LogOut, Menu, Package, Settings, ShieldCheck, ShoppingBag, Users, Wallet, X, KeyRound, TicketPercent, RefreshCw } from "lucide-react";
 import { supabase } from "@/app/utils/supabaseClient";
 
 const links = [
@@ -18,6 +18,7 @@ const links = [
   { href: "/admin/vouchers", label: "Voucher", icon: TicketPercent, group: "Nội dung" },
   { href: "/admin/keys", label: "Quản lý key", icon: KeyRound, group: "Nội dung" },
   { href: "/admin/lucky-wheel", label: "Vòng quay may mắn", icon: Dices, group: "Nội dung" },
+  { href: "/admin/content", label: "Nội dung CMS", icon: LayoutTemplate, group: "Nội dung" },
   { href: "/admin/settings", label: "Cài đặt", icon: Settings, group: "Hệ thống" },
 ];
 const groups = ["Quản lý", "Nội dung", "Hệ thống"];

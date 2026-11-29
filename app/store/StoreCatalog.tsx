@@ -3,7 +3,7 @@
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowUpRight, Box, Check, ChevronLeft, ChevronRight, CircleHelp, Download, ExternalLink, Eye, KeyRound, LayoutGrid, List, LoaderCircle, PackageSearch, Plus, RotateCcw, Search, ShoppingBag, Sparkles, Store, WalletCards, X } from "lucide-react";
+import { ArrowUpRight, Box, Check, ChevronLeft, ChevronRight, CircleHelp, Download, ExternalLink, Eye, KeyRound, LayoutGrid, List, LoaderCircle, PackageSearch, Plus, RotateCcw, Search, ShoppingBag, Store, WalletCards, X } from "lucide-react";
 import { supabase } from "@/app/utils/supabaseClient";
 import HeroCarousel, { type HeroSlide } from "../components/HeroCarousel";
 import RecentSales from "./RecentSales";
@@ -41,7 +41,10 @@ const currency = (amount: number) => `${new Intl.NumberFormat("vi-VN").format(am
 const finalPrice = (p: Product) => Math.round(p.price_vnd * (100 - (p.discount_percent || 0)) / 100);
 
 /* Hero .hs cho /store — copy 3 slide của /products gốc, chỉ đổi tên
-   thương hiệu + nội dung thành GumballZ thật (không bịa giá/sản phẩm). */
+   thương hiệu + nội dung thành GumballZ thật (không bịa giá/sản phẩm).
+   Màu RIÊNG của cửa hàng (không clone Chocode): hs-amber / hs-rose /
+   hs-emerald — CSS ở app/store-hero-draft.css, coordinator gộp vào
+   globals.css lúc cuối; hero trang chủ giữ nguyên hs-blue/violet/sky. */
 type HeroStep = { icon: ReactNode; title: string; from: string; to: string; href: string };
 function HxStep({ step, cls }: { step: HeroStep; cls: string }) {
   return (
@@ -102,7 +105,7 @@ function GaugeCore({ href, id, rate, label, tagTop, tagMain, tagBottom, badge }:
 }
 const STORE_SLIDES: HeroSlide[] = [
   {
-    theme: "hs-violet",
+    theme: "hs-amber",
     kicker: "GUMBALLZ MARKETPLACE • KHO SẢN PHẨM SỐ 24/7",
     title: <>Chợ Tool, Key &amp; Coiz,<br /><em>bàn giao tức thì</em></>,
     desc: <>Mua tool, license key và Coiz. Thanh toán bằng số dư ví, hệ thống tự động xuất key &amp; link tải ngay lập tức.</>,
@@ -121,7 +124,7 @@ const STORE_SLIDES: HeroSlide[] = [
     ),
   },
   {
-    theme: "hs-blue",
+    theme: "hs-rose",
     kicker: "GUMBALLZ MARKETPLACE • KEY BẢN QUYỀN & TÀI KHOẢN GAME",
     title: <>Key bản quyền, tài khoản game<br /><em>bảo hành uy tín</em></>,
     desc: <>Kho key bản quyền, tài khoản game và Coiz chính chủ. Kích hoạt tự động, lỗi hoàn tiền thẳng về ví.</>,
@@ -140,7 +143,7 @@ const STORE_SLIDES: HeroSlide[] = [
     ),
   },
   {
-    theme: "hs-sky",
+    theme: "hs-emerald",
     kicker: "GUMBALLZ MARKETPLACE • MỞ GIAN HÀNG TỰ DO",
     title: <>Đăng bán tài nguyên số, thu tiền<br /><em>tự động 24/7</em></>,
     desc: <>Tạo gian hàng miễn phí, tải sẵn kho key hoặc link tải. Hệ thống tự động giao hàng cho khách và cộng doanh thu trực tiếp vào ví của bạn.</>,
@@ -248,24 +251,6 @@ export default function StoreCatalog() {
       <div className="mx-auto flex max-w-7xl flex-col gap-6">
         <HeroCarousel slides={STORE_SLIDES} label="Giới thiệu Chợ sản phẩm số GumballZ" />
         <RecentSales />
-
-        <section aria-label="Danh mục tài khoản game" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
-          {[
-            { href: "/store/tui-mu", eyebrow: "RANDOM ACCOUNT", title: "Túi mù tài khoản", desc: "Chọn mã túi, nhận acc ngẫu nhiên sau khi thanh toán.", icon: <ShoppingBag size={22} /> },
-            { href: "/store/acc-game", eyebrow: "INDIVIDUAL ACCOUNT", title: "Acc game riêng", desc: "Xem ảnh và chi tiết từng acc trước khi mua.", icon: <Box size={22} /> },
-            { href: "/store/cong-dong", eyebrow: "COMMUNITY ACCOUNT", title: "Acc cộng đồng", desc: "Chọn số lượng và mua từ kho acc.", icon: <Box size={22} /> },
-            { href: "/lucky-wheel", eyebrow: "LUCKY SPIN", title: "Vòng quay may mắn", desc: "Quay nhận tiền ví hoặc tài khoản game.", icon: <Sparkles size={22} /> },
-          ].map(card => (
-            <Link key={card.href} href={card.href} className={`${cardClass} group flex min-w-0 items-center justify-between gap-4 p-5 transition-shadow duration-300 hover:shadow-[var(--elevation-card-hover)]`}>
-              <span className="min-w-0">
-                <span className="text-[10px] font-bold uppercase tracking-widest text-primary">{card.eyebrow}</span>
-                <b className="mt-1 block truncate text-base font-semibold text-foreground group-hover:text-primary">{card.title}</b>
-                <span className="mt-1 block text-sm text-muted">{card.desc}</span>
-              </span>
-              <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-secondary text-primary">{card.icon}</span>
-            </Link>
-          ))}
-        </section>
 
         <section aria-label="Tìm kiếm và lọc sản phẩm" className="flex flex-col gap-3">
           <div className="flex flex-col gap-2 md:flex-row">

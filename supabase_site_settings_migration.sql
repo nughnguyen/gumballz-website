@@ -27,3 +27,15 @@ INSERT INTO public.site_settings (key, value) VALUES
 ON CONFLICT (key) DO NOTHING;
 
 COMMIT;
+
+-- CMS (Admin CMS): chỉ seed chế độ hiển thị mặc định cho trang Đã mua.
+-- KHÔNG seed cms_courses / cms_tools / cms_rent_apis: dữ liệu quá lớn và
+-- code đã có CMS_DEFAULTS (app/lib/cms.ts) làm fallback khi chưa có dòng
+-- trong site_settings, nên trang công khai vẫn hiển thị đúng.
+BEGIN;
+
+INSERT INTO public.site_settings (key, value) VALUES
+  ('cms_purchases_mode', '{"mode":"list"}'::jsonb)
+ON CONFLICT (key) DO NOTHING;
+
+COMMIT;

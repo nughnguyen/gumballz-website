@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CircleAlert, Code2, Database, Globe, Laptop, Library, Mic, Play, Search, Terminal, Wrench, X } from "lucide-react";
 import { TOOLS, TOOL_CATEGORY_LABELS, stripMarkdown, toolCategoryLabel, toolSafetyLabel, type ChocodeTool } from "../lib/chocode/tools";
+import { fetchCmsSettings, type CmsTool } from "@/app/lib/cms";
 
 const ICONS: Record<string, typeof Globe> = { Globe, Wrench, Code2, Play, Terminal, Database, Laptop, x: X };
 
@@ -51,22 +52,40 @@ export default function ToolsPage() {
   const [q, setQ] = useState("");
   const [category, setCategory] = useState<string>("all");
   const [page, setPage] = useState(1);
+  // Nguồn dữ liệu: CMS (cms_tools), lỗi/trống → fallback dữ liệu cứng TOOLS.
+  const [tools, setTools] = useState<ChocodeTool[]>(TOOLS);
+
+  useEffect(() => {
+    let active = true;
+    void fetchCmsSettings(["cms_tools"])
+      .then((settings) => {
+        if (!active) return;
+        const raw = settings["cms_tools"] as { tools?: unknown } | undefined;
+        if (raw && Array.isArray(raw.tools)) {
+          setTools((raw.tools as CmsTool[]).filter((t) => !t.hidden));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Thứ tự pill theo gốc: các key trong bảng label có tool thì xếp theo thứ tự
   // bảng label trước, key lạ (nếu có) xếp sau.
   const pills = useMemo(() => {
-    const present = new Set(TOOLS.map((t) => (t.category ?? "other").toLowerCase()));
+    const present = new Set(tools.map((t) => (t.category ?? "other").toLowerCase()));
     const ordered = Object.keys(TOOL_CATEGORY_LABELS).filter((k) => present.has(k));
     for (const k of present) if (!ordered.includes(k)) ordered.push(k);
     return ordered;
-  }, []);
+  }, [tools]);
 
   // Tool TTS (studio) để nút "Khám phá Studio" trỏ tới — gốc trỏ /tools/tts.
-  const ttsTool = useMemo(() => TOOLS.find((t) => (t.category ?? "").toLowerCase() === "tts"), []);
+  const ttsTool = useMemo(() => tools.find((t) => (t.category ?? "").toLowerCase() === "tts"), [tools]);
 
   const filtered = useMemo(() => {
     const query = q.trim().toLowerCase();
-    return TOOLS.filter((t) => {
+    return tools.filter((t) => {
       if (category !== "all" && (t.category ?? "other") !== category) return false;
       if (!query) return true;
       return `${t.name} ${t.excerpt}`.toLowerCase().includes(query);
@@ -117,7 +136,7 @@ export default function ToolsPage() {
                 className="h-11 w-full rounded-xl border border-border-strong bg-surface pl-10 pr-3 text-base text-foreground outline-none transition-shadow placeholder:text-muted focus:border-border-focus focus:ring-2 focus:ring-ring-focus md:h-10 md:text-sm"
               />
             </label>
-            <p className="shrink-0 text-sm tabular-nums text-muted">Hiển thị {filtered.length} trên {TOOLS.length} phần mềm</p>
+            <p className="shrink-0 text-sm tabular-nums text-muted">Hiển thị {filtered.length} trên {tools.length} phần mềm</p>
           </div>
           <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0" role="group" aria-label="Lọc theo danh mục">
             <button type="button" onClick={() => pick("all")} aria-pressed={category === "all"} className={`inline-flex h-9 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg px-3 text-sm outline-none transition-colors ${category === "all" ? "border border-transparent bg-secondary font-medium text-foreground" : "border border-border-strong bg-surface text-foreground hover:bg-button-hover"}`}>Tất cả phần mềm</button>
@@ -127,7 +146,7 @@ export default function ToolsPage() {
           </div>
         </div>
 
-        {TOOLS.length === 0 ? (
+        {tools.length === 0 ? (
           <EmptyState icon={Library} title="Chưa có phần mềm nào" subtitle="Admin chưa đăng tải phần mềm miễn phí nào lên hệ thống." />
         ) : pageItems.length === 0 ? (
           <EmptyState icon={CircleAlert} title="Không tìm thấy kết quả" subtitle="Thử thay đổi từ khóa tìm kiếm của bạn." />
