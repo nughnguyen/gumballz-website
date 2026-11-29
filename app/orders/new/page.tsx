@@ -15,9 +15,9 @@ import {
   Gamepad2,
   KeyRound,
   Layers,
-  LogIn,
   Mail,
   MessageCircle,
+  Package,
   Send,
   ShieldCheck,
   TerminalSquare,
@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import { useSession } from "../../components/useSession";
 import { useToast } from "../../components/Toast";
+import LoginGate from "../../components/LoginGate";
 
 const SERVICE_TYPES = [
   { key: "tool", label: "Tool / Script", desc: "Công cụ tự động hóa, script", icon: TerminalSquare },
@@ -170,23 +171,17 @@ export default function NewOrderPage() {
   if (!loggedIn) {
     return (
       <main className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6">
-        <section aria-label="Cần đăng nhập" className="chocode-card mx-auto flex max-w-xl flex-col items-center p-10 text-center sm:p-14">
-          <span className="grid size-16 place-items-center rounded-2xl bg-[var(--primary-light)] text-[var(--primary)]">
-            <LogIn size={30} />
-          </span>
-          <h1 className="mt-5 text-2xl font-black text-[var(--foreground)]">Đăng nhập để đặt dịch vụ</h1>
-          <p className="mt-2 max-w-md text-sm leading-6 text-[var(--muted)]">
-            Đăng nhập vào tài khoản GumballZ Hub để gửi yêu cầu đặt dịch vụ và theo dõi tiến độ xử lý.
-          </p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Link href="/login?next=/orders/new" className="neo-button">
-              <LogIn size={17} /> Đăng nhập
-            </Link>
-            <Link href="/contact" className="neo-button-secondary">
-              <MessageCircle size={17} /> Liên hệ hỗ trợ
-            </Link>
-          </div>
-        </section>
+        <LoginGate
+          icon={Package}
+          title="Đăng nhập để đặt dịch vụ"
+          description="Đăng nhập vào tài khoản GumballZ Hub để gửi yêu cầu đặt dịch vụ và theo dõi tiến độ xử lý."
+          next="/orders/new"
+          benefits={[
+            "Gửi yêu cầu đặt dịch vụ theo loại bạn chọn",
+            "Theo dõi tiến độ xử lý đơn",
+            "Xem lại các đơn dịch vụ đã đặt",
+          ]}
+        />
       </main>
     );
   }
