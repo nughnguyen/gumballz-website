@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, Gamepad2 } from "lucide-react";
+import { ArrowRight, Flame, Gamepad2, Swords } from "lucide-react";
 import { fetchCmsSettings, type CmsGameType } from "@/app/lib/cms";
 
 type Category={id:string;slug:string;title:string;description:string;cover_image_url:string|null;game:"free_fire"|"lien_quan"};
@@ -14,6 +14,8 @@ type Offer={id:string;slug:string;title:string;description:string;banner_image_u
 const GAME_LABELS: Record<string, string> = { free_fire: "Free Fire", lien_quan: "Liên Quân" };
 const gameLabel = (game: string, cmsTypes: CmsGameType[]) =>
   cmsTypes.find((t) => t.id === game)?.label || GAME_LABELS[game] || game;
+const GAME_ICONS: Record<string, typeof Gamepad2> = { free_fire: Flame, lien_quan: Swords };
+const money = (n: number) => `${new Intl.NumberFormat("vi-VN").format(n)} ₫`;
 
 export default function IndividualAccountShop(){
   const [items,setItems]=useState<Category[]>([]);const [offers,setOffers]=useState<Offer[]>([]);const [loading,setLoading]=useState(true);
@@ -38,5 +40,131 @@ export default function IndividualAccountShop(){
     return ordered.filter((g) => cmsGameTypes.find((t) => t.id === g)?.visible !== false);
   }, [items, cmsGameTypes]);
   const shownItems = gameFilter === "all" ? items : items.filter((item) => item.game === gameFilter);
-  return <main className="min-h-screen bg-[var(--background)] px-5 pb-20 pt-6 md:px-10"><div className="mx-auto max-w-7xl"><Link href="/store" className="text-sm font-black text-[var(--primary)]">← Cửa hàng</Link><header className="mt-5 rounded-3xl bg-[var(--surface)] p-7"><p className="text-xs font-black tracking-widest text-[var(--primary)]">ACC GAME</p><h1 className="mt-2 text-4xl font-black text-[var(--primary)]">Tài khoản riêng</h1><p className="mt-2 text-sm text-[var(--muted)]">Chọn danh mục tài khoản để xem các acc đang được mở bán.</p></header>{loading?<p className="mt-8 text-center font-bold">Đang tải danh mục…</p>:<>{visibleGames.length>0&&<div className="mt-7 flex flex-wrap items-center gap-2" role="group" aria-label="Chọn loại game"><span className="text-sm font-black text-[var(--foreground)]">Loại game:</span><button type="button" onClick={()=>setGameFilter("all")} aria-pressed={gameFilter==="all"} className={`min-h-9 rounded-full px-3.5 py-1.5 text-sm font-bold transition-colors ${gameFilter==="all"?"bg-[var(--primary)] text-white shadow-[var(--elevation-card)]":"bg-[var(--surface)] text-[var(--foreground)]/70 hover:bg-[var(--item-hover)]"}`}>Tất cả</button>{visibleGames.map((g)=>(<button key={g} type="button" onClick={()=>setGameFilter(g)} aria-pressed={gameFilter===g} className={`min-h-9 rounded-full px-3.5 py-1.5 text-sm font-bold transition-colors ${gameFilter===g?"bg-[var(--primary)] text-white shadow-[var(--elevation-card)]":"bg-[var(--surface)] text-[var(--foreground)]/70 hover:bg-[var(--item-hover)]"}`}>{gameLabel(g,cmsGameTypes)}</button>))}</div>}{items.length>0&&<section><h2 className="mt-7 text-2xl font-black text-[var(--primary)]">Danh mục tài khoản</h2>{shownItems.length>0?<div className="mt-4 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{shownItems.map(item=><Link key={item.id} href={`/store/acc-game/nguon/${item.slug}`} className="neo-card overflow-hidden bg-[var(--surface)]"><div className="aspect-[16/9] bg-[var(--background)]">{item.cover_image_url?<img src={item.cover_image_url} alt={item.title} className="size-full object-cover"/>:<div className="grid size-full place-items-center"><Gamepad2 size={44} className="text-[var(--primary)]"/></div>}</div><div className="p-5"><span className="rounded-full bg-[var(--primary-light)] px-3 py-1 text-[10px] font-black uppercase tracking-wide text-[var(--primary)]">{item.game==="lien_quan"?"Liên Quân":"Free Fire"}</span><h2 className="mt-2 text-xl font-black text-[var(--primary)]">{item.title}</h2><p className="mt-2 line-clamp-3 min-h-12 text-sm leading-6 text-[var(--muted)]">{item.description}</p><span className="mt-4 inline-flex items-center gap-2 text-sm font-black text-[var(--primary)]">Xem tài khoản <ArrowRight size={16}/></span></div></Link>)}</div>:<p className="mt-4 rounded-2xl bg-[var(--surface)] p-6 text-center text-sm font-bold text-[var(--muted)]">Không có danh mục tài khoản cho loại game này.</p>}</section>}{offers.length>0&&<section><h2 className="mt-9 text-2xl font-black text-[var(--primary)]">Tài khoản đăng bán riêng</h2><div className="mt-4 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{offers.map(item=><article key={item.id} className="neo-card overflow-hidden bg-[var(--surface)]"><div className="aspect-[16/9] bg-[var(--background)]">{item.banner_image_url&&<img src={item.banner_image_url} alt={item.title} className="size-full object-cover"/>}</div><div className="p-5"><h2 className="text-xl font-black">{item.title}</h2><p className="mt-2 line-clamp-3 text-sm text-[var(--muted)]">{item.description}</p><div className="mt-4 flex items-center justify-between"><b>{new Intl.NumberFormat("vi-VN").format(item.price_vnd)} ₫</b><Link className="neo-button-secondary" href={`/store/acc-game/${item.slug}`}>Xem chi tiết <ArrowRight size={15}/></Link></div></div></article>)}</div></section>}{!items.length&&!offers.length&&<p className="mt-7 rounded-2xl bg-[var(--surface)] p-9 text-center font-bold">Chưa có danh mục tài khoản nào.</p>}</>}</div></main>;
+  const countFor = (g: string) => items.filter((i) => i.game === g).length;
+  return (
+    <main className="min-h-screen bg-[var(--background)] px-5 pb-20 pt-6 text-[var(--foreground)] md:px-10">
+      <div className="mx-auto max-w-7xl">
+        <Link href="/store" className="text-sm font-black text-[var(--primary)]">← Cửa hàng</Link>
+        {/* Hero: thẻ giới thiệu + 3 số liệu thật tính từ dữ liệu đã tải. */}
+        <header className="mt-5 rounded-3xl border border-[var(--border-strong)] bg-[var(--surface)] p-6 shadow-[var(--elevation-card)] sm:p-8">
+          <p className="text-xs font-black tracking-widest text-[var(--primary)]">ACC GAME RIÊNG</p>
+          <h1 className="mt-2 text-4xl font-black tracking-tight text-[var(--foreground)]">Tài khoản riêng</h1>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--muted)]">Chọn danh mục tài khoản để xem các acc đang được mở bán. Mỗi acc đều có ảnh và thông tin chi tiết trước khi mua.</p>
+          <dl className="mt-6 flex flex-wrap gap-x-10 gap-y-3 border-t border-[var(--border-strong)] pt-5">
+            <div><dt className="text-xs font-bold text-[var(--muted)]">Danh mục</dt><dd className="mt-0.5 text-xl font-black text-[var(--primary)]">{loading ? "…" : items.length}</dd></div>
+            <div><dt className="text-xs font-bold text-[var(--muted)]">Acc đăng bán riêng</dt><dd className="mt-0.5 text-xl font-black text-[var(--primary)]">{loading ? "…" : offers.length}</dd></div>
+            <div><dt className="text-xs font-bold text-[var(--muted)]">Loại game</dt><dd className="mt-0.5 text-xl font-black text-[var(--primary)]">{loading ? "…" : visibleGames.length}</dd></div>
+          </dl>
+        </header>
+        {loading ? (
+          <div className="mt-7 grid gap-3 sm:grid-cols-3" role="status" aria-label="Đang tải danh mục">
+            {Array.from({ length: 3 }, (_, i) => <div key={i} className="h-24 animate-pulse rounded-2xl bg-[var(--skeleton)]" />)}
+          </div>
+        ) : (
+          <>
+            {/* Bộ chọn loại game: 3 ô lớn (Tất cả + từng game thật), kèm số danh mục thật. */}
+            {visibleGames.length > 0 && (
+              <section aria-label="Chọn loại game" className="mt-7">
+                <h2 className="text-xs font-black uppercase tracking-widest text-[var(--muted)]">Chọn loại game</h2>
+                <div className="mt-3 grid gap-3 sm:grid-cols-3" role="group" aria-label="Chọn loại game">
+                  <button
+                    type="button"
+                    onClick={() => setGameFilter("all")}
+                    aria-pressed={gameFilter === "all"}
+                    className={`fx-press flex items-center gap-3 rounded-2xl border p-4 text-left transition-colors ${gameFilter === "all" ? "border-[var(--primary)] bg-[var(--primary)] text-white shadow-[var(--elevation-card-hover)]" : "border-[var(--border-strong)] bg-[var(--surface)] shadow-[var(--elevation-card)] hover:border-[var(--border-focus)]"}`}
+                  >
+                    <span className={`grid size-11 shrink-0 place-items-center rounded-xl ${gameFilter === "all" ? "bg-white/15 text-white" : "bg-[var(--primary-light)] text-[var(--primary)]"}`}><Gamepad2 size={22} /></span>
+                    <span className="min-w-0"><b className="block truncate text-base font-black">Tất cả game</b><span className={`block text-xs font-bold ${gameFilter === "all" ? "text-white/75" : "text-[var(--muted)]"}`}>{items.length} danh mục</span></span>
+                  </button>
+                  {visibleGames.map((g) => {
+                    const Icon = GAME_ICONS[g] ?? Gamepad2;
+                    const active = gameFilter === g;
+                    return (
+                      <button
+                        key={g}
+                        type="button"
+                        onClick={() => setGameFilter(g)}
+                        aria-pressed={active}
+                        className={`fx-press flex items-center gap-3 rounded-2xl border p-4 text-left transition-colors ${active ? "border-[var(--primary)] bg-[var(--primary)] text-white shadow-[var(--elevation-card-hover)]" : "border-[var(--border-strong)] bg-[var(--surface)] shadow-[var(--elevation-card)] hover:border-[var(--border-focus)]"}`}
+                      >
+                        <span className={`grid size-11 shrink-0 place-items-center rounded-xl ${active ? "bg-white/15 text-white" : "bg-[var(--primary-light)] text-[var(--primary)]"}`}><Icon size={22} /></span>
+                        <span className="min-w-0"><b className="block truncate text-base font-black">{gameLabel(g, cmsGameTypes)}</b><span className={`block text-xs font-bold ${active ? "text-white/75" : "text-[var(--muted)]"}`}>{countFor(g)} danh mục</span></span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+            )}
+            {/* Danh mục: lưới thẻ ảnh. */}
+            {items.length > 0 && (
+              <section className="mt-9">
+                <div className="flex flex-wrap items-end justify-between gap-2">
+                  <h2 className="text-2xl font-black text-[var(--foreground)]">Danh mục tài khoản</h2>
+                  <p className="text-sm font-bold text-[var(--muted)]">{shownItems.length} danh mục</p>
+                </div>
+                {shownItems.length > 0 ? (
+                  <div className="stagger mt-4 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                    {shownItems.map((item) => (
+                      <Link key={item.id} href={`/store/acc-game/nguon/${item.slug}`} className="chocode-card group overflow-hidden">
+                        <div className="aspect-[16/9] bg-[var(--background)]">
+                          {item.cover_image_url ? (
+                            <img src={item.cover_image_url} alt={item.title} className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transform-none" />
+                          ) : (
+                            <div className="grid size-full place-items-center"><Gamepad2 size={44} className="text-[var(--primary)]" /></div>
+                          )}
+                        </div>
+                        <div className="p-5">
+                          <span className="rounded-full bg-[var(--primary-light)] px-3 py-1 text-[10px] font-black uppercase tracking-wide text-[var(--primary)]">{gameLabel(item.game, cmsGameTypes)}</span>
+                          <h3 className="mt-2 text-xl font-black text-[var(--foreground)]">{item.title}</h3>
+                          <p className="mt-2 line-clamp-3 min-h-12 text-sm leading-6 text-[var(--muted)]">{item.description}</p>
+                          <span className="mt-4 inline-flex items-center gap-2 text-sm font-black text-[var(--primary)]">Xem tài khoản <ArrowRight size={16} /></span>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="mt-4 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-6 text-center text-sm font-bold text-[var(--muted)]">Không có danh mục tài khoản cho loại game này.</p>
+                )}
+              </section>
+            )}
+            {/* Acc đăng bán riêng: danh sách hàng ngang (khác lưới danh mục phía trên). */}
+            {offers.length > 0 && (
+              <section className="mt-9">
+                <h2 className="text-2xl font-black text-[var(--foreground)]">Tài khoản đăng bán riêng</h2>
+                <div className="stagger mt-4 flex flex-col gap-3">
+                  {offers.map((item) => (
+                    <article key={item.id} className="chocode-card flex flex-col gap-4 p-4 sm:flex-row sm:items-center">
+                      <div className="aspect-[16/9] w-full shrink-0 overflow-hidden rounded-xl bg-[var(--background)] sm:aspect-[16/10] sm:w-44">
+                        {item.banner_image_url ? (
+                          <img src={item.banner_image_url} alt={item.title} className="size-full object-cover" />
+                        ) : (
+                          <div className="grid size-full place-items-center"><Gamepad2 size={28} className="text-[var(--primary)]" /></div>
+                        )}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <h3 className="truncate text-lg font-black text-[var(--foreground)]">{item.title}</h3>
+                        <p className="mt-1 line-clamp-2 text-sm leading-6 text-[var(--muted)]">{item.description}</p>
+                        {item.stock_count != null && <p className="mt-1 text-xs font-bold text-[var(--muted)]">Còn {item.stock_count} acc</p>}
+                      </div>
+                      <div className="flex shrink-0 items-center justify-between gap-3 sm:flex-col sm:items-end sm:justify-center">
+                        <b className="text-xl font-black text-[var(--primary)]">{money(item.price_vnd)}</b>
+                        <Link className="chocode-btn-secondary fx-press" href={`/store/acc-game/${item.slug}`}>Xem chi tiết <ArrowRight size={15} /></Link>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </section>
+            )}
+            {!items.length && !offers.length && (
+              <div className="mt-7 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-9 text-center shadow-[var(--elevation-card)]">
+                <Gamepad2 size={32} className="mx-auto text-[var(--primary)]" />
+                <p className="mt-3 font-bold">Chưa có danh mục tài khoản nào.</p>
+                <Link href="/store" className="mt-4 inline-block text-sm font-black text-[var(--primary)]">Xem cửa hàng →</Link>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </main>
+  );
 }
