@@ -1,17 +1,35 @@
 import Link from "next/link";
-import { ArrowLeft, Download, Globe, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Code2, Database, Download, Globe, Laptop, Play, ShieldAlert, ShieldCheck, Terminal, TriangleAlert, Wrench, X } from "lucide-react";
 import { TOOLS, toolCategoryLabel, toolSafetyLabel } from "../../lib/chocode/tools";
+
+const ICONS: Record<string, typeof Globe> = { Globe, Wrench, Code2, Play, Terminal, Database, Laptop, x: X };
+
+function ToolIcon({ name }: { name: string }) {
+  const Icon = ICONS[name] || Globe;
+  return <Icon size={24} aria-hidden="true" />;
+}
 
 function formatDate(ts: number): string {
   const d = new Date(ts);
   return `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`;
 }
 
-function fileTypeLabel(t: string | null): string {
-  if (t === "git") return "GIT";
-  if (t === "zip") return "ZIP";
-  return "Khác";
+function formatBytes(bytes: number, decimals = 2): string {
+  if (!bytes || bytes === 0) return "0 Bytes";
+  const k = 1024;
+  const dm = decimals < 0 ? 0 : decimals;
+  const sizes = ["Bytes", "KB", "MB", "GB", "TB"];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${sizes[i]}`;
 }
+
+// Card gốc Chocode (chunk 4384, module 64608):
+// rounded-2xl bg-surface shadow-card ring-1 ring-card.
+// Repo chưa có token shadow-card/ring-card nên dùng shadow-[var(--elevation-card)]
+// và ring-card-ring (map từ --color-card-ring trong globals.css).
+const CARD = "rounded-2xl bg-surface shadow-[var(--elevation-card)] ring-1 ring-card-ring transition-shadow duration-200";
+const BADGE = "inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-xs font-medium";
+const ROW = "flex items-center justify-between gap-3 py-2.5 text-sm";
 
 export default async function ToolDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -19,65 +37,109 @@ export default async function ToolDetailPage({ params }: { params: Promise<{ id:
 
   if (!tool) {
     return (
-      <main className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6">
-        <div className="chocode-card p-10 text-center">
-          <h1 className="text-2xl font-black text-[var(--foreground)]">Không tìm thấy phần mềm</h1>
-          <p className="mt-2 text-sm text-[var(--muted)]">Phần mềm này không có trong thư viện.</p>
-          <Link href="/tools" className="chocode-btn mt-6">Quay lại thư viện</Link>
+      <main className="mx-auto w-full max-w-7xl px-4 py-4 sm:px-6 sm:py-6">
+        <div className="flex flex-col gap-6">
+          <div className="flex flex-col items-center gap-2 py-16 text-center">
+            <span className={`grid size-12 place-items-center rounded-xl bg-surface text-muted shadow-[var(--elevation-card)] ring-1 ring-card-ring`}>
+              <TriangleAlert size={24} aria-hidden="true" />
+            </span>
+            <h3 className="mt-2 text-base font-semibold text-foreground">Không tìm thấy phần mềm</h3>
+            <p className="max-w-[45ch] text-sm text-muted">Phần mềm này có thể đã bị gỡ bỏ hoặc không tồn tại.</p>
+            <Link href="/tools" className="mt-2 inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-border-strong bg-surface px-4 text-sm font-medium text-foreground outline-none transition-colors hover:bg-button-hover">Quay lại thư viện</Link>
+          </div>
         </div>
       </main>
     );
   }
 
   const safety = toolSafetyLabel(tool);
+  const safetyText = safety === "An toàn" ? "Không phát hiện mã độc" : safety;
+  const safetyColor = safety === "An toàn" ? "text-success" : safety === "Đang quét" ? "text-warning" : "text-muted";
+
+  // Hộp kiểm tra bảo mật theo gốc: dữ liệu mình không có kết quả VirusTotal nên
+  // trạng thái chỉ có "Chưa quét" (mặc định) hoặc "Đang quét" (safety === "scanning").
+  const scan = tool.safety === "scanning"
+    ? { tone: "bg-warning-bg text-warning", title: "Đang quét virus...", text: "VirusTotal đang quét tập tin. Vui lòng tải lại trang sau ít phút.", spinner: true }
+    : safety === "An toàn"
+      ? { tone: "bg-success-bg text-success", title: "Phần mềm sạch", text: "Không phát hiện mã độc hại bởi các công cụ quét VirusTotal.", spinner: false }
+      : { tone: "bg-neutral-bg text-neutral", title: "Chưa quét", text: "Tệp này chưa được VirusTotal quét. Hãy tự kiểm tra trước khi chạy.", spinner: false };
 
   return (
-    <main className="mx-auto w-full max-w-7xl space-y-5 px-4 py-5 sm:px-6">
-      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-sm font-semibold text-[var(--muted)]">
-        <Link href="/" className="hover:text-[var(--primary)]">Trang chủ</Link>
-        <span aria-hidden="true">/</span>
-        <Link href="/tools" className="hover:text-[var(--primary)]">Thư viện Tool</Link>
-        <span aria-hidden="true">/</span>
-        <span className="min-w-0 truncate text-[var(--foreground)]">{tool.name}</span>
-      </nav>
-      <Link href="/tools" className="inline-flex items-center gap-1.5 text-sm font-bold text-[var(--primary)] hover:underline"><ArrowLeft size={16} /> Quay lại thư viện</Link>
-
-      <header>
-        <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-2xl font-black text-[var(--foreground)] sm:text-3xl">{tool.name}</h1>
-          <span className="rounded-full bg-emerald-500/10 px-2.5 py-1 text-[11px] font-black uppercase text-emerald-600">Đang hoạt động</span>
+    <main className="mx-auto w-full max-w-7xl px-4 py-4 sm:px-6 sm:py-6">
+      <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-4">
+          <Link href="/tools" className="inline-flex h-8 w-fit items-center gap-2 text-sm font-medium text-muted outline-none transition-colors hover:text-foreground">
+            <ArrowLeft size={16} aria-hidden="true" /> Quay lại thư viện
+          </Link>
+          <div className="flex items-start gap-4">
+            <span className={`grid size-12 shrink-0 place-items-center rounded-xl bg-surface text-muted shadow-[var(--elevation-card)] ring-1 ring-card-ring`}>
+              <ToolIcon name={tool.icon} />
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <h1 className="min-w-0 break-words text-xl font-semibold text-foreground">{tool.name}</h1>
+                <span className={`${BADGE} bg-success-bg text-success`}>Đang hoạt động</span>
+              </div>
+              <p className="mt-1 break-words text-sm text-muted">{toolCategoryLabel(tool.category)} · {tool.nameEn}</p>
+            </div>
+          </div>
         </div>
-        <p className="mt-2 text-sm font-semibold text-[var(--muted)]">{toolCategoryLabel(tool.category)} • {formatDate(tool.createdAt)}</p>
-      </header>
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <article className="chocode-card min-w-0 p-5 sm:p-7">
-          <div className="tool-article text-sm leading-7 text-[var(--foreground)]" dangerouslySetInnerHTML={{ __html: tool.descriptionHtml }} />
-        </article>
+        <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-3">
+          <article className={`${CARD} min-w-0 p-4 sm:p-5 lg:col-span-2`}>
+            <h2 className="text-lg font-semibold text-foreground">Giới thiệu phần mềm</h2>
+            <div className="tool-article mt-3 min-w-0 break-words" dangerouslySetInnerHTML={{ __html: tool.descriptionHtml }} />
+          </article>
 
-        <aside className="space-y-4 lg:sticky lg:top-24">
-          <div className="chocode-card p-5">
-            <a href={tool.downloadUrl} target="_blank" rel="noreferrer" className="chocode-btn w-full justify-center text-sm"><Download size={16} /> Tải xuống phần mềm miễn phí</a>
-            <p className="mt-3 text-xs leading-5 text-[var(--muted)]">Tải xuống từ kho chính thức của tác giả. Kiểm tra kỹ trước khi chạy trên máy của bạn.</p>
-          </div>
+          <aside className="flex min-w-0 flex-col gap-3">
+            <div className={`${CARD} p-4 sm:p-5`}>
+              <a href={tool.downloadUrl} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground outline-none transition-colors hover:bg-primary-hover">
+                <Download size={16} className="shrink-0" aria-hidden="true" />
+                <span className="truncate">Tải xuống phần mềm miễn phí</span>
+              </a>
+              <p className="mt-3 text-xs text-muted [text-wrap:pretty]">Bằng cách nhấp vào Tải xuống, bạn hiểu và chấp thuận việc sử dụng công cụ tuân thủ chính sách cộng đồng.</p>
 
-          <div className="chocode-card p-5">
-            <h2 className="text-sm font-black uppercase tracking-wide text-[var(--foreground)]">Thông số tập tin</h2>
-            <dl className="mt-3 space-y-2 text-sm">
-              <div className="flex justify-between gap-3"><dt className="text-[var(--muted)]">Định dạng</dt><dd className="font-bold">{fileTypeLabel(tool.fileType)}</dd></div>
-              <div className="flex justify-between gap-3"><dt className="text-[var(--muted)]">Dung lượng</dt><dd className="font-bold">N/A</dd></div>
-              <div className="flex justify-between gap-3"><dt className="text-[var(--muted)]">Ngày phát hành</dt><dd className="font-bold">{formatDate(tool.createdAt)}</dd></div>
-              <div className="flex justify-between gap-3"><dt className="text-[var(--muted)]">Độ an toàn</dt><dd className="font-bold">{safety}</dd></div>
-            </dl>
-          </div>
+              <h3 className="mt-5 text-sm font-semibold text-foreground">Thông số tập tin</h3>
+              <dl className="mt-1 divide-y divide-border">
+                <div className={ROW}>
+                  <dt className="text-muted">Định dạng tệp</dt>
+                  <dd><span className={`${BADGE} bg-primary-light font-mono text-primary`}>{tool.fileType ? tool.fileType.toUpperCase() : "ZIP"}</span></dd>
+                </div>
+                <div className={ROW}>
+                  <dt className="text-muted">Dung lượng</dt>
+                  <dd className="font-medium tabular-nums text-foreground">{tool.fileSize ? formatBytes(tool.fileSize) : "N/A"}</dd>
+                </div>
+                <div className={ROW}>
+                  <dt className="text-muted">Ngày phát hành</dt>
+                  <dd className="font-medium tabular-nums text-foreground">{formatDate(tool.createdAt)}</dd>
+                </div>
+                <div className={ROW}>
+                  <dt className="text-muted">Độ an toàn</dt>
+                  <dd className={`font-medium ${safetyColor}`}>{safetyText}</dd>
+                </div>
+              </dl>
+            </div>
 
-          <div className="chocode-card p-5">
-            <h2 className="flex items-center gap-2 text-sm font-black uppercase tracking-wide text-[var(--foreground)]"><ShieldCheck size={16} className="text-[var(--primary)]" /> Kiểm tra bảo mật</h2>
-            <p className="mt-2 text-sm font-bold">{safety}</p>
-            <p className="mt-1 text-xs leading-5 text-[var(--muted)]">Tool này chưa được quét bằng VirusTotal. Hãy tự kiểm tra trước khi chạy trên máy của bạn.</p>
-            <a href="https://www.virustotal.com" target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1.5 text-sm font-bold text-[var(--primary)] hover:underline"><Globe size={15} /> Mở VirusTotal</a>
-          </div>
-        </aside>
+            <div className={`${CARD} p-4 sm:p-5`}>
+              <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                <ShieldCheck size={16} className="text-muted" aria-hidden="true" /> Kiểm tra bảo mật
+              </h3>
+              <div className={`mt-3 flex items-start gap-3 rounded-xl p-3 ${scan.tone}`}>
+                {scan.spinner ? (
+                  <span className="mt-0.5 size-4 shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
+                ) : safety === "An toàn" ? (
+                  <ShieldCheck size={20} className="shrink-0" aria-hidden="true" />
+                ) : (
+                  <ShieldAlert size={20} className="shrink-0" aria-hidden="true" />
+                )}
+                <div className="min-w-0">
+                  <p className="text-sm font-medium">{scan.title}</p>
+                  <p className="mt-0.5 text-xs">{scan.text}</p>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
       </div>
     </main>
   );

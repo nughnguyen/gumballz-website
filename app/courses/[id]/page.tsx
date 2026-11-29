@@ -1,153 +1,355 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, BookOpen, Check, ChevronDown, Clock, GraduationCap, Layers, ListChecks, Paperclip } from "lucide-react";
+import {
+  ArrowLeft,
+  Check,
+  ClipboardList,
+  GraduationCap,
+  ListChecks,
+  Paperclip,
+  Play,
+} from "lucide-react";
 import { COURSES } from "../../lib/chocode/course";
+
+// Thẻ gốc Chocode (/courses/[id], chunk page-ed6e4be452aeb05c):
+// rounded-2xl bg-surface shadow-card ring-1 ring-card.
+// shadow-card / ring-card chưa có trong globals.css nên dùng token sẵn có:
+// --elevation-card và --color-card-ring.
+const CARD =
+  "rounded-2xl bg-surface shadow-[var(--elevation-card)] ring-1 ring-card-ring";
+const CHIP_SUCCESS =
+  "inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-xs font-medium bg-success-bg text-success";
+
+// Trình phát video gốc Chocode: YouTube -> embed, Loom -> embed,
+// Vimeo -> player, còn lại -> <video controls controlsList="nodownload">.
+function LessonVideo({ videoUrl, title }: { videoUrl: string; title: string }) {
+  const yt = videoUrl.match(
+    /(?:youtube\.com\/(?:[^/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?/\s]{11})/,
+  );
+  if (yt) {
+    return (
+      <iframe
+        src={`https://www.youtube.com/embed/${yt[1]}?rel=0&modestbranding=1`}
+        title={title}
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowFullScreen
+        className="absolute inset-0 h-full w-full rounded-xl"
+      />
+    );
+  }
+  if (videoUrl.includes("loom.com/share/")) {
+    const id = videoUrl.split("loom.com/share/").pop()?.split("?")[0];
+    return (
+      <iframe
+        src={`https://www.loom.com/embed/${id}?hide_owner=true&hide_share=true`}
+        title={title}
+        allowFullScreen
+        className="absolute inset-0 h-full w-full rounded-xl"
+      />
+    );
+  }
+  if (videoUrl.includes("vimeo.com/")) {
+    const id = videoUrl.split("vimeo.com/").pop()?.split("?")[0];
+    return (
+      <iframe
+        src={`https://player.vimeo.com/video/${id}`}
+        title={title}
+        allowFullScreen
+        className="absolute inset-0 h-full w-full rounded-xl"
+      />
+    );
+  }
+  return (
+    <video
+      src={videoUrl}
+      title={title}
+      controls
+      controlsList="nodownload"
+      className="absolute inset-0 h-full w-full rounded-xl bg-black object-contain"
+    />
+  );
+}
 
 export default function CourseDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const [courseId, setCourseId] = useState<string | null>(null);
   const [lessonIndex, setLessonIndex] = useState(0);
   const [done, setDone] = useState<Record<number, boolean>>({});
-  const [quizAnswer, setQuizAnswer] = useState<number | null>(null);
-  const [openChapters, setOpenChapters] = useState<Record<number, boolean>>({ 0: true });
 
   useEffect(() => {
     let alive = true;
-    void params.then((p) => { if (alive) setCourseId(p.id); });
-    return () => { alive = false; };
+    void params.then((p) => {
+      if (alive) setCourseId(p.id);
+    });
+    return () => {
+      alive = false;
+    };
   }, [params]);
 
   const course = COURSES.find((c) => c.id === courseId);
-  const flat = course ? course.chapters.flatMap((ch, ci) => ch.lessons.map((l, li) => ({ ...l, chapter: ci, inChapter: li }))) : [];
+  const flat = course ? course.chapters.flatMap((ch) => ch.lessons) : [];
   const current = flat[lessonIndex];
+  const nextLesson = flat[lessonIndex + 1];
+  const isDone = !!done[lessonIndex];
   const doneCount = Object.values(done).filter(Boolean).length;
   const progress = flat.length === 0 ? 0 : Math.round((doneCount / flat.length) * 100);
 
-  if (courseId === null) return <main className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6"><div className="chocode-card animate-pulse p-10">Đang tải…</div></main>;
+  const markComplete = () => {
+    if (!current || isDone) return;
+    setDone((d) => ({ ...d, [lessonIndex]: true }));
+    if (nextLesson) setLessonIndex(lessonIndex + 1);
+  };
+
+  if (courseId === null) {
+    return (
+      <main className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6">
+        <div className="flex flex-col gap-6" role="status" aria-label="Đang tải">
+          <div>
+            <div className="h-4 w-36 animate-pulse rounded-lg bg-skeleton" />
+            <div className="mt-3 h-6 w-2/3 animate-pulse rounded-lg bg-skeleton" />
+            <div className="mt-2 h-4 w-40 animate-pulse rounded-lg bg-skeleton" />
+          </div>
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+            <div className="flex flex-col gap-4 lg:col-span-2">
+              <div className="aspect-video w-full animate-pulse rounded-2xl bg-skeleton" />
+              <div className={`${CARD} p-4 sm:p-5`}>
+                <div className="h-5 w-1/2 animate-pulse rounded-lg bg-skeleton" />
+                <div className="mt-3 h-4 w-32 animate-pulse rounded-lg bg-skeleton" />
+              </div>
+            </div>
+            <div className={`${CARD} p-4 sm:p-5`}>
+              <div className="h-4 w-full animate-pulse rounded-lg bg-skeleton" />
+              <div className="mt-3 h-1.5 w-full animate-pulse rounded-full bg-skeleton" />
+              {Array.from({ length: 6 }, (_, i) => (
+                <div key={i} className="mt-3 h-8 w-full animate-pulse rounded-lg bg-skeleton" />
+              ))}
+            </div>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
   if (!course) {
     return (
       <main className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6">
-        <div className="chocode-card p-10 text-center">
-          <h1 className="text-2xl font-black text-[var(--foreground)]">Không tìm thấy khoá học</h1>
-          <Link href="/courses" className="chocode-btn mt-6">Quay lại khoá học</Link>
+        <div className={`${CARD} mx-auto flex w-full max-w-md flex-col items-center gap-3 p-6 text-center`}>
+          <p className="text-sm text-muted">Không tìm thấy khoá học.</p>
+          <Link href="/courses" className="chocode-btn-secondary">
+            Quay lại Thư viện
+          </Link>
         </div>
       </main>
     );
   }
 
   return (
-    <main className="mx-auto w-full max-w-7xl space-y-5 px-4 py-5 sm:px-6">
-      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-sm font-semibold text-[var(--muted)]">
-        <Link href="/" className="hover:text-[var(--primary)]">Trang chủ</Link>
-        <span aria-hidden="true">/</span>
-        <Link href="/courses" className="hover:text-[var(--primary)]">Khoá học</Link>
-        <span aria-hidden="true">/</span>
-        <span className="min-w-0 truncate text-[var(--foreground)]">{course.title}</span>
-      </nav>
-      <Link href="/courses" className="inline-flex items-center gap-1.5 text-sm font-bold text-[var(--primary)] hover:underline"><ArrowLeft size={16} /> Quay lại khoá học</Link>
+    <main className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6">
+      <div className="flex flex-col gap-6">
+        <div className="min-w-0">
+          <Link
+            href="/courses"
+            className="inline-flex h-8 items-center gap-1.5 text-sm font-medium text-muted outline-none transition-colors hover:text-foreground"
+          >
+            <ArrowLeft size={16} aria-hidden="true" /> Quay lại Thư viện
+          </Link>
+          <h1 className="mt-1 break-words text-xl font-semibold text-foreground [text-wrap:pretty]">
+            {course.title}
+          </h1>
+          <p className="mt-1 text-sm tabular-nums text-muted">
+            {flat.length || course.sessionsCount} bài học · {course.estimatedDuration}
+          </p>
+        </div>
 
-      <header>
-        <h1 className="text-2xl font-black text-[var(--foreground)] sm:text-3xl">{course.title}</h1>
-        <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-semibold text-[var(--muted)]">
-          <span className="inline-flex items-center gap-1.5"><Layers size={15} /> {course.sessionsCount} bài học</span>
-          <span className="inline-flex items-center gap-1.5"><Clock size={15} /> {course.estimatedDuration}</span>
-          <span className="inline-flex items-center gap-1.5"><GraduationCap size={15} /> {course.requiredLevel}</span>
-        </p>
-      </header>
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
+          <div className="flex min-w-0 flex-col gap-4 lg:col-span-2">
+            {current ? (
+              <>
+                <div
+                  className={`relative aspect-video w-full overflow-hidden rounded-xl ${
+                    current.videoUrl ? "bg-black" : "bg-secondary"
+                  }`}
+                >
+                  {current.videoUrl ? (
+                    <LessonVideo videoUrl={current.videoUrl} title={current.title} />
+                  ) : (
+                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-4 text-center text-muted">
+                      <Play className="size-6" aria-hidden="true" />
+                      <p className="text-sm">Bài học này không có video hướng dẫn</p>
+                    </div>
+                  )}
+                </div>
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="space-y-5">
-          <div className="relative aspect-video overflow-hidden rounded-2xl bg-[var(--secondary)] ring-1 ring-[var(--card-ring)]">
-            {current?.videoUrl ? (
-              <iframe src={current.videoUrl} title={current.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen className="absolute inset-0 h-full w-full" />
+                <div
+                  className={`${CARD} flex flex-col items-start justify-between gap-3 p-4 sm:flex-row sm:items-center sm:p-5`}
+                >
+                  <div className="min-w-0">
+                    <h2 className="break-words text-lg font-semibold text-foreground">
+                      {current.title}
+                    </h2>
+                    <div className="mt-1 flex flex-wrap items-center gap-2 empty:hidden">
+                      <span className={CHIP_SUCCESS}>Xem thử</span>
+                    </div>
+                  </div>
+                  <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+                    {isDone && nextLesson && (
+                      <button
+                        type="button"
+                        onClick={() => setLessonIndex(lessonIndex + 1)}
+                        className="inline-flex h-11 w-full shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground outline-none transition-colors hover:bg-primary-hover active:scale-[0.98] sm:w-auto md:h-10"
+                      >
+                        Bài tiếp theo
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      disabled={isDone}
+                      onClick={markComplete}
+                      className={`inline-flex h-11 w-full shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 text-sm font-medium outline-none transition-colors active:scale-[0.98] disabled:pointer-events-none sm:w-auto md:h-10 ${
+                        isDone
+                          ? "border border-border-strong bg-surface text-foreground hover:bg-button-hover disabled:opacity-100"
+                          : "bg-primary text-primary-foreground hover:bg-primary-hover disabled:opacity-50"
+                      }`}
+                    >
+                      {isDone ? (
+                        <>
+                          <Check className="size-4 text-success" aria-hidden="true" /> Đã hoàn
+                          thành
+                        </>
+                      ) : (
+                        "Đánh dấu hoàn thành"
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
+                  <div className="flex min-w-0 flex-col gap-4">
+                    <div className={`${CARD} min-w-0 p-4 sm:p-5`}>
+                      <h3 className="flex items-center gap-2 text-base font-semibold text-foreground">
+                        <ListChecks className="size-5 shrink-0 text-muted" aria-hidden="true" />
+                        Bài tập tự luyện
+                      </h3>
+                      <p className="mt-3 text-sm text-muted">
+                        Không có bài tập cho bài học này.
+                      </p>
+                    </div>
+                    <div className={`${CARD} min-w-0 p-4 sm:p-5`}>
+                      <h3 className="flex items-center gap-2 text-base font-semibold text-foreground">
+                        <Paperclip className="size-5 shrink-0 text-muted" aria-hidden="true" />
+                        Tài liệu đính kèm
+                      </h3>
+                      <p className="mt-3 text-sm text-muted">Không có tài liệu đính kèm.</p>
+                    </div>
+                  </div>
+                  <div className={`${CARD} min-w-0 p-4 sm:p-5`}>
+                    <h3 className="flex items-center gap-2 text-base font-semibold text-foreground">
+                      <ClipboardList className="size-5 shrink-0 text-muted" aria-hidden="true" />
+                      Trắc nghiệm nhanh (Quiz)
+                    </h3>
+                    <p className="mt-3 text-sm text-muted">
+                      Không có câu hỏi trắc nghiệm cho bài học này.
+                    </p>
+                  </div>
+                </div>
+              </>
             ) : (
-              <Image src={course.coverUrl} alt={course.title} fill sizes="(max-width: 1024px) 100vw, 60vw" className="object-cover" />
+              <div
+                className={`${CARD} flex min-h-80 flex-col items-center justify-center px-4 py-10 text-center sm:px-6`}
+              >
+                <span className="grid size-12 place-items-center rounded-xl bg-background text-muted">
+                  <GraduationCap className="size-6" aria-hidden="true" />
+                </span>
+                <h2 className="mt-4 text-base font-semibold text-foreground">
+                  Chào mừng bạn đến với Lớp học
+                </h2>
+                <p className="mt-1 max-w-sm text-sm text-muted">
+                  Chọn bài học đầu tiên từ danh sách bài học để bắt đầu tiếp thu kiến thức
+                  MMO.
+                </p>
+              </div>
             )}
           </div>
 
-          {current && (
-            <section className="chocode-card p-5 sm:p-6">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-xl font-black text-[var(--foreground)]">{current.title}</h2>
-                <span className="rounded-full bg-[var(--primary-light)] px-2.5 py-1 text-[11px] font-black text-[var(--primary)]">Xem thử</span>
+          <aside
+            className={`${CARD} flex min-w-0 flex-col lg:sticky lg:top-20 lg:max-h-[calc(100vh-6.5rem)]`}
+          >
+            <div className="p-4 sm:p-5">
+              <div className="flex items-center justify-between gap-3 text-sm">
+                <span className="font-medium text-foreground">Tiến trình học</span>
+                <span className="tabular-nums text-muted">{progress}%</span>
               </div>
-              <button
-                type="button"
-                onClick={() => setDone((d) => ({ ...d, [lessonIndex]: !d[lessonIndex] }))}
-                className="chocode-btn mt-4 text-sm"
+              <div
+                className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-secondary"
+                role="progressbar"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={progress}
+                aria-label="Tiến trình học"
               >
-                <Check size={16} /> {done[lessonIndex] ? "Đã hoàn thành — bấm để bỏ đánh dấu" : "Đánh dấu hoàn thành"}
-              </button>
-
-              <h3 className="mt-6 flex items-center gap-2 text-base font-black text-[var(--foreground)]"><ListChecks size={17} /> Bài tập tự luyện</h3>
-              <ol className="mt-3 list-inside list-decimal space-y-2 text-sm font-semibold leading-6 text-[var(--muted)]">
-                <li>Xem hết video bài học và ghi chú các bước chính.</li>
-                <li>Làm lại workflow trong bài trên tài khoản n8n của bạn.</li>
-                <li>Chạy thử workflow và kiểm tra kết quả đầu ra.</li>
-                <li>Lưu workflow và chụp lại kết quả để đối chiếu.</li>
-                <li>Ôn lại các lỗi thường gặp trong phần ghi chú bài học.</li>
-              </ol>
-
-              <h3 className="mt-6 flex items-center gap-2 text-base font-black text-[var(--foreground)]"><Paperclip size={17} /> Tài liệu đính kèm</h3>
-              <p className="mt-2 text-sm text-[var(--muted)]">Không có tài liệu đính kèm cho bài học này.</p>
-
-              <h3 className="mt-6 text-base font-black text-[var(--foreground)]">Quiz — Kiểm tra nhanh</h3>
-              <p className="mt-2 text-sm leading-6 text-[var(--muted)]">n8n dùng để làm gì?</p>
-              <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                {["Tự động hoá quy trình bằng workflow kéo-thả", "Chỉnh sửa video chuyên nghiệp", "Thiết kế giao diện website", "Quản lý cơ sở dữ liệu quan hệ"].map((opt, i) => (
-                  <button key={opt} type="button" onClick={() => setQuizAnswer(i)} aria-pressed={quizAnswer === i} className={`rounded-xl border p-3 text-left text-sm font-bold transition ${quizAnswer === i ? "border-[var(--primary)] bg-[var(--primary-light)]" : "border-[var(--border-strong)] bg-[var(--surface)] hover:bg-[var(--background)]"}`}>{opt}</button>
-                ))}
+                <div
+                  className="h-full rounded-full bg-primary transition-all duration-500 ease-out"
+                  style={{ width: `${progress}%` }}
+                />
               </div>
-              <button type="button" disabled={quizAnswer === null} className="chocode-btn mt-4 text-sm disabled:opacity-50">Nộp bài</button>
-              {quizAnswer !== null && (
-                <p className={`mt-3 text-sm font-bold ${quizAnswer === 0 ? "text-emerald-600" : "text-[var(--danger)]"}`}>
-                  {quizAnswer === 0 ? "Chính xác! n8n là công cụ tự động hoá workflow." : "Chưa đúng — đáp án đúng là “Tự động hoá quy trình bằng workflow kéo-thả”."}
+            </div>
+            <div className="flex min-h-0 flex-col gap-4 border-t border-border-strong p-2 lg:overflow-y-auto">
+              {flat.length === 0 && (
+                <p className="px-3 py-4 text-sm text-muted">
+                  Khoá học này chưa có bài học nào.
                 </p>
               )}
-            </section>
-          )}
-        </div>
-
-        <aside className="space-y-4 lg:sticky lg:top-24">
-          <div className="chocode-card p-5">
-            <h2 className="text-base font-black text-[var(--foreground)]">Tiến trình học {progress}%</h2>
-            <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-[var(--secondary)]"><div className="h-full rounded-full bg-[var(--primary)] transition-all" style={{ width: `${progress}%` }} /></div>
-            <p className="mt-2 text-sm font-semibold text-[var(--muted)]">Đã hoàn thành {doneCount}/{flat.length} bài học</p>
-          </div>
-          <div className="chocode-card overflow-hidden">
-            <h2 className="flex items-center gap-2 border-b border-[var(--border-strong)] p-4 text-base font-black text-[var(--foreground)]"><BookOpen size={17} /> Mục lục chương</h2>
-            {course.chapters.map((ch, ci) => {
-              const open = openChapters[ci] !== false;
-              const start = course.chapters.slice(0, ci).reduce((n, c) => n + c.lessons.length, 0);
-              return (
-                <div key={ch.title} className="border-b border-[var(--border-strong)] last:border-b-0">
-                  <button type="button" onClick={() => setOpenChapters((s) => ({ ...s, [ci]: !open }))} aria-expanded={open} className="flex w-full items-center justify-between gap-3 p-4 text-left">
-                    <span className="text-sm font-black text-[var(--foreground)]">{ch.title} <span className="font-bold text-[var(--muted)]">({ch.lessons.length} bài)</span></span>
-                    <ChevronDown size={16} className={`shrink-0 text-[var(--muted)] transition-transform ${open ? "rotate-180" : ""}`} />
-                  </button>
-                  {open && (
-                    <ol className="border-t border-[var(--border-strong)]">
+              {course.chapters.map((ch, ci) => {
+                if (ch.lessons.length === 0) return null;
+                const start = course.chapters
+                  .slice(0, ci)
+                  .reduce((n, c) => n + c.lessons.length, 0);
+                return (
+                  <div key={ch.title} className="flex min-w-0 flex-col gap-1">
+                    <h3 className="break-words px-3 pb-1 pt-2 text-xs font-medium text-muted">
+                      {ch.title}
+                    </h3>
+                    <ul className="flex flex-col gap-1">
                       {ch.lessons.map((l, li) => {
                         const gi = start + li;
                         const active = gi === lessonIndex;
+                        const completed = !!done[gi];
                         return (
                           <li key={l.title}>
-                            <button type="button" onClick={() => setLessonIndex(gi)} aria-current={active ? "true" : undefined} className={`flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-sm ${active ? "bg-[var(--primary-light)] font-black" : "font-semibold hover:bg-[var(--background)]"}`}>
-                              <span className={`grid size-5 shrink-0 place-items-center rounded-full ${done[gi] ? "bg-emerald-500 text-white" : "bg-[var(--secondary)] text-[var(--muted)]"}`}>{done[gi] ? <Check size={12} strokeWidth={3} /> : <span className="text-[10px]">{gi + 1}</span>}</span>
+                            <button
+                              type="button"
+                              aria-current={active ? "true" : undefined}
+                              onClick={() => setLessonIndex(gi)}
+                              className={`flex h-10 w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 text-left text-sm outline-none transition-colors ${
+                                active
+                                  ? "bg-primary-light font-medium text-primary"
+                                  : "text-foreground hover:bg-item-hover"
+                              }`}
+                            >
+                              {completed ? (
+                                <Check
+                                  className="size-4 shrink-0 text-success"
+                                  aria-label="Đã hoàn thành"
+                                />
+                              ) : (
+                                <Play
+                                  className={`size-4 shrink-0 ${active ? "" : "text-muted"}`}
+                                  aria-hidden="true"
+                                />
+                              )}
                               <span className="min-w-0 flex-1 truncate">{l.title}</span>
                             </button>
                           </li>
                         );
                       })}
-                    </ol>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </aside>
+                    </ul>
+                  </div>
+                );
+              })}
+            </div>
+          </aside>
+        </div>
       </div>
     </main>
   );

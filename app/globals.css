@@ -6,6 +6,7 @@
   color-scheme:light;
   --primary:#2563eb; --primary-solid:#2563eb; --primary-hover:#3b76ee; --primary-foreground:#fff;
   --primary-light:rgba(37,99,235,.08);
+  --sky-accent:#7c3aed;
   --background:#f4f4f6; --surface:#fff; --surface-hover:#f8f8fa; --popover:#fff;
   --foreground:#2c2c2c; --muted:#707070;
   --border:#f7f7f8; --border-strong:#eaeaea; --item-hover:#f4f4f6;
@@ -59,6 +60,7 @@
   --color-button-hover:var(--button-hover);
   --color-ring-focus:var(--ring-focus);
   --color-skeleton:var(--skeleton); --color-card-ring:var(--card-ring);
+  --shadow-card:var(--elevation-card); --shadow-card-hover:var(--elevation-card-hover);
   --color-success:var(--success); --color-success-bg:var(--success-bg);
   --color-danger:var(--danger); --color-danger-bg:var(--danger-bg);
   --color-error:var(--error); --color-error-bg:var(--error-bg);
@@ -496,3 +498,417 @@ a.hx-step:hover::after { left:130%; }
 /* Highlight tiêu đề: dấu tiếng Việt xếp chồng (Ầ, Ố, ể...) cao hơn ascent của Space Grotesk
    nên py 0.25em chưa ôm đủ — tăng padding-top để hộp highlight ôm trọn dấu. */
 h1 .box-decoration-clone { padding-top: 0.55em; }
+
+/* ==== Class tiện ích kiểu Chocode (dùng chung cho các trang clone) ==== */
+.ring-card { --tw-ring-color: var(--card-ring); }
+.card-glow { transition: box-shadow .3s ease-out; }
+.link-grow { background-image: linear-gradient(currentColor, currentColor); background-size: 0 1px; background-position: 0 100%; transition: background-size .25s ease-out; }
+.link-grow:hover { background-size: 100% 1px; }
+
+/* ==== Bộ hiệu ứng (gộp từ app/effects-draft.css đã duyệt 29/11; class .fx-*,
+   keyframes fx-*; tôn trọng prefers-reduced-motion, xem cuối khối) ==== */
+/* ==========================================================================
+   1) HIỆU ỨNG NÚT BẤM — .fx-press / .fx-ripple / .fx-shine / .fx-lift /
+      .fx-glow / .fx-btn (gộp cả 3: press + ripple + shine)
+   Cách dùng: <button class="chocode-btn fx-btn">Mua ngay</button>
+              <a class="chocode-btn-secondary fx-press fx-ripple-ink">...</a>
+   ========================================================================== */
+
+/* --- 1a. .fx-press: nhấn xuống scale nhẹ + hover nhấc lên 1px --- */
+.fx-press,
+.fx-btn {
+  transition: transform .15s cubic-bezier(.2, .7, .2, 1);
+}
+.fx-press:hover,
+.fx-btn:hover {
+  transform: translateY(-1px);
+}
+.fx-press:active,
+.fx-btn:active {
+  transform: translateY(0) scale(.96);
+}
+
+/* --- 1b. .fx-ripple: gợn sóng tròn lan ra từ giữa nút khi nhấn (CSS-only,
+   không JS; dùng keyframes để khi thả chuột sóng mờ dần chứ không co lại) --- */
+.fx-ripple,
+.fx-btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.fx-ripple::after,
+.fx-btn::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 140%;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  background: radial-gradient(circle, var(--fx-ripple, rgba(255, 255, 255, .45)) 0%, transparent 65%);
+  transform: translate(-50%, -50%) scale(0);
+  opacity: 0;
+  pointer-events: none;
+}
+.fx-ripple:active::after,
+.fx-btn:active::after {
+  animation: fx-ripple-out .55s ease-out forwards;
+}
+@keyframes fx-ripple-out {
+  from { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+  to { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+}
+/* Biến thể cho nút nền sáng (secondary / ghost / .hs-alt): sóng màu mực. */
+.fx-ripple-ink,
+.fx-btn-ink {
+  --fx-ripple: color-mix(in srgb, var(--foreground) 22%, transparent);
+}
+
+/* --- 1c. .fx-shine: vệt sáng quét qua nút khi hover; .fx-shine-auto quét
+   tự động theo chu kỳ (dùng cho nút CTA chính cần thu hút) --- */
+.fx-shine,
+.fx-btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.fx-shine::before,
+.fx-btn::before {
+  content: "";
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: -70%;
+  width: 45%;
+  background: linear-gradient(100deg, transparent, var(--fx-shine, rgba(255, 255, 255, .38)) 50%, transparent);
+  transform: skewX(-18deg);
+  transition: left .7s cubic-bezier(.2, .7, .2, 1);
+  pointer-events: none;
+}
+.fx-shine:hover::before,
+.fx-btn:hover::before {
+  left: 130%;
+}
+.fx-shine-auto::before {
+  left: -70%;
+  transition: none;
+  animation: fx-sweep 3.4s ease-in-out infinite;
+}
+@keyframes fx-sweep {
+  0%, 55% { left: -70%; }
+  85%, 100% { left: 130%; }
+}
+/* Biến thể cho nút nền sáng: vệt sáng màu mực nhạt. */
+.fx-shine-ink {
+  --fx-shine: color-mix(in srgb, var(--foreground) 16%, transparent);
+}
+
+/* --- 1d. .fx-lift / .fx-glow: hiệu ứng phụ cho nút CTA (hover nổi + bóng) --- */
+.fx-lift {
+  transition: transform .2s cubic-bezier(.2, .7, .2, 1), box-shadow .2s ease;
+}
+.fx-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--elevation-card-hover);
+}
+.fx-glow {
+  transition: box-shadow .2s ease, transform .2s cubic-bezier(.2, .7, .2, 1);
+}
+.fx-glow:hover {
+  box-shadow: 0 0 0 3px var(--ring-focus), 0 8px 20px -8px color-mix(in srgb, var(--primary) 65%, transparent);
+}
+
+/* ==========================================================================
+   2) LẤP LÁNH CAROUSEL — nối tiếp .hx-step shine + .text-shine đã có
+   Cách dùng: thêm class vào slide: <div class="hs-slide hs-blue fx-sparkle">
+   ========================================================================== */
+
+/* --- 2a. .fx-sparkle: lớp sao nhấp nháy + quầng sáng trôi trên nền slide.
+   Dùng 1 pseudo ::before duy nhất (nhiều background layer) nên nằm DƯỚI
+   chữ/nút (theo thứ tự cây DOM) và TRÊN gradient nền của slide. Không cần
+   thêm div nào vào markup. Màu sao theo theme slide qua --fx-sparkle-star. --- */
+.hs-blue.fx-sparkle,
+.hs-violet.fx-sparkle {
+  --fx-sparkle-star: rgba(255, 255, 255, .9);
+}
+.hs-sky.fx-sparkle {
+  --fx-sparkle-star: rgba(0, 104, 255, .55);
+}
+.fx-sparkle {
+  --fx-sparkle-star: rgba(255, 255, 255, .85);
+}
+.fx-sparkle::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 22%, var(--fx-sparkle-star) 50%, transparent 51%),
+    radial-gradient(1px 1px at 26% 68%, var(--fx-sparkle-star) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 41% 14%, var(--fx-sparkle-star) 50%, transparent 51%),
+    radial-gradient(1px 1px at 55% 80%, var(--fx-sparkle-star) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 68% 30%, var(--fx-sparkle-star) 50%, transparent 51%),
+    radial-gradient(1px 1px at 80% 62%, var(--fx-sparkle-star) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 90% 18%, var(--fx-sparkle-star) 50%, transparent 51%),
+    radial-gradient(1px 1px at 95% 76%, var(--fx-sparkle-star) 50%, transparent 51%),
+    radial-gradient(38% 60% at 82% 18%, color-mix(in srgb, var(--hx-ac, #7df9ff) 20%, transparent), transparent 70%);
+  background-size: 420px 260px, 420px 260px, 420px 260px, 420px 260px, 420px 260px, 420px 260px, 420px 260px, 420px 260px, 100% 100%;
+  background-repeat: repeat, repeat, repeat, repeat, repeat, repeat, repeat, repeat, no-repeat;
+  opacity: .75;
+  animation: fx-twinkle 3.6s ease-in-out infinite;
+}
+@keyframes fx-twinkle {
+  50% { opacity: .3; }
+}
+
+/* --- 2b. .fx-star: ngôi sao 4 cánh nhấp nháy, đặt bằng span trang trí
+   trong hero (giống .hx-tw). Vị trí + delay chỉnh bằng inline style. --- */
+.fx-star {
+  position: absolute;
+  width: .9em;
+  height: .9em;
+  background: #fff;
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  filter: drop-shadow(0 0 4px #fff);
+  animation: fx-star-tw 2.6s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes fx-star-tw {
+  0%, 100% { transform: scale(.2) rotate(0deg); opacity: 0; }
+  45% { transform: scale(1) rotate(45deg); opacity: 1; }
+  70% { transform: scale(.6) rotate(70deg); opacity: .6; }
+}
+
+/* --- 2c. .fx-shimmer: chữ lấp lánh chạy ngang (bản đặt tên rõ của
+   .text-shine đã có; dùng cho tiêu đề hero / số liệu nổi bật). --- */
+.fx-shimmer {
+  /* --sky-accent hiện chỉ định nghĩa dưới .night-sky/.sky-vars trong
+     globals.css (không có ở :root) nên BẮT BUỘC có fallback #7c3aed,
+     nếu không background-image sẽ invalid → chữ trong suốt (đã gặp khi
+     kiểm chứng 29/11). Khi gộp vào globals.css, coordinator có thể đưa
+     --sky-accent vào :root thì fallback chỉ còn là dự phòng. */
+  background-image: linear-gradient(90deg, var(--primary), var(--sky-accent, #7c3aed), var(--primary));
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: fx-shimmer-move 6s linear infinite;
+}
+.fx-shimmer-gold {
+  background-image: linear-gradient(90deg, #f59e0b, #fde68a, #f59e0b);
+}
+@keyframes fx-shimmer-move {
+  to { background-position: -200% 0; }
+}
+
+/* ==========================================================================
+   3) NỀN ĐỘNG TÁI DÙNG — nối tiếp .night-sky (sao / sao băng / lưới)
+   Cách dùng: thêm class vào wrapper (không cần thêm div con). Các lớp nền
+   vẽ bằng ::before với isolation:isolate nên nằm TRÊN nền của chính
+   container và DƯỚI nội dung. Nhẹ: chỉ 1-2 layer gradient + transform.
+   ========================================================================== */
+
+/* --- 3a. .fx-bg-stars: sao nhấp nháy (bản "áp vào container" của
+   .night-stars; dùng chung token --sky-star / --sky-star-opacity). --- */
+.fx-bg-stars {
+  position: relative;
+  isolation: isolate;
+}
+.fx-bg-stars::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(1.5px 1.5px at 8% 22%, var(--sky-star, #2563eb) 50%, transparent 51%),
+    radial-gradient(1px 1px at 19% 68%, var(--sky-star, #2563eb) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 33% 14%, var(--sky-star, #2563eb) 50%, transparent 51%),
+    radial-gradient(1px 1px at 47% 82%, var(--sky-star, #2563eb) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 61% 30%, var(--sky-star, #2563eb) 50%, transparent 51%),
+    radial-gradient(1px 1px at 74% 62%, var(--sky-star, #2563eb) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 88% 18%, var(--sky-star, #2563eb) 50%, transparent 51%),
+    radial-gradient(1px 1px at 94% 76%, var(--sky-star, #2563eb) 50%, transparent 51%);
+  background-size: 460px 460px;
+  opacity: var(--sky-star-opacity, .35);
+  animation: fx-twinkle 4s ease-in-out infinite;
+}
+
+/* --- 3b. .fx-bg-grid: lưới mờ, đậm dần về phía trên (bản tái dùng của
+   .hero-grid; mask che dần xuống dưới để không rối mắt). --- */
+.fx-bg-grid {
+  position: relative;
+  isolation: isolate;
+}
+.fx-bg-grid::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--sky-star, #2563eb) 10%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--sky-star, #2563eb) 10%, transparent) 1px, transparent 1px);
+  background-size: 32px 32px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 0, #000 0, transparent 75%);
+  mask-image: radial-gradient(ellipse at 50% 0, #000 0, transparent 75%);
+}
+
+/* --- 3c. .fx-bg-aurora: 2 quầng màu trôi chậm (dùng token --primary /
+   --sky-accent nên tự đổi theo sáng/tối). Chỉ transform, không repaint. --- */
+.fx-bg-aurora {
+  position: relative;
+  isolation: isolate;
+}
+.fx-bg-aurora::before {
+  content: "";
+  position: absolute;
+  inset: -8%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(45% 55% at 15% 20%, color-mix(in srgb, var(--primary) 16%, transparent), transparent 70%),
+    radial-gradient(40% 50% at 85% 80%, color-mix(in srgb, var(--sky-accent, #7c3aed) 16%, transparent), transparent 70%);
+  animation: fx-aurora-drift 18s ease-in-out infinite alternate;
+}
+@keyframes fx-aurora-drift {
+  from { transform: translate3d(-2%, -1%, 0) scale(1); }
+  to { transform: translate3d(2%, 2%, 0) scale(1.06); }
+}
+
+/* --- 3d. .fx-bg-meteors: 2 sao băng bay chéo (bản "áp vào container" của
+   .meteor; không cần thêm span. Dùng chung --sky-meteor / --sky-tail /
+   --sky-glow / --meteor-distance). --- */
+.fx-bg-meteors {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.fx-bg-meteors::before,
+.fx-bg-meteors::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  width: 90px;
+  height: 2px;
+  border-radius: 9999px;
+  background:
+    radial-gradient(circle at 2px 50%, var(--sky-meteor, #2563eb) 0 2px, transparent 3px),
+    linear-gradient(90deg, var(--sky-tail, rgba(37, 99, 235, .55)), transparent);
+  box-shadow: 0 0 6px 1px var(--sky-glow, rgba(37, 99, 235, .25));
+  opacity: 0;
+  transform: rotate(215deg) translateX(0);
+  animation: fx-meteor-fall 9s linear infinite;
+  pointer-events: none;
+}
+.fx-bg-meteors::before {
+  right: 18%;
+  animation-delay: 1.2s;
+}
+.fx-bg-meteors::after {
+  right: 55%;
+  animation-delay: 5.5s;
+  animation-duration: 11s;
+}
+@keyframes fx-meteor-fall {
+  0% { transform: rotate(215deg) translateX(0); opacity: 0; }
+  4% { opacity: 1; }
+  30% { opacity: 1; }
+  45% { transform: rotate(215deg) translateX(calc(-1 * var(--meteor-distance, 720px))); opacity: 0; }
+  to { transform: rotate(215deg) translateX(calc(-1 * var(--meteor-distance, 720px))); opacity: 0; }
+}
+
+/* ==========================================================================
+   4) CLICK VÀO MÀN HÌNH — class cho app/components/ClickEffects.tsx
+   Component tạo 1 layer fixed duy nhất (.fx-click-layer, pointer-events:
+   none) và mỗi lần pointerdown thêm 1 vòng (.fx-click-ring) + 4 tia sao
+   (.fx-click-spark, góc qua --fx-a), tự xóa sau ~700ms. Màu qua
+   --fx-click (mặc định theo --primary, tự đổi sáng/tối).
+   ========================================================================== */
+.fx-click-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  overflow: hidden;
+}
+.fx-click-ring {
+  position: absolute;
+  width: 36px;
+  height: 36px;
+  margin: -18px 0 0 -18px;
+  border-radius: 9999px;
+  border: 2px solid var(--fx-click, color-mix(in srgb, var(--primary) 70%, transparent));
+  animation: fx-click-ring .6s ease-out forwards;
+}
+@keyframes fx-click-ring {
+  from { transform: scale(.3); opacity: 1; }
+  45% { opacity: .6; }
+  to { transform: scale(1.6); opacity: 0; }
+}
+.fx-click-spark {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  background: var(--fx-click, color-mix(in srgb, var(--primary) 60%, transparent));
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  animation: fx-click-spark .55s ease-out forwards;
+}
+@keyframes fx-click-spark {
+  from { opacity: 1; transform: rotate(var(--fx-a, 45deg)) translateX(4px) scale(.5); }
+  45% { opacity: .8; }
+  to { opacity: 0; transform: rotate(var(--fx-a, 45deg)) translateX(30px) scale(1); }
+}
+
+/* ==========================================================================
+   5) prefers-reduced-motion — TẮT TOÀN BỘ hiệu ứng trong bộ này.
+   (globals.css đã có rule chung rút animation về .01ms; block này là
+   chốt chặn riêng cho bộ fx: bỏ transform khi hover/press, ẩn sweep/
+   ripple/sparkle, trả chữ shimmer về màu thường, ẩn hẳn layer click.)
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .fx-press,
+  .fx-btn,
+  .fx-lift,
+  .fx-glow {
+    transition: none;
+  }
+  .fx-press:hover,
+  .fx-btn:hover,
+  .fx-lift:hover,
+  .fx-glow:hover {
+    transform: none;
+    box-shadow: none;
+  }
+  .fx-press:active,
+  .fx-btn:active {
+    transform: none;
+  }
+  .fx-shine::before,
+  .fx-btn::before,
+  .fx-ripple::after,
+  .fx-btn::after {
+    display: none;
+  }
+  .fx-shine-auto::before,
+  .fx-sparkle::before,
+  .fx-star,
+  .fx-shimmer,
+  .fx-bg-stars::before,
+  .fx-bg-grid::before,
+  .fx-bg-aurora::before,
+  .fx-bg-meteors::before,
+  .fx-bg-meteors::after {
+    animation: none !important;
+  }
+  .fx-shimmer {
+    background: none;
+    -webkit-background-clip: border-box;
+    background-clip: border-box;
+    color: inherit;
+  }
+  .fx-click-layer {
+    display: none;
+  }
+}

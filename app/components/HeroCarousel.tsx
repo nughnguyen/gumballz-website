@@ -407,7 +407,7 @@ export default function HeroCarousel({ slides = HOME_SLIDES, label = "Giới thi
       {slides.map((s, i) => {
         const TitleTag = i === 0 ? "h1" : "h2";
         return (
-          <div key={i} className={`hs-slide ${s.theme} ${i === index ? "is-on" : ""}`} role="group" aria-roledescription="slide" aria-label={`${i + 1} / ${slides.length}`} aria-hidden={i !== index}>
+          <div key={i} className={`hs-slide ${s.theme} fx-sparkle ${i === index ? "is-on" : ""}`} role="group" aria-roledescription="slide" aria-label={`${i + 1} / ${slides.length}`} aria-hidden={i !== index}>
             <div className="hs-grid" aria-hidden="true" />
             <div className="hs-orb hs-orb-a" aria-hidden="true" />
             <div className="hs-orb hs-orb-b" aria-hidden="true" />
@@ -419,7 +419,7 @@ export default function HeroCarousel({ slides = HOME_SLIDES, label = "Giới thi
               {s.price && <p className="hs-in hs-price" style={{ "--d": "0.16s" } as CSSProperties}>{s.price}</p>}
               <p className="hs-in hs-text" style={{ "--d": "0.2s" } as CSSProperties}>{s.desc}</p>
               <div className="hs-in hs-ctas" style={{ "--d": "0.28s" } as CSSProperties}>
-                <Link href={s.ctaPrimary.href} className="hs-cta">{s.ctaPrimary.label} <ArrowRight size={14} /></Link>
+                <Link href={s.ctaPrimary.href} className="hs-cta fx-press">{s.ctaPrimary.label} <ArrowRight size={14} /></Link>
                 <Link href={s.ctaSecondary.href} className="hs-alt">{s.ctaSecondary.label}</Link>
               </div>
               {s.points && (

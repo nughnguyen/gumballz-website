@@ -2,19 +2,47 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ChevronLeft, ChevronRight, Code2, Database, Globe, Laptop, Play, Search, Terminal, Wrench, X } from "lucide-react";
-import { TOOLS, stripMarkdown, toolCategoryLabel, toolSafetyLabel, type ChocodeTool } from "../lib/chocode/tools";
+import { ArrowRight, CircleAlert, Code2, Database, Globe, Laptop, Library, Mic, Play, Search, Terminal, Wrench, X } from "lucide-react";
+import { TOOLS, TOOL_CATEGORY_LABELS, stripMarkdown, toolCategoryLabel, toolSafetyLabel, type ChocodeTool } from "../lib/chocode/tools";
 
 const ICONS: Record<string, typeof Globe> = { Globe, Wrench, Code2, Play, Terminal, Database, Laptop, x: X };
 
-function ToolIcon({ name }: { name: string }) {
+function ToolIcon({ name, size = 20 }: { name: string; size?: number }) {
   const Icon = ICONS[name] || Globe;
-  return <Icon size={22} />;
+  return <Icon size={size} />;
 }
 
 function formatDate(ts: number): string {
   const d = new Date(ts);
   return `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`;
+}
+
+// Card gốc Chocode (chunk 4384, module 64608):
+// rounded-2xl bg-surface shadow-card ring-1 ring-card, hoverable thì thêm hover:shadow-card-hover.
+// Repo chưa có token shadow-card/ring-card nên dùng shadow-[var(--elevation-card)]
+// và ring-card-ring (map từ --color-card-ring trong globals.css).
+const CARD = "rounded-2xl bg-surface shadow-[var(--elevation-card)] ring-1 ring-card-ring transition-shadow duration-200";
+const CARD_HOVERABLE = `${CARD} hover:shadow-[var(--elevation-card-hover)]`;
+
+const BADGE = "inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-xs font-medium";
+
+function safetyBadgeClass(label: string): string {
+  if (label === "An toàn") return "bg-success-bg text-success";
+  if (label === "Đang quét") return "bg-warning-bg text-warning";
+  if (label === "Không an toàn") return "bg-error-bg text-error";
+  return "bg-neutral-bg text-neutral";
+}
+
+function EmptyState({ icon: Icon, title, subtitle }: { icon: typeof Library; title: string; subtitle?: string }) {
+  return (
+    <div className={`${CARD} flex flex-col items-center justify-center px-6 py-10 text-center`}>
+      <div className="mb-4 grid size-12 place-items-center rounded-xl bg-background text-muted">
+        <Icon size={24} />
+      </div>
+      <h3 className="mb-1 text-base font-semibold text-foreground">{title}</h3>
+      {subtitle ? <p className="mb-4 max-w-[45ch] text-sm text-muted">{subtitle}</p> : null}
+    </div>
+  );
 }
 
 const PAGE_SIZE = 6;
@@ -24,14 +52,17 @@ export default function ToolsPage() {
   const [category, setCategory] = useState<string>("all");
   const [page, setPage] = useState(1);
 
+  // Thứ tự pill theo gốc: các key trong bảng label có tool thì xếp theo thứ tự
+  // bảng label trước, key lạ (nếu có) xếp sau.
   const pills = useMemo(() => {
-    const seen: string[] = [];
-    for (const t of TOOLS) {
-      const key = t.category ?? "other";
-      if (!seen.includes(key)) seen.push(key);
-    }
-    return seen;
+    const present = new Set(TOOLS.map((t) => (t.category ?? "other").toLowerCase()));
+    const ordered = Object.keys(TOOL_CATEGORY_LABELS).filter((k) => present.has(k));
+    for (const k of present) if (!ordered.includes(k)) ordered.push(k);
+    return ordered;
   }, []);
+
+  // Tool TTS (studio) để nút "Khám phá Studio" trỏ tới — gốc trỏ /tools/tts.
+  const ttsTool = useMemo(() => TOOLS.find((t) => (t.category ?? "").toLowerCase() === "tts"), []);
 
   const filtered = useMemo(() => {
     const query = q.trim().toLowerCase();
@@ -52,69 +83,90 @@ export default function ToolsPage() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-7xl space-y-5 px-4 py-5 sm:px-6">
-      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-sm font-semibold text-[var(--muted)]">
-        <Link href="/" className="hover:text-[var(--primary)]">Trang chủ</Link>
-        <span aria-hidden="true">/</span>
-        <span className="text-[var(--foreground)]">Thư viện Tool</span>
-      </nav>
+    <main className="mx-auto w-full max-w-7xl px-4 py-4 sm:px-6 sm:py-6">
+      <div className="flex flex-col gap-6">
+        <p className="max-w-3xl text-sm text-muted [text-wrap:pretty]">Tổng hợp các công cụ tự động hóa, extension trình duyệt, script tiện ích chất lượng cao, hoàn toàn miễn phí. Đã quét virus trước khi đăng.</p>
 
-      <header>
-        <h1 className="text-3xl font-black text-[var(--foreground)] sm:text-4xl">Thư viện Tool</h1>
-        <p className="mt-2 max-w-3xl text-sm leading-6 text-[var(--muted)]">Tổng hợp các công cụ tự động hóa, extension trình duyệt, script tiện ích chất lượng cao, hoàn toàn miễn phí. Đã quét virus trước khi đăng.</p>
-      </header>
-
-      <section aria-label="GumballZ Voice Studio" className="night-sky relative overflow-hidden rounded-2xl px-5 py-6 shadow-[var(--elevation-card)] ring-1 ring-[var(--card-ring)] sm:px-6">
-        <div className="relative">
-          <h2 className="text-xl font-black text-white">GumballZ Voice Studio và 84+ giọng đọc AI</h2>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-white/80">Thư viện giọng đọc AI đa dạng vùng miền (Bắc - Trung - Nam), nghe thử âm thanh trực tiếp và kết nối Google Colab GPU 24/7.</p>
-          <button type="button" onClick={() => pick("voice")} className="mt-4 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-black text-[#0b2a6b] transition hover:bg-white/90">Khám phá Studio <ArrowRight size={16} /></button>
+        <div className={`${CARD} flex flex-col gap-4 p-4 sm:p-5 md:flex-row md:items-center`}>
+          <div className="flex min-w-0 flex-1 items-start gap-4">
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-light text-primary">
+              <Mic size={20} aria-hidden="true" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <h2 className="text-base font-semibold text-foreground">GumballZ Voice Studio và 84+ giọng đọc AI</h2>
+              <p className="mt-1 text-sm text-muted [text-wrap:pretty]">Thư viện giọng đọc AI đa dạng vùng miền (Bắc - Trung - Nam), nghe thử âm thanh trực tiếp và kết nối Google Colab GPU 24/7.</p>
+            </div>
+          </div>
+          <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
+            <Link href={ttsTool ? `/tools/${ttsTool.id}` : "/tools"} className="inline-flex h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground outline-none transition-colors hover:bg-primary-hover">
+              Khám phá Studio <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
         </div>
-      </section>
 
-      <section aria-label="Tìm kiếm và lọc tool" className="space-y-4">
-        <label className="relative block w-full">
-          <span className="sr-only">Tìm kiếm phần mềm</span>
-          <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" />
-          <input value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} type="search" placeholder="Tìm kiếm phần mềm..." className="chocode-field !w-full !pl-9" />
-        </label>
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Lọc theo danh mục">
-          <button type="button" onClick={() => pick("all")} aria-pressed={category === "all"} className={`rounded-full px-3.5 py-2 text-sm font-bold transition ${category === "all" ? "bg-[var(--primary)] text-white shadow-[var(--elevation-card)]" : "border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--foreground)] hover:bg-[var(--background)]"}`}>Tất cả phần mềm</button>
-          {pills.map((key) => (
-            <button key={key} type="button" onClick={() => pick(key)} aria-pressed={category === key} className={`rounded-full px-3.5 py-2 text-sm font-bold transition ${category === key ? "bg-[var(--primary)] text-white shadow-[var(--elevation-card)]" : "border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--foreground)] hover:bg-[var(--background)]"}`}>{toolCategoryLabel(key === "other" ? null : key)}</button>
-          ))}
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+            <label className="relative block min-w-0 flex-1 sm:max-w-md">
+              <span className="sr-only">Tìm kiếm phần mềm...</span>
+              <Search size={16} className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
+              <input
+                value={q}
+                onChange={(e) => { setQ(e.target.value); setPage(1); }}
+                type="text"
+                placeholder="Tìm kiếm phần mềm..."
+                className="h-11 w-full rounded-xl border border-border-strong bg-surface pl-10 pr-3 text-base text-foreground outline-none transition-shadow placeholder:text-muted focus:border-border-focus focus:ring-2 focus:ring-ring-focus md:h-10 md:text-sm"
+              />
+            </label>
+            <p className="shrink-0 text-sm tabular-nums text-muted">Hiển thị {filtered.length} trên {TOOLS.length} phần mềm</p>
+          </div>
+          <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0" role="group" aria-label="Lọc theo danh mục">
+            <button type="button" onClick={() => pick("all")} aria-pressed={category === "all"} className={`inline-flex h-9 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg px-3 text-sm outline-none transition-colors ${category === "all" ? "border border-transparent bg-secondary font-medium text-foreground" : "border border-border-strong bg-surface text-foreground hover:bg-button-hover"}`}>Tất cả phần mềm</button>
+            {pills.map((key) => (
+              <button key={key} type="button" onClick={() => pick(key)} aria-pressed={category === key} className={`inline-flex h-9 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg px-3 text-sm outline-none transition-colors ${category === key ? "border border-transparent bg-secondary font-medium text-foreground" : "border border-border-strong bg-surface text-foreground hover:bg-button-hover"}`}>{toolCategoryLabel(key === "other" ? null : key)}</button>
+            ))}
+          </div>
         </div>
-        <p className="text-sm font-semibold text-[var(--muted)]">Hiển thị {filtered.length} trên {TOOLS.length} phần mềm</p>
-      </section>
 
-      {pageItems.length === 0 ? (
-        <div className="chocode-card p-10 text-center text-sm font-semibold text-[var(--muted)]">Không tìm thấy phần mềm nào phù hợp.</div>
-      ) : (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {pageItems.map((t: ChocodeTool) => (
-            <article key={t.id} className="chocode-card flex flex-col p-5">
-              <div className="flex items-start justify-between gap-3">
-                <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-[var(--primary-light)] text-[var(--primary)]"><ToolIcon name={t.icon} /></span>
-                <span className={`rounded-full px-2.5 py-1 text-[11px] font-black ${toolSafetyLabel(t) === "Đang quét" ? "bg-amber-500/10 text-amber-600" : "bg-[var(--secondary)] text-[var(--muted)]"}`}>{toolSafetyLabel(t)}</span>
-              </div>
-              <h2 className="mt-3 text-lg font-black leading-6 text-[var(--foreground)]">{t.name}</h2>
-              <p className="mt-2 line-clamp-3 flex-1 text-sm leading-6 text-[var(--muted)]">{stripMarkdown(t.excerpt)}</p>
-              <p className="mt-3 text-xs font-bold text-[var(--muted)]">{toolCategoryLabel(t.category)} • {formatDate(t.createdAt)}</p>
-              <Link href={`/tools/${t.id}`} className="mt-3 inline-flex items-center gap-1 text-sm font-black text-[var(--primary)] hover:underline">Xem chi tiết <ArrowRight size={15} /></Link>
-            </article>
-          ))}
-        </div>
-      )}
+        {TOOLS.length === 0 ? (
+          <EmptyState icon={Library} title="Chưa có phần mềm nào" subtitle="Admin chưa đăng tải phần mềm miễn phí nào lên hệ thống." />
+        ) : pageItems.length === 0 ? (
+          <EmptyState icon={CircleAlert} title="Không tìm thấy kết quả" subtitle="Thử thay đổi từ khóa tìm kiếm của bạn." />
+        ) : (
+          <div className="flex flex-col gap-6">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+              {pageItems.map((t: ChocodeTool) => (
+                <article key={t.id} className={`${CARD_HOVERABLE} flex min-w-0 flex-col p-4 sm:p-5`}>
+                  <div className="flex items-start justify-between gap-3">
+                    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-background text-muted"><ToolIcon name={t.icon} /></span>
+                    <span className={`${BADGE} ${safetyBadgeClass(toolSafetyLabel(t))}`}>{toolSafetyLabel(t)}</span>
+                  </div>
+                  <Link href={`/tools/${t.id}`} className="mt-4 block min-w-0 outline-none hover:underline">
+                    {/* truncate cần white-space:nowrap inline: globals.css có
+                        h1,h2,h3 { text-wrap:balance } (không layer) nên thắng
+                        utility truncate (nằm trong @layer) và tiêu đề wrap 2 dòng. */}
+                    <h3 className="truncate text-base font-semibold text-foreground" style={{ whiteSpace: "nowrap" }}>{t.name}</h3>
+                  </Link>
+                  <p className="mt-1 line-clamp-2 min-h-10 break-words text-sm text-muted">{stripMarkdown(t.excerpt)}</p>
+                  <div className="mt-4 flex items-center justify-between gap-3">
+                    <p className="min-w-0 truncate text-xs text-muted">{toolCategoryLabel(t.category)} · Cập nhật: {formatDate(t.createdAt)}</p>
+                    <Link href={`/tools/${t.id}`} className="inline-flex h-8 shrink-0 items-center gap-1 text-sm font-medium text-primary outline-none hover:underline">Xem chi tiết <ArrowRight size={16} aria-hidden="true" /></Link>
+                  </div>
+                </article>
+              ))}
+            </div>
 
-      {pageCount > 1 && (
-        <nav aria-label="Phân trang" className="flex items-center justify-center gap-2">
-          <button type="button" disabled={safePage <= 1} onClick={() => setPage(safePage - 1)} className="inline-flex items-center gap-1 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2 text-sm font-bold disabled:opacity-40"><ChevronLeft size={15} /> Trước</button>
-          {Array.from({ length: pageCount }, (_, i) => i + 1).map((n) => (
-            <button key={n} type="button" onClick={() => setPage(n)} aria-current={n === safePage ? "page" : undefined} className={`grid size-10 place-items-center rounded-xl border text-sm font-black ${n === safePage ? "border-[var(--primary)] bg-[var(--primary)] text-white" : "border-[var(--border-strong)] bg-[var(--surface)] text-[var(--foreground)] hover:bg-[var(--background)]"}`}>{n}</button>
-          ))}
-          <button type="button" disabled={safePage >= pageCount} onClick={() => setPage(safePage + 1)} className="inline-flex items-center gap-1 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2 text-sm font-bold disabled:opacity-40">Sau <ChevronRight size={15} /></button>
-        </nav>
-      )}
+            {pageCount > 1 && (
+              <nav aria-label="Phân trang" className="flex flex-wrap items-center justify-center gap-2">
+                <button type="button" disabled={safePage <= 1} onClick={() => setPage(safePage - 1)} className="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-border-strong bg-surface px-4 text-sm font-medium text-foreground outline-none transition-colors hover:bg-button-hover disabled:pointer-events-none disabled:opacity-50">Trước</button>
+                {Array.from({ length: pageCount }, (_, i) => i + 1).map((n) => (
+                  <button key={n} type="button" onClick={() => setPage(n)} aria-current={n === safePage ? "page" : undefined} className={`grid size-10 cursor-pointer place-items-center rounded-xl text-sm tabular-nums outline-none transition-colors ${n === safePage ? "bg-secondary font-medium text-foreground" : "text-muted hover:bg-item-hover hover:text-foreground"}`}>{n}</button>
+                ))}
+                <button type="button" disabled={safePage >= pageCount} onClick={() => setPage(safePage + 1)} className="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-border-strong bg-surface px-4 text-sm font-medium text-foreground outline-none transition-colors hover:bg-button-hover disabled:pointer-events-none disabled:opacity-50">Sau</button>
+              </nav>
+            )}
+          </div>
+        )}
+      </div>
     </main>
   );
 }

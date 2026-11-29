@@ -58,7 +58,7 @@ export default function HomePage() {
             </h2>
             <p className="mt-1 text-sm text-[var(--muted)]">Phản hồi nhanh 08:00 – 23:00 mỗi ngày</p>
           </div>
-          <Link href="/contact" className="chocode-btn text-sm">Liên hệ ngay <ArrowRight size={16} /></Link>
+          <Link href="/contact" className="chocode-btn fx-btn text-sm">Liên hệ ngay <ArrowRight size={16} /></Link>
         </div>
         <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {contacts.map(({ label, value, href, icon: Icon, tone }) => {

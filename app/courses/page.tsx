@@ -1,48 +1,94 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Clock, GraduationCap, Layers } from "lucide-react";
+import { GraduationCap } from "lucide-react";
 import { COURSES } from "../lib/chocode/course";
+
+// Thẻ khoá học gốc Chocode (/courses, chunk page-a892c076118e1df1):
+// rounded-2xl bg-surface shadow-card ring-1 ring-card, hover chỉ đổi shadow.
+// shadow-card / ring-card chưa có trong globals.css nên dùng token sẵn có:
+// --elevation-card / --elevation-card-hover và --color-card-ring.
+const CARD =
+  "rounded-2xl bg-surface shadow-[var(--elevation-card)] ring-1 ring-card-ring flex min-w-0 flex-col overflow-hidden transition-shadow hover:shadow-[var(--elevation-card-hover)]";
+const CARD_PLAIN =
+  "rounded-2xl bg-surface shadow-[var(--elevation-card)] ring-1 ring-card-ring";
 
 export default function CoursesPage() {
   return (
-    <main className="mx-auto w-full max-w-7xl space-y-5 px-4 py-5 sm:px-6">
-      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-sm font-semibold text-[var(--muted)]">
-        <Link href="/" className="hover:text-[var(--primary)]">Trang chủ</Link>
-        <span aria-hidden="true">/</span>
-        <span className="text-[var(--foreground)]">Khoá học</span>
-      </nav>
+    <main className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6">
+      <div className="flex flex-col gap-6">
+        <p className="max-w-2xl text-sm text-muted [text-wrap:pretty]">
+          Nơi trang bị kiến thức Vibe Coding, chế tạo Tool MMO, tự động hoá bot và tối ưu hoá thu nhập thụ động bền vững.
+        </p>
 
-      <header>
-        <h1 className="text-3xl font-black text-[var(--foreground)] sm:text-4xl">Khoá học</h1>
-        <p className="mt-2 max-w-3xl text-sm leading-6 text-[var(--muted)]">Khoá học lập trình thực chiến — học theo từng bài, làm bài tập và quiz để nắm chắc kiến thức.</p>
-        <p className="mt-2 text-sm font-semibold text-[var(--muted)]">Khoá học trả phí hoặc giới hạn. Liên hệ Admin để cấp quyền.</p>
-      </header>
-
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {COURSES.map((c) => (
-          <article key={c.id} className="chocode-card flex flex-col overflow-hidden">
-            <Link href={`/courses/${c.id}`} className="relative block aspect-[16/9] overflow-hidden bg-[var(--secondary)]">
-              <Image src={c.coverUrl} alt={c.title} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover" />
-            </Link>
-            <div className="flex flex-1 flex-col p-5">
-              <div className="flex flex-wrap gap-2">
-                <span className="rounded-full bg-[var(--primary-light)] px-2.5 py-1 text-[11px] font-black text-[var(--primary)]">{c.requiredLevel}</span>
-                <span className="rounded-full bg-emerald-500/10 px-2.5 py-1 text-[11px] font-black text-emerald-600">Miễn phí</span>
-              </div>
-              <h2 className="mt-3 text-lg font-black leading-6 text-[var(--foreground)]">{c.title}</h2>
-              <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-semibold text-[var(--muted)]">
-                <span className="inline-flex items-center gap-1.5"><Layers size={15} /> {c.sessionsCount} bài học</span>
-                <span className="inline-flex items-center gap-1.5"><Clock size={15} /> {c.estimatedDuration}</span>
-              </p>
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                {c.tags.map((t) => (
-                  <span key={t} className="rounded-full bg-[var(--secondary)] px-2 py-0.5 text-[11px] font-bold text-[var(--muted)]">{t}</span>
-                ))}
-              </div>
-              <Link href={`/courses/${c.id}`} className="chocode-btn mt-4 w-full justify-center text-sm"><GraduationCap size={16} /> Xem khoá học <ArrowRight size={15} /></Link>
+        {COURSES.length === 0 ? (
+          <div className={`${CARD_PLAIN} flex flex-col items-center justify-center px-6 py-10 text-center`}>
+            <div className="mb-4 grid size-12 place-items-center rounded-xl bg-background text-muted">
+              <GraduationCap className="h-6 w-6" aria-hidden="true" />
             </div>
-          </article>
-        ))}
+            <h3 className="mb-1 text-base font-semibold text-foreground">Chưa có khoá học nào</h3>
+            <p className="mb-4 max-w-[45ch] text-sm text-muted">
+              Hệ thống khoá học đang được cập nhật. Vui lòng quay lại sau.
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+            {COURSES.map((c) => (
+              <article key={c.id} className={CARD}>
+                <Link
+                  href={`/courses/${c.id}`}
+                  className="relative block aspect-[16/10] w-full shrink-0 bg-secondary outline-none"
+                >
+                  {c.coverUrl ? (
+                    <Image
+                      src={c.coverUrl}
+                      alt=""
+                      fill
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1536px) 33vw, 25vw"
+                      className="absolute inset-0 size-full object-cover"
+                    />
+                  ) : (
+                    <span className="absolute inset-0 grid place-items-center text-muted">
+                      <GraduationCap className="size-6" aria-hidden="true" />
+                    </span>
+                  )}
+                </Link>
+                <div className="flex flex-1 flex-col p-4">
+                  <Link href={`/courses/${c.id}`} className="block outline-none hover:underline">
+                    <h3 className="line-clamp-2 break-words text-base font-semibold text-foreground [text-wrap:pretty]">
+                      {c.title}
+                    </h3>
+                  </Link>
+                  {c.tags.length > 0 && (
+                    <p className="mt-2 truncate text-xs text-muted">{c.tags.join(" · ")}</p>
+                  )}
+                  <p className="mt-3 flex flex-wrap items-center gap-x-2 text-xs tabular-nums text-muted">
+                    <span>{c.sessionsCount} bài học</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{c.estimatedDuration}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{c.requiredLevel}</span>
+                    {c.price > 0 && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span className="font-medium text-foreground">
+                          {c.price.toLocaleString("vi-VN")}đ
+                        </span>
+                      </>
+                    )}
+                  </p>
+                  <div className="mt-auto pt-4">
+                    <Link href={`/courses/${c.id}`} className="chocode-btn-secondary w-full">
+                      <GraduationCap size={16} aria-hidden="true" /> Xem chi tiết
+                    </Link>
+                    <p className="mt-2 text-center text-xs text-muted">
+                      Khoá học trả phí hoặc giới hạn. Liên hệ Admin để cấp quyền.
+                    </p>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
       </div>
     </main>
   );

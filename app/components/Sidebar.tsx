@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Suspense, useEffect, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { BookOpen, Bot, ChevronDown, Coins, Dices, Gamepad2, Globe, GraduationCap, History, Home, KeyRound, MessageCircle, MessageSquare, MessagesSquare, Moon, Package, Plug, ShieldCheck, Store, Sun, Wallet, Wrench } from "lucide-react";
+import { BookOpen, ChevronDown, Coins, Dices, Gamepad2, Globe, GraduationCap, History, Home, KeyRound, MessageCircle, MessageSquare, MessagesSquare, Moon, Package, Plug, ShieldCheck, Store, Sun, Wallet, Wrench } from "lucide-react";
 import { useSession } from "./useSession";
 import { setLang, t, useLang, type Lang } from "./language";
 import { applyTheme, isDarkNow } from "./theme";
@@ -32,9 +32,10 @@ function buildGroups(lang: Lang): NavGroup[] {
       ],
     },
     {
-      // Thứ tự theo nhóm KHÁM PHÁ của Chocode (Sản phẩm, Khoá học, Thư viện Tool, Thuê API, Tài liệu API):
-      // "Tài liệu API" là mục /docs, nằm CUỐI nhóm, mở rộng thành danh sách nền tảng
-      // (đúng chunk layout gốc: /api-docs?platform=<platform>, mặc định TikTok/ChatGPT/Gemini/Shopee).
+      // Thứ tự theo nhóm KHÁM PHÁ của Chocode (Sản phẩm, Khoá học, Thư viện Tool, Thuê API, Tài liệu):
+      // "Tài liệu" là mục /docs (trang hub chia 3 mục), nằm CUỐI nhóm, mở rộng thành
+      // danh sách con: Tài liệu API (+ lọc nền tảng TikTok/ChatGPT/Gemini/Shopee qua
+      // /docs/api?platform=<platform>), Tài liệu Minecraft (/docs/mc) và Tài liệu Roblox (/docs/roblox).
       // Các mục riêng của GumballZ (Tài khoản game, Key, Nạp Coiz, Vòng quay) giữ nguyên vì đều có trang thật.
       // Khoá học hiện chưa có nội dung nên trang /courses chỉ hiện trạng thái trống.
       label: t(lang, "nav.explore"),
@@ -50,15 +51,17 @@ function buildGroups(lang: Lang): NavGroup[] {
         {
           // Nhãn viết trực tiếp (không thêm key vào language.ts — ngoài phạm vi 4 file):
           // tên API là danh từ riêng, giống nhau ở cả 2 ngôn ngữ.
-          label: lang === "vi" ? "Tài liệu API" : "API Docs",
+          label: lang === "vi" ? "Tài liệu" : "Docs",
           href: "/docs",
           icon: BookOpen,
           children: [
-            { label: "TikTok API", href: "/docs?platform=tiktok", platform: "tiktok" },
-            { label: "ChatGPT API", href: "/docs?platform=chatgpt", platform: "chatgpt" },
-            { label: "Gemini API", href: "/docs?platform=gemini", platform: "gemini" },
-            { label: "Shopee API", href: "/docs?platform=shopee", platform: "shopee" },
-            { label: lang === "vi" ? "Tất cả API" : "All APIs", href: "/docs", platform: null },
+            { label: lang === "vi" ? "Tài liệu API" : "API Docs", href: "/docs/api", platform: null },
+            { label: "TikTok API", href: "/docs/api?platform=tiktok", platform: "tiktok" },
+            { label: "ChatGPT API", href: "/docs/api?platform=chatgpt", platform: "chatgpt" },
+            { label: "Gemini API", href: "/docs/api?platform=gemini", platform: "gemini" },
+            { label: "Shopee API", href: "/docs/api?platform=shopee", platform: "shopee" },
+            { label: lang === "vi" ? "Tài liệu Minecraft" : "Minecraft Docs", href: "/docs/mc", platform: null },
+            { label: lang === "vi" ? "Tài liệu Roblox" : "Roblox Docs", href: "/docs/roblox", platform: null },
           ],
         },
       ],
@@ -68,7 +71,6 @@ function buildGroups(lang: Lang): NavGroup[] {
       items: [
         { label: t(lang, "nav.forum"), href: "/forum", icon: MessagesSquare },
         { label: t(lang, "nav.messages"), href: "/messages", icon: MessageSquare },
-        { label: t(lang, "nav.assistant"), href: "/assistant", icon: Bot },
         { label: t(lang, "nav.contact"), href: "/contact", icon: MessageCircle },
       ],
     },
@@ -81,13 +83,12 @@ function buildGroups(lang: Lang): NavGroup[] {
   ];
 }
 
-// Danh sách con của /docs (Tài liệu API). Gốc Chocode highlight nền tảng đang xem
-// (dựa vào ?platform=, mặc định "all"); "Tất cả API" active khi không có ?platform=
-// hoặc ?platform=all.
-// LƯU Ý: /docs/page.tsx hiện chỉ đọc ?endpoint=, chưa đọc ?platform= nên bấm mục con
-// sẽ mở trang /docs chưa lọc theo nền tảng — cần nối ?platform= vào bộ lọc của trang
-// /docs (ngoài phạm vi 4 file này) để link lọc thật như bên Chocode.
-function ApiDocsSubList({ activePlatform, onNavigate }: { activePlatform: string | null | "__none__"; onNavigate?: () => void }) {
+// Danh sách con của /docs (Tài liệu). Gốc Chocode highlight nền tảng đang xem
+// (dựa vào ?platform= trên /docs/api, mặc định "all"); "Tài liệu API" active khi
+// đang ở /docs/api không có ?platform= (hoặc ?platform=all); "Tài liệu Minecraft"
+// active khi ở /docs/mc, "Tài liệu Roblox" active khi ở /docs/roblox.
+// Trang hub /docs không highlight mục con nào (đang ở trang chọn mục).
+function ApiDocsSubList({ activePath, activePlatform, onNavigate }: { activePath: string | null; activePlatform: string | null; onNavigate?: () => void }) {
   const lang = useLang();
   const groups = buildGroups(lang);
   const docs = groups[1].items.find((i) => i.href === "/docs");
@@ -95,7 +96,10 @@ function ApiDocsSubList({ activePlatform, onNavigate }: { activePlatform: string
   return (
     <ul className="ml-5 flex min-h-0 flex-col gap-1 overflow-hidden border-l border-border-strong pl-3">
       {children.map((sub, i) => {
-        const active = activePlatform !== "__none__" && (sub.platform ?? "all") === (activePlatform ?? "all");
+        const active =
+          activePath === "/docs/api"
+            ? sub.href.startsWith("/docs/api") && (sub.platform ?? "all") === (activePlatform ?? "all")
+            : activePath !== null && sub.href === activePath;
         return (
           <li key={sub.href} className={cx(i === 0 && "mt-1")}>
             <Link
@@ -119,8 +123,9 @@ function ApiDocsSubList({ activePlatform, onNavigate }: { activePlatform: string
 function ApiDocsSubListActive({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const activePlatform = pathname === "/docs" ? searchParams.get("platform") : "__none__";
-  return <ApiDocsSubList activePlatform={activePlatform} onNavigate={onNavigate} />;
+  const activePath = pathname === "/docs/api" || pathname === "/docs/mc" || pathname === "/docs/roblox" ? pathname : null;
+  const activePlatform = pathname === "/docs/api" ? searchParams.get("platform") : null;
+  return <ApiDocsSubList activePath={activePath} activePlatform={activePlatform} onNavigate={onNavigate} />;
 }
 
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
@@ -181,7 +186,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
                         </Link>
                         <button
                           type="button"
-                          aria-label={apiDocsOpen ? "Thu gọn tài liệu API" : "Mở rộng tài liệu API"}
+                          aria-label={apiDocsOpen ? "Thu gọn tài liệu" : "Mở rộng tài liệu"}
                           aria-expanded={apiDocsOpen}
                           aria-controls="sidebar-api-docs-menu"
                           onClick={() => setApiDocsOpen(!apiDocsOpen)}
@@ -194,7 +199,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
                         </button>
                       </div>
                       <div id="sidebar-api-docs-menu" className={cx("grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none", apiDocsOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
-                        <Suspense fallback={<ApiDocsSubList activePlatform="__none__" onNavigate={onNavigate} />}>
+                        <Suspense fallback={<ApiDocsSubList activePath={null} activePlatform={null} onNavigate={onNavigate} />}>
                           <ApiDocsSubListActive onNavigate={onNavigate} />
                         </Suspense>
                       </div>
