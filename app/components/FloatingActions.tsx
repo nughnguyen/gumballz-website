@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowUp, MessageCircle } from "lucide-react";
+import { ArrowUp, MessageCircle, X } from "lucide-react";
+import ChatPanel from "./ChatPanel";
 
 export default function FloatingActions() {
   const [progress, setProgress] = useState(0);
   const [showTop, setShowTop] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
 
   useEffect(() => {
     const updateProgress = () => {
@@ -27,7 +29,9 @@ export default function FloatingActions() {
   const circumference = 2 * Math.PI * 21;
 
   return (
-    <div className="fixed bottom-5 right-5 z-50 flex flex-col items-center gap-3">
+    <>
+      <ChatPanel open={chatOpen} onClose={() => setChatOpen(false)} />
+      <div className="fixed bottom-5 right-5 z-50 flex flex-col items-center gap-3">
       <button
         type="button"
         aria-label={`Cuộn lên đầu trang, đã cuộn ${Math.round(progress)}%`}
@@ -41,14 +45,22 @@ export default function FloatingActions() {
         </svg>
         <ArrowUp size={19} strokeWidth={2.8} />
       </button>
-      <a
-        href="/contact"
-        aria-label="Liên hệ hỗ trợ"
-        title="Liên hệ hỗ trợ"
-        className="grid size-12 place-items-center rounded-full bg-[var(--primary)] text-white shadow-[var(--elevation-popover)] transition-transform hover:-translate-y-0.5 active:scale-[0.98]"
+      <button
+        type="button"
+        onClick={() => setChatOpen((v) => !v)}
+        aria-label={chatOpen ? "Đóng chat cộng đồng" : "Chat cộng đồng"}
+        aria-expanded={chatOpen}
+        title="Chat cộng đồng"
+        className="group relative grid size-12 place-items-center rounded-full bg-[var(--primary)] text-white shadow-[var(--elevation-popover)] transition-transform hover:-translate-y-0.5 active:scale-[0.98]"
       >
-        <MessageCircle size={21} strokeWidth={2.7} />
-      </a>
+        {!chatOpen && (
+          <span className="pointer-events-none absolute right-full mr-3 whitespace-nowrap rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-1.5 text-xs font-bold text-[var(--foreground)] opacity-0 shadow-[var(--elevation-popover)] transition-opacity group-hover:opacity-100">
+            Chat cộng đồng
+          </span>
+        )}
+        {chatOpen ? <X size={21} strokeWidth={2.7} /> : <MessageCircle size={21} strokeWidth={2.7} />}
+      </button>
     </div>
+    </>
   );
 }
