@@ -17,13 +17,21 @@ export default function KeysPage(){
   async function buyPremium(){setBusy("premium");setNote("");try{const{data:sessionData}=await supabase.auth.getSession();if(!sessionData.session){router.push(`/login?next=${encodeURIComponent("/keys")}`);return}const response=await fetch("/api/wallet",{headers:{Authorization:`Bearer ${sessionData.session.access_token}`},cache:"no-store"});const wallet=await response.json();if(!response.ok||!wallet.success){setNote(wallet.error||"Không tải được số dư ví.");return}setWalletBalance(Number(wallet.balance)||0);setShowPaymentOptions(true)}catch{setNote("Không tải được số dư ví.")}finally{setBusy(null)}}
   async function payPremium(method:"wallet"|"banking"){setBusy("premium");setNote("");try{const{data:sessionData}=await supabase.auth.getSession();if(!sessionData.session){router.push(`/login?next=${encodeURIComponent("/keys")}`);return}if(method==="wallet"){const response=await fetch("/api/keys/checkout-wallet",{method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${sessionData.session.access_token}`},body:JSON.stringify({category,durationDays:days})});const result=await response.json();if(!response.ok||!result.success){setNote(result.error||"Không thể thanh toán bằng ví.");return}setShowPaymentOptions(false);const check=await fetch(`/api/check-transaction?id=${encodeURIComponent(result.id)}`,{headers:{Authorization:`Bearer ${sessionData.session.access_token}`},cache:"no-store"});const issued=await check.json();if(issued.success&&issued.key){router.push(`/keys/claim?key=${encodeURIComponent(issued.key)}`);return}router.push("/account");return}const content=`KEY${crypto.randomUUID().replaceAll("-","").slice(0,12).toUpperCase()}`;const response=await fetch("/api/create-transaction",{method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${sessionData.session.access_token}`},body:JSON.stringify({amount:selected.price,content,method:"Banking",metadata:{type:"key",category,duration_days:days}})});const result=await response.json();if(!response.ok||!result.success){setNote(result.error||"Không thể tạo giao dịch.");return}setShowPaymentOptions(false);const expiry=Math.floor(Date.now()/1000)+600;router.push(`/payment?amount=${selected.price}&content=${content}&method=Banking&expiry=${expiry}&txId=${result.id}`)}catch{setNote("Máy chủ chưa phản hồi. Vui lòng thử lại.")}finally{setBusy(null)}}
   return <main className="min-h-screen bg-[var(--background)] px-4 pb-16 pt-6 sm:px-6 lg:px-8"><div className="mx-auto max-w-6xl">
-    <nav aria-label="Breadcrumb" className="text-sm text-[var(--muted)]"><Link href="/" className="transition-colors hover:text-[var(--primary)]">Trang chủ</Link><span className="mx-2">/</span><span className="font-medium text-[var(--foreground)]">Mua key</span></nav>
-    <header className="mt-4 flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <div className="flex items-center gap-3"><span className="grid size-11 place-items-center rounded-xl bg-[var(--primary-light)] text-[var(--primary)]"><KeyRound size={22}/></span><h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Mua key</h1><span className="chocode-badge">License</span></div>
-        <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--muted)] sm:text-base">Lấy key miễn phí, chọn gói VIP và kiểm tra trạng thái license ngay trên cùng một trang.</p>
+    {/* Hero mua key: nền trời sao như các tab acc game; KHÔNG còn breadcrumb
+        trong trang (Topbar đã hiện "Trang chủ > Key"). */}
+    <header className="night-sky fx-bg-stars relative mt-5 overflow-hidden rounded-3xl border border-[var(--border-strong)] shadow-[var(--elevation-card)]">
+      <span aria-hidden className="meteor" style={{ right: "22%", animationDelay: "1s" }} />
+      <span aria-hidden className="meteor" style={{ right: "54%", animationDelay: "2.7s" }} />
+      <span aria-hidden className="fx-star" style={{ top: "18%", right: "9%", fontSize: 13, animationDelay: ".4s" }} />
+      <span aria-hidden className="fx-star" style={{ top: "66%", right: "32%", fontSize: 9, animationDelay: "1.3s" }} />
+      <div className="stagger relative flex flex-wrap items-end justify-between gap-5 p-6 sm:p-8">
+        <div>
+          <p className="inline-flex items-center gap-2 rounded-full bg-[var(--primary)] px-3 py-1 text-xs font-black uppercase tracking-wide text-white shadow-[var(--elevation-card)]"><KeyRound size={13} /> License key</p>
+          <h1 className="mt-3 text-4xl font-black tracking-tight sm:text-5xl"><span className="fx-shimmer">Mua key</span></h1>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--muted)] sm:text-base">Lấy key miễn phí, chọn gói VIP và kiểm tra trạng thái license ngay trên cùng một trang.</p>
+        </div>
+        <div className="flex flex-wrap gap-2"><a href="#lookup" className="chocode-btn fx-press">Kiểm tra key <ArrowRight size={16}/></a><Link href="/docs?article=key-activation" className="chocode-btn-secondary fx-press"><BookOpen size={16}/> Hướng dẫn kích hoạt</Link></div>
       </div>
-      <div className="flex flex-wrap gap-2"><a href="#lookup" className="chocode-btn-secondary">Kiểm tra key <ArrowRight size={16}/></a><Link href="/docs?article=key-activation" className="chocode-btn-secondary"><BookOpen size={16}/> Hướng dẫn kích hoạt</Link></div>
     </header>
 
     <section className="mt-8" aria-labelledby="key-category-title">
@@ -32,6 +40,7 @@ export default function KeysPage(){
 
       <div className="mt-5 grid gap-4 lg:grid-cols-2">
         <article className="chocode-card flex flex-col overflow-hidden">
+          <div aria-hidden className="h-1 shrink-0 bg-gradient-to-r from-[#059669] to-[#0d9488]" />
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-strong)] bg-[var(--surface-hover)] px-5 py-4 sm:px-6"><div className="flex min-w-0 items-center gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--success-bg)] text-[var(--success)]"><Gift size={20}/></span><div className="min-w-0"><h3 className="font-semibold">Key dùng thử</h3><p className="text-xs text-[var(--muted)]">Miễn phí · dùng trong ngày</p></div></div><span className="chocode-badge shrink-0">Free / 24h</span></div>
           <div className="flex flex-1 flex-col p-5 sm:p-6">
             <p className="text-2xl font-bold">0 ₫</p>
@@ -42,6 +51,7 @@ export default function KeysPage(){
         </article>
 
         <article className="chocode-card flex flex-col overflow-hidden ring-1 ring-[var(--border-focus)]">
+          <div aria-hidden className="h-1 shrink-0 bg-gradient-to-r from-[#2563eb] via-[#7c3aed] to-[#2563eb]" />
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-strong)] bg-[var(--surface-hover)] px-5 py-4 sm:px-6"><div className="flex min-w-0 items-center gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--primary)] text-white"><Crown size={20}/></span><div className="min-w-0"><h3 className="font-semibold">Key VIP</h3><p className="text-xs text-[var(--muted)]">Không qua liên kết rút gọn</p></div></div><span className="chocode-badge shrink-0">Premium</span></div>
           <div className="flex flex-1 flex-col p-5 sm:p-6">
             <p className="text-sm leading-6 text-[var(--muted)]">Chọn thời hạn, thanh toán và nhận mã key sau khi giao dịch được xác nhận.</p>

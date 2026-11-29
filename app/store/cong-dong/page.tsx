@@ -31,27 +31,31 @@ export default function CommunityAccounts(){
      (hộp theo line-box 1.12) luôn thò lên trên ~15px; cách inline-block
      với leading-none + pt 0.25em / pb 0.02em ôm đúng mực chữ (đo được thừa
      ~1px trên, ~3px dưới). */}
- {/* Hero kho acc: thẻ nền lưới mờ + sao, h1 và hộp highlight "CỘNG ĐỒNG"
-     giữ nguyên tuyệt đối (xem comment đo ở trên); cụm art phải ≥1024px. */}
- <div className="fx-bg-grid relative mt-5 overflow-hidden rounded-3xl border border-[var(--border-strong)] bg-[var(--surface)] p-6 shadow-[var(--elevation-card)] sm:p-8">
+ {/* Hero kho acc: nền trời sao như acc-game, điểm nhấn ngọc lục (kho hàng)
+     để phân biệt với 2 tab kia (acc-game xanh dương, túi mù xanh→tím);
+     h1 và hộp highlight "CỘNG ĐỒNG" giữ nguyên tuyệt đối (xem comment đo ở trên). */}
+ <header className="night-sky fx-bg-stars relative mt-5 overflow-hidden rounded-3xl border border-[var(--border-strong)] shadow-[var(--elevation-card)]">
+   <span aria-hidden className="meteor" style={{ right: "24%", animationDelay: "1.1s" }} />
+   <span aria-hidden className="meteor" style={{ right: "56%", animationDelay: "2.9s" }} />
    <span aria-hidden className="fx-star" style={{ top: "14%", right: "12%", fontSize: 13, animationDelay: ".3s" }} />
    <span aria-hidden className="fx-star" style={{ top: "68%", right: "30%", fontSize: 9, animationDelay: "1.2s" }} />
-   <div className="stagger relative grid gap-6 lg:grid-cols-[1fr_auto] lg:items-center lg:gap-10">
+   <div aria-hidden className="absolute -right-16 -top-20 size-64 rounded-full bg-emerald-500/15 blur-3xl" />
+   <div className="stagger relative grid gap-6 p-6 sm:p-8 lg:grid-cols-[1fr_auto] lg:items-center lg:gap-10">
    <div>
-   <p className="inline-flex items-center gap-2 border border-[var(--border-strong)] bg-[var(--primary)] px-3 py-1.5 text-xs font-black text-white shadow-[var(--elevation-card)]">COMMUNITY ACCOUNTS <span className="text-white/60">/</span> GAME ACCOUNTS</p><h1 className="mt-5 text-balance text-4xl font-black uppercase leading-[1.12] tracking-[-.05em] text-[var(--foreground)] sm:text-5xl md:text-6xl">T&#224;i kho&#7843;n <span className="inline-block bg-[var(--primary)] px-2 pb-[0.02em] pt-[0.25em] leading-none text-white">c&#7897;ng &#273;&#7891;ng</span></h1><p className="mt-4 max-w-2xl text-sm font-semibold leading-6 text-[var(--muted)] sm:text-base">Ch&#7885;n s&#7889; l&#432;&#7907;ng acc mu&#7889;n mua. M&#7895;i acc &#273;&#432;&#7907;c giao ng&#7851;u nhi&#234;n t&#7915; kho c&#242;n h&#224;ng.</p>
+   <p className="inline-flex items-center gap-2 rounded-full bg-[var(--primary)] px-3 py-1 text-xs font-black uppercase tracking-wide text-white shadow-[var(--elevation-card)]">Community accounts <span className="text-white/60">/</span> Game accounts</p><h1 className="mt-5 text-balance text-4xl font-black uppercase leading-[1.12] tracking-[-.05em] text-[var(--foreground)] sm:text-5xl md:text-6xl">T&#224;i kho&#7843;n <span className="inline-block bg-[var(--primary)] px-2 pb-[0.02em] pt-[0.25em] leading-none text-white">c&#7897;ng &#273;&#7891;ng</span></h1><p className="mt-4 max-w-2xl text-sm font-semibold leading-6 text-[var(--muted)] sm:text-base">Ch&#7885;n s&#7889; l&#432;&#7907;ng acc mu&#7889;n mua. M&#7895;i acc &#273;&#432;&#7907;c giao ng&#7851;u nhi&#234;n t&#7915; kho c&#242;n h&#224;ng.</p>
    {/* Dải số liệu kho: tổng mặt hàng, acc còn trong trang, giá thấp nhất — đều từ dữ liệu thật. */}
    <dl className="mt-6 flex flex-wrap gap-3">
-     <div className="fx-lift rounded-2xl border border-[var(--border-strong)] bg-[var(--background)] px-4 py-3 shadow-[var(--elevation-card)]"><dt className="flex items-center gap-1.5 text-xs font-bold text-[var(--muted)]"><Warehouse size={14}/> Tổng mặt hàng</dt><dd className="mt-0.5 text-xl font-black tabular-nums text-[var(--primary)]">{loading ? "…" : total}</dd></div>
-     <div className="fx-lift rounded-2xl border border-[var(--border-strong)] bg-[var(--background)] px-4 py-3 shadow-[var(--elevation-card)]"><dt className="text-xs font-bold text-[var(--muted)]">Acc còn trong trang</dt><dd className="mt-0.5 text-xl font-black tabular-nums text-[var(--primary)]">{loading ? "…" : stockOnPage}</dd></div>
-     <div className="fx-lift rounded-2xl border border-[var(--border-strong)] bg-[var(--background)] px-4 py-3 shadow-[var(--elevation-card)]"><dt className="text-xs font-bold text-[var(--muted)]">Giá từ</dt><dd className="mt-0.5 text-xl font-black tabular-nums text-[var(--primary)]">{loading ? "…" : minPrice === null ? "—" : `${money(minPrice)} / acc`}</dd></div>
+     <div className="fx-lift rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-3 shadow-[var(--elevation-card)]"><dt className="flex items-center gap-1.5 text-xs font-bold text-[var(--muted)]"><Warehouse size={14}/> Tổng mặt hàng</dt><dd className="mt-0.5 text-xl font-black tabular-nums text-[var(--primary)]">{loading ? "…" : total}</dd></div>
+     <div className="fx-lift rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-3 shadow-[var(--elevation-card)]"><dt className="text-xs font-bold text-[var(--muted)]">Acc còn trong trang</dt><dd className="mt-0.5 text-xl font-black tabular-nums text-[var(--primary)]">{loading ? "…" : stockOnPage}</dd></div>
+     <div className="fx-lift rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-3 shadow-[var(--elevation-card)]"><dt className="text-xs font-bold text-[var(--muted)]">Giá từ</dt><dd className="mt-0.5 text-xl font-black tabular-nums text-[var(--primary)]">{loading ? "…" : minPrice === null ? "—" : `${money(minPrice)} / acc`}</dd></div>
    </dl>
    </div>
    <div aria-hidden className="relative hidden h-44 w-52 lg:block">
-     <div className="fx-lift absolute right-2 top-0 grid size-28 place-items-center rounded-3xl bg-gradient-to-br from-[#0ea5e9] to-[#2563eb] text-white shadow-[var(--elevation-card-hover)] ring-1 ring-white/30"><Warehouse size={52} /></div>
+     <div className="fx-lift absolute right-2 top-0 grid size-28 place-items-center rounded-3xl bg-gradient-to-br from-[#059669] to-[#0d9488] text-white shadow-[var(--elevation-card-hover)] ring-1 ring-white/30"><Warehouse size={52} /></div>
      <div className="absolute bottom-4 left-0 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2 shadow-[var(--elevation-card)]" style={{ animation: "hero-fade .6s .2s ease both" }}><p className="text-[11px] font-bold text-[var(--muted)]">Kho còn hàng</p><p className="text-base font-black tabular-nums text-[var(--primary)]">{loading ? "…" : `${stockOnPage} acc`}</p></div>
    </div>
    </div>
- </div>
+ </header>
  <form onSubmit={search} role="search" className="mt-7 flex gap-3"><label className="relative min-w-0 flex-1"><span className="sr-only">T&#236;m acc</span><Search className="pointer-events-none absolute left-3 top-1/2 z-10 size-4 -translate-y-1/2 text-[var(--muted)]" aria-hidden="true"/><input type="search" value={query} onChange={e=>setQuery(e.target.value)} className="chocode-field w-full pl-10" placeholder="T&#236;m m&#7863;t h&#224;ng…"/></label><button type="submit" aria-label="T&#236;m" className="chocode-btn fx-press"><Search size={18}/><span className="hidden sm:inline">T&#236;m</span></button></form>
  <div className="mt-8 flex items-center justify-between gap-3"><p className="text-sm tabular-nums text-[var(--muted)]">{loading?"Đang tải tài khoản…":total===0?"Không có tài khoản nào":`Hiển thị ${start}–${end} trong tổng số ${total} tài khoản`}</p></div>
  {loading?<div className="mt-6 flex flex-col gap-3" role="status" aria-label="Đang tải tài khoản">{Array.from({length:4},(_,i)=><div key={i} className="chocode-card flex gap-4 p-4"><div className="aspect-[16/10] w-44 shrink-0 animate-pulse rounded-xl bg-[var(--skeleton)]"/><div className="flex-1 py-1"><div className="h-5 w-40 animate-pulse rounded-lg bg-[var(--skeleton)]"/><div className="mt-2 h-4 w-full animate-pulse rounded-lg bg-[var(--skeleton)]"/><div className="mt-2 h-4 w-2/3 animate-pulse rounded-lg bg-[var(--skeleton)]"/></div></div>)}</div>
