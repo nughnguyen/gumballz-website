@@ -36,8 +36,9 @@ export default function ProfilePage() {
   const [saving, setSaving] = useState(false);
 
   const [telegramChatId, setTelegramChatId] = useState("");
-  const [emailNotif, setEmailNotif] = useState({ orders: true, wallet: true, news: true });
-  const [telegramNotif, setTelegramNotif] = useState(false);
+  const [emailNotif, setEmailNotif] = useState({ orders: true, messages: true, system: true });
+  const [telegramNotif, setTelegramNotif] = useState({ orders: false, messages: false, system: false });
+  const [notifSaving, setNotifSaving] = useState(false);
 
   useEffect(() => {
     const draft = loadDraft();
@@ -48,7 +49,7 @@ export default function ProfilePage() {
     try {
       setTelegramChatId(window.localStorage.getItem("gz-telegram-chat-id") ?? "");
       const saved = JSON.parse(window.localStorage.getItem("gz-email-notif") ?? "null") as typeof emailNotif | null;
-      if (saved) setEmailNotif(saved);
+      if (saved && typeof saved.orders === "boolean") setEmailNotif({ orders: saved.orders, messages: saved.messages ?? true, system: saved.system ?? true });
     } catch { /* bỏ qua */ }
     let active = true;
     void (async () => {
@@ -110,6 +111,19 @@ export default function ProfilePage() {
     });
   }
 
+  // Chưa có API lưu cấu hình thông báo lên máy chủ: chỉ lưu trên thiết bị này.
+  function saveNotifSettings() {
+    try {
+      window.localStorage.setItem("gz-email-notif", JSON.stringify(emailNotif));
+      window.localStorage.setItem("gz-telegram-chat-id", telegramChatId);
+    } catch { /* bỏ qua */ }
+    setNotifSaving(true);
+    window.setTimeout(() => {
+      setNotifSaving(false);
+      toast("Đã lưu trên thiết bị này", { kind: "info", message: "Tính năng lưu cấu hình thông báo lên máy chủ đang được chuẩn bị." });
+    }, 400);
+  }
+
   if (!ready) {
     return (
       <main className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6">
@@ -123,6 +137,11 @@ export default function ProfilePage() {
 
   return (
     <main className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6">
+      <nav aria-label="Breadcrumb" className="mb-4 text-sm text-[var(--muted)]">
+        <Link href="/" className="font-bold hover:text-[var(--primary)] hover:underline">Trang chủ</Link>
+        <span className="mx-2" aria-hidden="true">&gt;</span>
+        <span aria-current="page" className="font-bold text-[var(--foreground)]">Hồ sơ</span>
+      </nav>
       <div className="grid items-start gap-5 lg:grid-cols-[1fr_380px]">
         <div className="min-w-0 space-y-5">
           <section aria-label="Hồ sơ của bạn" className="chocode-card p-6 sm:p-7">
@@ -132,7 +151,10 @@ export default function ProfilePage() {
               </span>
               <div className="min-w-0 flex-1">
                 <h1 className="truncate text-2xl font-black text-[var(--foreground)]">{name}</h1>
-                <p className="mt-1 flex items-center gap-1.5 truncate text-sm text-[var(--muted)]">
+                <p className="mt-2">
+                  <span className="inline-flex items-center rounded-full bg-[var(--primary-light)]/60 px-3 py-1 text-xs font-black text-[var(--primary)]">Thành viên</span>
+                </p>
+                <p className="mt-2 flex items-center gap-1.5 truncate text-sm text-[var(--muted)]">
                   <Mail size={14} className="shrink-0" /> {email}
                 </p>
                 <p className="mt-1 text-sm text-[var(--muted)]">Thành viên từ {memberSince || "—"}</p>
@@ -218,7 +240,7 @@ export default function ProfilePage() {
             <h2 className="flex items-center gap-2 text-base font-black text-[var(--foreground)]">
               <Bell size={18} className="text-[var(--primary)]" /> Cấu hình nhận thông báo
             </h2>
-            <label htmlFor="profile-tg-chat-id" className="mt-5 block text-sm font-black text-[var(--foreground)]">Telegram Chat ID</label>
+            <label htmlFor="profile-tg-chat-id" className="mt-5 block text-sm font-black text-[var(--foreground)]">Số ID Chat Telegram</label>
             <input
               id="profile-tg-chat-id"
               value={telegramChatId}
@@ -228,14 +250,14 @@ export default function ProfilePage() {
               className="mt-2 h-12 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--background)] px-4 text-sm text-[var(--foreground)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--primary)]"
             />
             <p className="mt-2 text-xs leading-5 text-[var(--muted)]">
-              Nhắn tin cho bot Telegram của GumballZ rồi gửi lệnh để lấy Chat ID, sau đó dán vào đây để nhận thông báo đơn hàng qua Telegram.
+              Cách lấy Chat ID: mở Telegram, tìm bot @userinfobot, gửi lệnh /start rồi gửi một tin nhắn bất kỳ — bot sẽ trả về Chat ID của bạn. Dán Chat ID vào ô trên để nhận thông báo đơn hàng qua Telegram.
             </p>
             <p className="mt-5 text-sm font-black text-[var(--foreground)]">Nhận qua Email</p>
             <div className="mt-2 space-y-2.5">
               {([
-                { key: "orders", label: "Đơn hàng mới & cập nhật đơn" },
-                { key: "wallet", label: "Thanh toán & biến động ví" },
-                { key: "news", label: "Tin tức & khuyến mãi" },
+                { key: "orders", label: "Trạng thái đơn hàng" },
+                { key: "messages", label: "Tin nhắn mới" },
+                { key: "system", label: "Thông báo hệ thống" },
               ] as const).map((item) => (
                 <label key={item.key} className="flex cursor-pointer items-center gap-2.5 text-sm text-[var(--foreground)]">
                   <input type="checkbox" checked={emailNotif[item.key]} onChange={() => toggleEmailNotif(item.key)} className="size-4 accent-[var(--primary)]" />
@@ -244,10 +266,21 @@ export default function ProfilePage() {
               ))}
             </div>
             <p className="mt-5 text-sm font-black text-[var(--foreground)]">Nhận qua Telegram</p>
-            <label className="mt-2 flex cursor-not-allowed items-center gap-2.5 text-sm text-[var(--muted)]" title="Thông báo Telegram chưa khả dụng">
-              <input type="checkbox" checked={telegramNotif} disabled className="size-4 accent-[var(--primary)]" />
-              Thông báo đơn hàng qua Telegram (sắp mở)
-            </label>
+            <div className="mt-2 space-y-2.5">
+              {([
+                { key: "orders", label: "Trạng thái đơn hàng" },
+                { key: "messages", label: "Tin nhắn mới" },
+                { key: "system", label: "Thông báo hệ thống" },
+              ] as const).map((item) => (
+                <label key={item.key} className="flex cursor-not-allowed items-center gap-2.5 text-sm text-[var(--muted)]" title="Thông báo Telegram chưa khả dụng">
+                  <input type="checkbox" checked={telegramNotif[item.key]} disabled className="size-4 accent-[var(--primary)]" />
+                  {item.label} (sắp mở)
+                </label>
+              ))}
+            </div>
+            <button type="button" disabled={notifSaving} onClick={saveNotifSettings} className="neo-button mt-5 h-11 w-full justify-center disabled:opacity-60">
+              <Save size={16} /> {notifSaving ? "Đang lưu…" : "Lưu thay đổi"}
+            </button>
           </section>
 
           <section aria-label="Quản lý API Key cá nhân" className="chocode-card p-6">
@@ -264,10 +297,10 @@ export default function ProfilePage() {
             </button>
             <dl className="mt-5 grid grid-cols-2 gap-3 text-center">
               {[
-                { label: "Đã sử dụng", value: "0" },
+                { label: "Đã dùng", value: "0" },
                 { label: "Còn lại", value: "0" },
                 { label: "% đã dùng", value: "0%" },
-                { label: "Tổng req", value: "0" },
+                { label: "Quota", value: "0" },
               ].map((s) => (
                 <div key={s.label} className="rounded-2xl border border-[var(--border-strong)] bg-[var(--background)] px-2 py-3.5">
                   <dt className="text-xs text-[var(--muted)]">{s.label}</dt>

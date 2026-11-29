@@ -18,11 +18,14 @@ export default function SiteChrome({children}:{children:React.ReactNode}){
   if (admin) return <>{children}</>;
 
   return (
-    <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)]">
+    <div className="isolate min-h-screen bg-[var(--background)] text-[var(--foreground)]">
       <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} />
       <div className="lg:pl-64">
         <Topbar onMenu={() => setMenuOpen(true)} />
-        <div className="min-h-[calc(100vh-4rem)]">{children}</div>
+        {/* pt-16 bù cho Topbar fixed (main gốc: "ml-0 pt-16 lg:ml-64").
+            Không thêm p-4 sm:p-6 ở đây: các page GumballZ đã tự có px-4 py-4/5
+            sm:px-6 (vd app/page.tsx, app/courses/page.tsx) — thêm nữa sẽ padding đôi. */}
+        <div className="min-h-[calc(100vh-4rem)] pt-16">{children}</div>
         <Footer />
       </div>
       <FloatingActions />

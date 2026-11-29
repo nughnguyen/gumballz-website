@@ -11,6 +11,7 @@ import {
   LogIn,
   Package,
   Plus,
+  Search,
   TerminalSquare,
   Workflow,
 } from "lucide-react";
@@ -41,9 +42,9 @@ type OrderStatus = "pending" | "accepted" | "in_progress" | "waiting_payment" | 
 const STATUSES: { key: OrderStatus | "all"; label: string; pill: string }[] = [
   { key: "all", label: "Tất cả", pill: "" },
   { key: "pending", label: "Chờ xử lý", pill: "bg-amber-100 text-amber-800" },
-  { key: "accepted", label: "Đã tiếp nhận", pill: "bg-[var(--primary-light)] text-[var(--primary)]" },
-  { key: "in_progress", label: "Đang thực hiện", pill: "bg-violet-100 text-violet-800" },
-  { key: "waiting_payment", label: "Chờ thanh toán", pill: "bg-orange-100 text-orange-800" },
+  { key: "accepted", label: "Đã xác nhận", pill: "bg-[var(--primary-light)] text-[var(--primary)]" },
+  { key: "in_progress", label: "Đang làm", pill: "bg-violet-100 text-violet-800" },
+  { key: "waiting_payment", label: "Nghiệm thu", pill: "bg-orange-100 text-orange-800" },
   { key: "completed", label: "Hoàn thành", pill: "bg-emerald-100 text-emerald-800" },
   { key: "cancelled", label: "Đã hủy", pill: "bg-rose-100 text-rose-800" },
 ];
@@ -77,11 +78,17 @@ function formatDate(iso?: string) {
   return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString("vi-VN");
 }
 
+// So khớp tìm kiếm không phân biệt hoa/thường và dấu tiếng Việt.
+function norm(s?: string) {
+  return (s ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+}
+
 export default function OrdersPage() {
   const { loggedIn } = useSession();
   const [requests, setRequests] = useState<ServiceRequest[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [filter, setFilter] = useState<OrderStatus | "all">("all");
+  const [query, setQuery] = useState("");
 
   useEffect(() => {
     try {
@@ -97,10 +104,18 @@ export default function OrdersPage() {
     return c;
   }, [requests]);
 
-  const visible = useMemo(
-    () => (filter === "all" ? requests : requests.filter((r) => (r.status ?? "pending") === filter)),
-    [requests, filter],
-  );
+  const visible = useMemo(() => {
+    const q = norm(query.trim());
+    let list = filter === "all" ? requests : requests.filter((r) => (r.status ?? "pending") === filter);
+    // Dữ liệu đơn không có field "khách hàng" riêng; khách hàng được nhận diện
+    // qua các field liên hệ đã lưu (email / điện thoại / Zalo / Facebook).
+    if (q) {
+      list = list.filter((r) =>
+        [r.title, r.email, r.phone, r.zalo, r.facebook].some((v) => norm(v).includes(q)),
+      );
+    }
+    return list;
+  }, [requests, filter, query]);
 
   if (!loggedIn) {
     return (
@@ -123,12 +138,24 @@ export default function OrdersPage() {
     <main className="mx-auto w-full max-w-7xl px-4 py-4 sm:px-6 sm:py-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-black text-[var(--foreground)]">Đơn dịch vụ</h1>
+          <h1 className="text-2xl font-black text-[var(--foreground)]">Đơn của tôi</h1>
           <p className="mt-1 text-sm font-medium text-[var(--muted)]">
             {loaded ? `${requests.length} đơn đã đặt · theo dõi tiến độ xử lý tại đây.` : "Đang tải danh sách đơn…"}
           </p>
         </div>
         <Link href="/orders/new" className="chocode-btn"><Plus size={17} /> Đặt dịch vụ</Link>
+      </div>
+
+      <div className="relative mt-5">
+        <Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[var(--muted)]" />
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Tìm kiếm tiêu đề hoặc khách hàng..."
+          aria-label="Tìm kiếm đơn hàng"
+          className="h-11 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] pl-11 pr-4 text-sm font-medium text-[var(--foreground)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary-light)]"
+        />
       </div>
 
       <div className="mt-5 flex flex-wrap gap-2" role="tablist" aria-label="Lọc theo trạng thái">
@@ -164,13 +191,21 @@ export default function OrdersPage() {
         <section className="mt-5 rounded-2xl border-2 border-dashed border-[var(--border-strong)] bg-[var(--surface)] p-10 text-center">
           <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-[var(--primary-light)] text-[var(--primary)]"><Package size={26} /></span>
           <p className="mt-4 text-lg font-black text-[var(--foreground)]">
-            {requests.length === 0 ? "Chưa có đơn dịch vụ nào" : "Không có đơn nào ở trạng thái này"}
+            {requests.length === 0
+              ? "Chưa có đơn nào. Bắt đầu bằng cách đặt dịch vụ đầu tiên."
+              : query.trim()
+                ? "Không tìm thấy đơn nào"
+                : "Không có đơn nào ở trạng thái này"}
           </p>
-          <p className="mt-1 text-sm font-medium text-[var(--muted)]">
-            {requests.length === 0 ? "Đặt đơn lập trình Website, Automation, MMO Bot theo yêu cầu của bạn." : "Thử chọn trạng thái khác để xem các đơn còn lại."}
-          </p>
+          {requests.length > 0 && (
+            <p className="mt-1 text-sm font-medium text-[var(--muted)]">
+              {query.trim()
+                ? "Thử từ khóa khác hoặc chọn trạng thái khác để xem các đơn còn lại."
+                : "Thử chọn trạng thái khác để xem các đơn còn lại."}
+            </p>
+          )}
           {requests.length === 0 && (
-            <Link href="/orders/new" className="chocode-btn mx-auto mt-5 w-fit"><Plus size={17} /> Đặt dịch vụ đầu tiên</Link>
+            <Link href="/orders/new" className="chocode-btn mx-auto mt-5 w-fit"><Plus size={17} /> Đặt dịch vụ ngay</Link>
           )}
         </section>
       ) : (

@@ -1,24 +1,33 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Bell, Globe, LogOut, Mail, Megaphone, MessageCircle, Monitor, Moon, Send, Sun, Users, UserRound, X } from "lucide-react";
 import { supabase } from "@/app/utils/supabaseClient";
 import { useToast } from "./Toast";
-import { applyTheme, isDarkNow, readThemeMode, type ThemeMode } from "./theme";
+import { applyTheme, readThemeMode, type ThemeMode } from "./theme";
 import { setLang, t, useLang } from "./language";
-
-const themeOptions: { mode: ThemeMode; label: string; icon: React.ReactNode }[] = [
-  { mode: "light", label: "Sáng", icon: <Sun size={14} /> },
-  { mode: "dark", label: "Tối", icon: <Moon size={14} /> },
-  { mode: "system", label: "Hệ thống", icon: <Monitor size={14} /> },
-];
 
 function initialOf(email: string) {
   const name = (email.split("@")[0] || "G").trim();
   return (name.charAt(0) || "G").toUpperCase();
 }
 
+// Email hiển thị không gãy ở dấu @ — giống helper trong chunk gốc.
+function EmailLine({ email }: { email: string }) {
+  const at = email.lastIndexOf("@");
+  if (at < 0) return <span className="block truncate">{email}</span>;
+  return (
+    <span className="flex min-w-0">
+      <span className="truncate">{email.slice(0, at)}</span>
+      <span className="shrink-0">{email.slice(at)}</span>
+    </span>
+  );
+}
+
+// Chuông thông báo theo chunk gốc: nút icon trần size-5, dropdown sm:w-96,
+// mobile fixed inset-x-3 top-[68px]; trống thì một dòng "Chưa có thông báo nào."
+// (GumballZ chưa có nguồn thông báo thật nên không bịa số lượng/badge chưa đọc.)
 export function NotificationsBell({ open, onToggle, onClose }: { open: boolean; onToggle: () => void; onClose: () => void }) {
   const lang = useLang();
   return (
@@ -28,22 +37,22 @@ export function NotificationsBell({ open, onToggle, onClose }: { open: boolean; 
         onClick={onToggle}
         aria-label={t(lang, "topbar.notifications")}
         aria-expanded={open}
+        aria-haspopup="true"
+        aria-controls="header-notifications"
         title={t(lang, "topbar.notifications")}
-        className="grid size-10 place-items-center rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--foreground)] shadow-[var(--elevation-card)] transition hover:bg-[var(--button-hover)] active:scale-[0.98]"
+        className={`relative grid size-10 shrink-0 cursor-pointer place-items-center rounded-xl text-foreground/70 outline-none transition-colors hover:bg-[var(--item-hover)] hover:text-foreground ${open ? "bg-[var(--item-hover)] text-foreground" : ""}`}
       >
-        <Bell size={18} />
+        <Bell size={20} />
       </button>
       {open && (
         <>
           <button type="button" aria-label="Đóng thông báo" tabIndex={-1} onClick={onClose} className="fixed inset-0 z-40 cursor-default" />
-          <div className="absolute right-0 top-[calc(100%+8px)] z-50 w-[470px] max-w-[85vw] rounded-2xl bg-[var(--surface)] shadow-[var(--elevation-popover)] ring-1 ring-[var(--card-ring)]">
-            <p className="border-b border-[var(--border-strong)] px-4 py-3 text-sm font-bold text-[var(--foreground)]">{t(lang, "topbar.notifications")}</p>
-            <div className="flex flex-col items-center px-4 py-8 text-center">
-              <span className="grid size-12 place-items-center rounded-2xl bg-[var(--primary-light)] text-[var(--primary)]"><Bell size={22} /></span>
-              <p className="mt-3 text-sm font-bold text-[var(--foreground)]">{t(lang, "notif.empty")}</p>
-              <p className="mt-1 text-xs leading-5 text-[var(--muted)]">{t(lang, "notif.emptySub")}</p>
+          <section id="header-notifications" aria-label={t(lang, "topbar.notifications")} className="fixed inset-x-3 top-[68px] z-40 animate-pop-in overflow-hidden rounded-2xl border border-border-strong bg-surface shadow-[var(--elevation-popover)] sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:w-96">
+            <div className="flex h-12 items-center justify-between gap-3 border-b border-border-strong px-4">
+              <h2 className="text-sm font-semibold text-foreground">{t(lang, "topbar.notifications")}</h2>
             </div>
-          </div>
+            <p className="px-4 py-6 text-center text-sm text-muted">{t(lang, "notif.empty")}</p>
+          </section>
         </>
       )}
     </div>
@@ -127,73 +136,99 @@ export function SystemNoticeDialog({ open, onClose }: { open: boolean; onClose: 
   );
 }
 
+// Hàng trong menu tài khoản theo chunk gốc: h-10, gap-2.5, px-3, rounded-xl,
+// text-sm, text-foreground/80, icon size-4, hover bg-item-hover.
+const menuRow =
+  "flex h-10 w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 text-left text-sm text-foreground/80 outline-none transition-colors hover:bg-[var(--item-hover)] hover:text-foreground";
+
+const themeOrder: ThemeMode[] = ["light", "dark", "system"];
+
 export default function AccountMenu({ email, open, onToggle, onClose, onOpenNotifications }: { email: string; open: boolean; onToggle: () => void; onClose: () => void; onOpenNotifications: () => void }) {
   const { toast } = useToast();
   const lang = useLang();
   const [mode, setMode] = useState<ThemeMode>(() => readThemeMode());
-  const [dark, setDark] = useState(() => isDarkNow());
+  const [loggingOut, setLoggingOut] = useState(false);
   const [noticeOpen, setNoticeOpen] = useState(false);
+
+  // Đồng bộ nhãn giao diện với chế độ hiện tại mỗi lần mở menu: theme có thể đã
+  // đổi từ nút theme trên Topbar/Sidebar trong lúc menu đóng, nhãn cũ sẽ lệch
+  // (quan sát thật: menu Chocode hiển thị "Giao diện Sáng" đúng chế độ hiện tại).
+  useEffect(() => {
+    if (open) setMode(readThemeMode());
+  }, [open]);
   const name = (email.split("@")[0] || "GumballZ").trim();
 
   function pickTheme(m: ThemeMode) {
     setMode(m);
     applyTheme(m);
-    setDark(isDarkNow());
+  }
+
+  // Gốc Chocode chỉ có Sáng/Tối (toggle 2 nấc). GumballZ giữ thêm chế độ Hệ thống
+  // nên hàng này xoay vòng Sáng → Tối → Hệ thống, vẫn một hàng như gốc.
+  function cycleTheme() {
+    pickTheme(themeOrder[(themeOrder.indexOf(mode) + 1) % themeOrder.length]);
   }
 
   async function signOut() {
-    await supabase.auth.signOut();
-    location.assign("/");
+    if (loggingOut) return;
+    setLoggingOut(true);
+    try {
+      await supabase.auth.signOut();
+      location.assign("/");
+    } catch (e) {
+      console.error("Logout failed:", e);
+      setLoggingOut(false);
+    }
   }
 
   return (
     <div className="relative shrink-0">
+      {/* Avatar trong nút size-8 (sm) đặt trong nút tròn size-10 — giống gốc. */}
       <button
         type="button"
         onClick={onToggle}
         aria-label={t(lang, "topbar.accountMenu")}
         aria-expanded={open}
+        aria-haspopup="true"
+        aria-controls="header-account-menu"
         title={email || t(lang, "nav.account")}
-        className="grid size-10 place-items-center rounded-full bg-[var(--primary)] text-sm font-black text-white shadow-[var(--elevation-card)] transition hover:bg-[var(--primary-hover)] active:scale-[0.98]"
+        className={`ml-1 grid size-10 cursor-pointer place-items-center rounded-full outline-none transition-shadow hover:ring-2 hover:ring-foreground/10 ${open ? "ring-2 ring-foreground/10" : ""}`}
       >
-        {initialOf(email)}
+        <span className="grid size-8 place-items-center rounded-full bg-primary text-xs font-semibold text-white">{initialOf(email)}</span>
       </button>
       {open && (
         <>
           <button type="button" aria-label="Đóng menu tài khoản" tabIndex={-1} onClick={onClose} className="fixed inset-0 z-40 cursor-default" />
-          <div className="absolute right-0 top-[calc(100%+8px)] z-50 w-[270px] max-w-[85vw] rounded-2xl bg-[var(--surface)] p-2 shadow-[var(--elevation-popover)] ring-1 ring-[var(--card-ring)]">
-            <div className="flex items-center gap-3 px-3 py-2.5">
-              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[var(--primary)] text-sm font-black text-white">{initialOf(email)}</span>
-              <span className="min-w-0">
-                <span className="block truncate text-sm font-bold text-[var(--foreground)]">{name}</span>
-                <span className="block truncate text-xs text-[var(--muted)]">{email}</span>
-              </span>
-            </div>
-            <div className="my-1 h-px bg-[var(--border-strong)]" />
-            <Link href="/profile" onClick={onClose} className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--foreground)] transition hover:bg-[var(--item-hover)]">
-              <UserRound size={16} className="shrink-0 text-[var(--muted)]" /> {t(lang, "menu.profile")}
-            </Link>
+          <div id="header-account-menu" className="absolute right-0 top-12 z-40 w-64 animate-pop-in rounded-2xl border border-border-strong bg-surface p-1 shadow-[var(--elevation-popover)]">
             <div className="px-3 py-2">
-              <p className="flex items-center justify-between text-sm font-medium text-[var(--foreground)]">
-                <span className="flex items-center gap-2.5">{dark ? <Moon size={16} className="text-[var(--muted)]" /> : <Sun size={16} className="text-[var(--muted)]" />} {t(lang, "menu.theme")}</span>
-                <span className="text-xs font-bold text-[var(--muted)]">{mode === "light" ? t(lang, "menu.light") : mode === "dark" ? t(lang, "menu.dark") : t(lang, "menu.system")}</span>
-              </p>
-              <div className="mt-2 grid grid-cols-3 gap-1 rounded-xl bg-[var(--secondary)] p-1" role="group" aria-label="Chọn giao diện">
-                {themeOptions.map((o) => (
-                  <button key={o.mode} type="button" aria-pressed={mode === o.mode} onClick={() => pickTheme(o.mode)} className={`inline-flex items-center justify-center gap-1 rounded-lg px-1 py-1.5 text-xs font-bold transition ${mode === o.mode ? "bg-[var(--surface)] text-[var(--foreground)] shadow-[var(--elevation-card)]" : "text-[var(--muted)] hover:text-[var(--foreground)]"}`}>
-                    {o.icon}{t(lang, o.mode === "light" ? "menu.light" : o.mode === "dark" ? "menu.dark" : "menu.system")}
-                  </button>
-                ))}
-              </div>
+              <p className="truncate text-sm font-medium text-foreground">{name}</p>
+              {email && (
+                <p className="text-xs text-muted">
+                  <EmailLine email={email} />
+                </p>
+              )}
             </div>
-            <button type="button" onClick={() => { const next = lang === "vi" ? "en" : "vi"; setLang(next); onClose(); toast(next === "en" ? "English UI is on the way" : "Đã chuyển sang Tiếng Việt", { kind: "info", message: next === "en" ? "Topbar and sidebar are now in English. Full English UI is coming soon — prices stay in VND." : "Giao diện đã chuyển sang Tiếng Việt." }); }} className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-[var(--foreground)] transition hover:bg-[var(--item-hover)]">
-              <Globe size={16} className="shrink-0 text-[var(--muted)]" /> {t(lang, "menu.language")} — {lang === "vi" ? "Tiếng Việt" : "English"}
-            </button>
-            <button type="button" onClick={() => { onClose(); setNoticeOpen(true); }} className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-[var(--foreground)] transition hover:bg-[var(--item-hover)]">
-              <Bell size={16} className="shrink-0 text-[var(--muted)]" /> {t(lang, "menu.systemNotifications")}
-            </button>
-            <div className="my-1 h-px bg-[var(--border-strong)]" />
-            <button type="button" onClick={() => void signOut()} className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-[var(--danger)] transition hover:bg-[var(--danger-bg)]">
+            <div className="my-1 h-px bg-border-strong" />
+            <div className="flex flex-col gap-1">
+              <Link href="/profile" onClick={onClose} className={menuRow}>
+                <UserRound size={16} className="shrink-0" /> {t(lang, "menu.profile")}
+              </Link>
+              <button type="button" onClick={cycleTheme} className={menuRow}>
+                {mode === "light" ? <Sun size={16} className="shrink-0" /> : mode === "dark" ? <Moon size={16} className="shrink-0" /> : <Monitor size={16} className="shrink-0" />}
+                <span className="min-w-0 flex-1 truncate">{t(lang, "menu.theme")}</span>
+                <span className="shrink-0 text-xs text-muted">{mode === "light" ? t(lang, "menu.light") : mode === "dark" ? t(lang, "menu.dark") : t(lang, "menu.system")}</span>
+              </button>
+              <button type="button" onClick={() => { const next = lang === "vi" ? "en" : "vi"; setLang(next); onClose(); toast(next === "en" ? "English UI is on the way" : "Đã chuyển sang Tiếng Việt", { kind: "info", message: next === "en" ? "Topbar and sidebar are now in English. Full English UI is coming soon — prices stay in VND." : "Giao diện đã chuyển sang Tiếng Việt." }); }} className={menuRow}>
+                <Globe size={16} className="shrink-0" />
+                <span className="min-w-0 flex-1 truncate">{t(lang, "menu.language")}</span>
+                <span className="shrink-0 text-xs text-muted">{lang === "vi" ? "Tiếng Việt" : "English"}</span>
+              </button>
+              <button type="button" onClick={() => { onClose(); setNoticeOpen(true); }} className={menuRow}>
+                <Megaphone size={16} className="shrink-0" /> {t(lang, "menu.systemNotifications")}
+              </button>
+            </div>
+            <div className="my-1 h-px bg-border-strong" />
+            <button type="button" onClick={() => void signOut()} disabled={loggingOut} className={`${menuRow} hover:bg-[var(--danger-bg)] hover:text-danger disabled:pointer-events-none disabled:opacity-50`}>
               <LogOut size={16} className="shrink-0" /> {t(lang, "menu.logout")}
             </button>
           </div>

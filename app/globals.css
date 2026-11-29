@@ -3,48 +3,68 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background:#f4f4f6; --foreground:#2c2c2c; --muted:#707070;
-  --primary:#2563eb; --primary-hover:#3b76ee; --primary-foreground:#fff;
+  color-scheme:light;
+  --primary:#2563eb; --primary-solid:#2563eb; --primary-hover:#3b76ee; --primary-foreground:#fff;
   --primary-light:rgba(37,99,235,.08);
-  --surface:#fff; --surface-hover:#f8f8fa; --popover:#fff;
+  --background:#f4f4f6; --surface:#fff; --surface-hover:#f8f8fa; --popover:#fff;
+  --foreground:#2c2c2c; --muted:#707070;
   --border:#f7f7f8; --border-strong:#eaeaea; --item-hover:#f4f4f6;
   --secondary:#e7e8ec; --secondary-hover:#dbdce2; --button-hover:#f1f1f3;
   --ring-focus:rgba(37,99,235,.12); --border-focus:#2563eb;
   --skeleton:#e7e7ea; --card-ring:rgba(0,0,0,.03);
-  --success:#007a55; --success-bg:#ecfdf5; --danger:#c70036; --danger-bg:rgba(255,32,86,.1);
-  --warning:#bb4d00; --warning-bg:#fffbeb;
   --elevation-card:0 1px 2px 0 rgba(0,0,0,.04),0 2px 8px -2px rgba(0,0,0,.06);
   --elevation-card-hover:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1);
   --elevation-popover:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);
   --elevation-modal:0 20px 25px -5px rgba(0,0,0,.1),0 8px 10px -6px rgba(0,0,0,.1);
-  --font-sans:"Space Grotesk",ui-sans-serif,system-ui,sans-serif;
+  --danger:#c70036; --danger-bg:rgba(255,32,86,.1);
+  --error:#c10007; --error-bg:#fef2f2;
+  --success:#007a55; --success-bg:#ecfdf5;
+  --warning:#bb4d00; --warning-bg:#fffbeb;
+  --neutral:#52525c; --neutral-bg:#f4f4f5;
+  --font-sans:var(--font-space-grotesk),ui-sans-serif,system-ui,sans-serif;
   --font-mono:var(--font-jetbrains-mono),ui-monospace,SFMono-Regular,monospace;
 }
 .dark {
-  --background:#05060f; --foreground:#e9edf5; --muted:#8b93a7;
-  --primary:#60a5fa; --primary-hover:#7fb4fb; --primary-foreground:#05060f;
+  color-scheme:dark;
+  --primary:#60a5fa; --primary-solid:#2563eb; --primary-hover:#3b76ee; --primary-foreground:#fff;
   --primary-light:rgba(96,165,250,.15);
-  --surface:#0f111a; --surface-hover:#141722; --popover:#0f111a;
-  --border:rgba(160,180,220,.12); --border-strong:rgba(160,180,220,.16); --item-hover:#141722;
-  --secondary:#1a1d29; --secondary-hover:#222635; --button-hover:#171a26;
-  --ring-focus:rgba(96,165,250,.25); --border-focus:rgba(96,165,250,.6);
-  --skeleton:#1a1d29; --card-ring:hsla(0,0%,100%,.1);
-  --success:#34d399; --success-bg:rgba(52,211,153,.12); --danger:#fb7185; --danger-bg:rgba(251,113,133,.12);
-  --warning:#fbbf24; --warning-bg:rgba(251,191,36,.12);
-  --elevation-card:0 1px 2px 0 rgba(0,0,0,.3),0 2px 8px -2px rgba(0,0,0,.4);
-  --elevation-card-hover:0 8px 16px -4px rgba(0,0,0,.5),0 4px 8px -4px rgba(0,0,0,.4);
-  --elevation-popover:0 16px 32px -8px rgba(0,0,0,.6);
+  --background:#05060f; --surface:#0f111a; --surface-hover:#141722; --popover:#171a26;
+  --foreground:#e9edf5; --muted:#8b93a7;
+  --border:rgba(160,180,220,.12); --border-strong:rgba(160,180,220,.16); --item-hover:hsla(0,0%,100%,.05);
+  --secondary:hsla(0,0%,100%,.08); --secondary-hover:hsla(0,0%,100%,.13); --button-hover:hsla(0,0%,100%,.08);
+  --ring-focus:rgba(96,165,250,.15); --border-focus:rgba(96,165,250,.6);
+  --skeleton:hsla(0,0%,100%,.08); --card-ring:hsla(0,0%,100%,.1);
+  --elevation-card:0 1px 2px 0 rgba(0,0,0,.4);
+  --elevation-card-hover:0 4px 6px -1px rgba(0,0,0,.5);
+  --elevation-popover:0 10px 15px -3px rgba(0,0,0,.5),0 4px 6px -4px rgba(0,0,0,.5);
   --elevation-modal:0 20px 25px -5px rgba(0,0,0,.6),0 8px 10px -6px rgba(0,0,0,.6);
+  --danger:#ff637e; --danger-bg:rgba(255,32,86,.1);
+  --error:#ff6467; --error-bg:rgba(251,44,54,.1);
+  --success:#00d492; --success-bg:rgba(0,188,125,.15);
+  --warning:#ff8904; --warning-bg:rgba(254,154,0,.15);
+  --neutral:#9f9fa9; --neutral-bg:hsla(240,4%,46%,.15);
 }
 @theme inline {
   --color-background:var(--background); --color-foreground:var(--foreground);
   --color-muted:var(--muted); --color-primary:var(--primary);
+  --color-primary-solid:var(--primary-solid);
   --color-primary-hover:var(--primary-hover); --color-primary-foreground:var(--primary-foreground);
   --color-primary-light:var(--primary-light);
   --color-surface:var(--surface); --color-surface-hover:var(--surface-hover);
+  --color-popover:var(--popover);
   --color-border:var(--border); --color-border-strong:var(--border-strong);
-  --color-secondary:var(--secondary); --color-success:var(--success); --color-danger:var(--danger);
-  --font-sans:"Space Grotesk",ui-sans-serif,system-ui,sans-serif;
+  --color-border-focus:var(--border-focus);
+  --color-item-hover:var(--item-hover);
+  --color-secondary:var(--secondary); --color-secondary-hover:var(--secondary-hover);
+  --color-button-hover:var(--button-hover);
+  --color-ring-focus:var(--ring-focus);
+  --color-skeleton:var(--skeleton); --color-card-ring:var(--card-ring);
+  --color-success:var(--success); --color-success-bg:var(--success-bg);
+  --color-danger:var(--danger); --color-danger-bg:var(--danger-bg);
+  --color-error:var(--error); --color-error-bg:var(--error-bg);
+  --color-warning:var(--warning); --color-warning-bg:var(--warning-bg);
+  --color-neutral:var(--neutral); --color-neutral-bg:var(--neutral-bg);
+  --font-sans:var(--font-space-grotesk),ui-sans-serif,system-ui,sans-serif;
   --font-mono:var(--font-jetbrains-mono),ui-monospace,SFMono-Regular,monospace;
 }
 
@@ -64,24 +84,61 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   box-shadow:var(--elevation-card); transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;
 }
 .chocode-card:hover,.neo-card:hover,.clay-card:hover { transform:translateY(-2px); box-shadow:var(--elevation-card-hover); border-color:var(--border-focus); }
+/* Button gốc Chocode (chunk 4384, module 6760): base inline-flex shrink-0 cursor-pointer
+   items-center justify-center gap-2 whitespace-nowrap font-medium outline-none
+   transition-[background-color,color,transform] duration-150 active:scale-[0.98]
+   motion-reduce:transform-none disabled:pointer-events-none disabled:opacity-50.
+   Mặc định = size md (h-10 rounded-xl px-4 text-sm). */
 .chocode-btn,.neo-button,.clay-button {
-  display:inline-flex; align-items:center; justify-content:center; gap:.5rem;
-  border:1px solid transparent; border-radius:12px; background:var(--primary); color:#fff;
-  box-shadow:0 4px 14px -4px color-mix(in srgb,var(--primary) 45%,transparent);
-  padding:.8rem 1.2rem; font-weight:700; cursor:pointer;
-  transition:background-color .15s ease,transform .15s ease,box-shadow .15s ease;
+  display:inline-flex; align-items:center; justify-content:center; gap:.5rem; flex-shrink:0;
+  height:2.5rem; padding:0 1rem; border:1px solid transparent; border-radius:.75rem;
+  background:var(--primary); color:var(--primary-foreground);
+  font-size:.875rem; font-weight:500; white-space:nowrap; cursor:pointer; outline:none;
+  transition:background-color .15s ease,color .15s ease,transform .15s ease;
 }
-.chocode-btn:hover,.neo-button:hover,.clay-button:hover { background:var(--primary-hover); transform:translateY(-1px); }
+.chocode-btn:hover,.neo-button:hover,.clay-button:hover { background:var(--primary-hover); }
 .chocode-btn:active,.neo-button:active,.clay-button:active { transform:scale(.98); }
-.chocode-btn:disabled,.neo-button:disabled,.clay-button:disabled { cursor:not-allowed; opacity:.55; transform:none; }
 .chocode-btn-secondary,.neo-button-secondary,.clay-button-secondary {
-  display:inline-flex; align-items:center; justify-content:center; gap:.5rem;
-  border:1px solid var(--border-strong); border-radius:12px; background:var(--surface); color:var(--foreground);
-  box-shadow:var(--elevation-card); padding:.75rem 1.1rem; font-weight:700; cursor:pointer;
-  transition:background-color .15s ease,transform .15s ease,box-shadow .15s ease;
+  display:inline-flex; align-items:center; justify-content:center; gap:.5rem; flex-shrink:0;
+  height:2.5rem; padding:0 1rem; border:1px solid var(--border-strong); border-radius:.75rem;
+  background:var(--surface); color:var(--foreground);
+  font-size:.875rem; font-weight:500; white-space:nowrap; cursor:pointer; outline:none;
+  transition:background-color .15s ease,color .15s ease,transform .15s ease;
 }
-.chocode-btn-secondary:hover,.neo-button-secondary:hover,.clay-button-secondary:hover { background:var(--button-hover); transform:translateY(-1px); }
+.chocode-btn-secondary:hover,.neo-button-secondary:hover,.clay-button-secondary:hover { background:var(--button-hover); }
 .chocode-btn-secondary:active,.neo-button-secondary:active,.clay-button-secondary:active { transform:scale(.98); }
+.chocode-btn-ghost,.neo-button-ghost,.clay-button-ghost {
+  display:inline-flex; align-items:center; justify-content:center; gap:.5rem; flex-shrink:0;
+  height:2.5rem; padding:0 1rem; border:1px solid transparent; border-radius:.75rem;
+  background:transparent; color:color-mix(in srgb,var(--foreground) 70%,transparent);
+  font-size:.875rem; font-weight:500; white-space:nowrap; cursor:pointer; outline:none;
+  transition:background-color .15s ease,color .15s ease,transform .15s ease;
+}
+.chocode-btn-ghost:hover,.neo-button-ghost:hover,.clay-button-ghost:hover { background:var(--item-hover); color:var(--foreground); }
+.chocode-btn-ghost:active,.neo-button-ghost:active,.clay-button-ghost:active { transform:scale(.98); }
+.chocode-btn-danger,.neo-button-danger,.clay-button-danger {
+  display:inline-flex; align-items:center; justify-content:center; gap:.5rem; flex-shrink:0;
+  height:2.5rem; padding:0 1rem; border:1px solid transparent; border-radius:.75rem;
+  background:var(--danger-bg); color:var(--danger);
+  font-size:.875rem; font-weight:500; white-space:nowrap; cursor:pointer; outline:none;
+  transition:background-color .15s ease,color .15s ease,transform .15s ease;
+}
+.chocode-btn-danger:hover,.neo-button-danger:hover,.clay-button-danger:hover { background:rgba(244,63,94,.15); }
+.chocode-btn-danger:active,.neo-button-danger:active,.clay-button-danger:active { transform:scale(.98); }
+/* Size theo Button gốc: sm h-8 rounded-lg px-3 text-xs, md h-10 rounded-xl px-4 text-sm, lg h-11 rounded-xl px-5 text-sm. */
+.chocode-btn-sm { height:2rem; border-radius:.5rem; padding:0 .75rem; font-size:.75rem; }
+.chocode-btn-md { height:2.5rem; border-radius:.75rem; padding:0 1rem; font-size:.875rem; }
+.chocode-btn-lg { height:2.75rem; border-radius:.75rem; padding:0 1.25rem; font-size:.875rem; }
+.chocode-btn:disabled,.neo-button:disabled,.clay-button:disabled,
+.chocode-btn-secondary:disabled,.neo-button-secondary:disabled,.clay-button-secondary:disabled,
+.chocode-btn-ghost:disabled,.neo-button-ghost:disabled,.clay-button-ghost:disabled,
+.chocode-btn-danger:disabled,.neo-button-danger:disabled,.clay-button-danger:disabled { pointer-events:none; opacity:.5; }
+@media (prefers-reduced-motion:reduce) {
+  .chocode-btn:active,.neo-button:active,.clay-button:active,
+  .chocode-btn-secondary:active,.neo-button-secondary:active,.clay-button-secondary:active,
+  .chocode-btn-ghost:active,.neo-button-ghost:active,.clay-button-ghost:active,
+  .chocode-btn-danger:active,.neo-button-danger:active,.clay-button-danger:active { transform:none; }
+}
 .chocode-badge,.neo-badge,.clay-badge {
   display:inline-flex; align-items:center; gap:.4rem; border-radius:8px;
   background:var(--primary-light); color:var(--primary);
@@ -107,7 +164,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @keyframes toast-out { to { opacity:0; transform:translateY(8px) scale(.97); } }
 @keyframes fade-in { from { opacity:0; } to { opacity:1; } }
 @keyframes slide-up { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
-@keyframes pop-in { from { opacity:0; transform:scale(.96); } to { opacity:1; transform:scale(1); } }
+@keyframes pop-in { 0% { opacity:0; transform:translateY(-4px); } }
+@keyframes rise-in { 0% { opacity:0; transform:translateY(10px); } }
 @keyframes hero-fade { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
 .toast-in { animation:toast-in .25s ease both; }
 .toast-out { animation:toast-out .2s ease both; }
@@ -115,6 +173,20 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .slide-up { animation:slide-up .35s ease both; }
 .pop-in { animation:pop-in .25s ease both; }
 .animate-pop-in { animation:pop-in .15s ease-out; }
+.page-in>*>* { animation:rise-in .45s cubic-bezier(.22,1,.36,1) backwards; }
+.page-in>*>:nth-child(2) { animation-delay:60ms; }
+.page-in>*>:nth-child(3) { animation-delay:.12s; }
+.page-in>*>:nth-child(4) { animation-delay:.18s; }
+.page-in>*>:nth-child(5) { animation-delay:.24s; }
+.page-in>*>:nth-child(n+6) { animation-delay:.3s; }
+.stagger>* { animation:rise-in .45s cubic-bezier(.22,1,.36,1) backwards; }
+.stagger>:nth-child(2) { animation-delay:50ms; }
+.stagger>:nth-child(3) { animation-delay:.1s; }
+.stagger>:nth-child(4) { animation-delay:.15s; }
+.stagger>:nth-child(5) { animation-delay:.2s; }
+.stagger>:nth-child(6) { animation-delay:.25s; }
+.stagger>:nth-child(7) { animation-delay:.3s; }
+.stagger>:nth-child(n+8) { animation-delay:.35s; }
 .shadow-modal { box-shadow:var(--elevation-modal); }
 .hero-slide-in > * { animation:hero-fade .5s ease both; }
 .hero-slide-in > *:nth-child(2) { animation-delay:.06s; }
@@ -274,6 +346,11 @@ a.hx-step:hover::after { left:130%; }
 .hx-o2 .hx-ox { animation-delay:-4s; } .hx-o3 .hx-ox { animation-delay:-8s; }
 .hx-hero { z-index:2; left:24%; top:15%; width:52%; height:52%; animation:hxFloat 5s ease-in-out infinite; }
 .hx-spin { position:relative; display:grid; place-items:center; width:100%; height:100%; border-radius:9999px; color:#fff; background:radial-gradient(120% 120% at 30% 20%, hsla(0,0%,100%,.35), hsla(0,0%,100%,.06) 55%, var(--hx-deep)); box-shadow:inset 0 0 0 1px hsla(0,0%,100%,.35), 0 1em 1.1em rgba(0,0,0,.38), 0 0 1.4em var(--hx-glow); animation:hxSpin var(--T) var(--D) infinite both; }
+/* Icon hero có màu (coin SVG): bên Chocode .hx-spin KHÔNG có background disc — chỉ tắt disc khi trong là coin, slide dùng icon lucide Zap vẫn giữ disc cũ. */
+.hx-coin{display:block;width:100%;height:100%}
+.hx-ox,.hx-ox img{width:100%;height:100%}
+.hx-ox img{filter:drop-shadow(0 4px 6px rgb(0 0 0/.35))}
+.hx-spin:has(.hx-coin){display:block;background:none;box-shadow:none;filter:drop-shadow(0 1em 1.1em rgb(0 0 0/.38)) drop-shadow(0 0 1.4em var(--hx-glow))}
 .hx-glint { position:absolute; left:10%; top:7%; width:80%; height:80%; border-radius:9999px; overflow:hidden; pointer-events:none; }
 .hx-glint i { position:absolute; top:-20%; bottom:-20%; left:-60%; width:38%; background:linear-gradient(100deg, transparent, hsla(0,0%,100%,.82) 50%, transparent); transform:skewX(-18deg); opacity:0; animation:hxGlint var(--T) var(--D) infinite both; }
 .hx-check { position:absolute; z-index:1; right:0; top:2%; display:grid; place-items:center; width:26%; height:26%; padding:5%; border-radius:9999px; background:linear-gradient(160deg,#4ade80,#059669); color:#fff; box-shadow:0 0 0 .2em hsla(0,0%,100%,.9), 0 .5em 1em -.3em rgba(5,150,105,.9); opacity:0; animation:hxCheck var(--T) var(--D) infinite both; }
@@ -337,24 +414,24 @@ a.hx-step:hover::after { left:130%; }
 @keyframes hsShine { to { background-position:-220% 0; } }
 @keyframes hsSweep { 0%,50% { left:-60%; } 80%,to { left:125%; } }
 @keyframes hxLit1 { 0%,1% { opacity:0; } 22%,3% { opacity:1; } 25%,to { opacity:0; } }
-@keyframes hxLit2 { 0%,34% { opacity:0; } 36%,55% { opacity:1; } 58%,to { opacity:0; } }
-@keyframes hxLit3 { 0%,67% { opacity:0; } 69%,88% { opacity:1; } 91%,to { opacity:0; } }
+@keyframes hxLit2 { 0%,27% { opacity:0; } 29%,48% { opacity:1; } 51%,to { opacity:0; } }
+@keyframes hxLit3 { 0%,53% { opacity:0; } 55%,74% { opacity:1; } 77%,to { opacity:0; } }
 @keyframes hxF1 { 0%,4% { transform:scaleX(0); opacity:1; } 18%,95% { transform:scaleX(1); opacity:1; } 99% { transform:scaleX(1); opacity:0; } to { transform:scaleX(0); opacity:0; } }
-@keyframes hxF2 { 0%,33% { transform:scaleX(0); opacity:1; } 47%,95% { transform:scaleX(1); opacity:1; } 99% { transform:scaleX(1); opacity:0; } to { transform:scaleX(0); opacity:0; } }
-@keyframes hxF3 { 0%,66% { transform:scaleX(0); opacity:1; } 80%,95% { transform:scaleX(1); opacity:1; } 99% { transform:scaleX(1); opacity:0; } to { transform:scaleX(0); opacity:0; } }
+@keyframes hxF2 { 0%,30% { transform:scaleX(0); opacity:1; } 44%,95% { transform:scaleX(1); opacity:1; } 99% { transform:scaleX(1); opacity:0; } to { transform:scaleX(0); opacity:0; } }
+@keyframes hxF3 { 0%,56% { transform:scaleX(0); opacity:1; } 70%,95% { transform:scaleX(1); opacity:1; } 99% { transform:scaleX(1); opacity:0; } to { transform:scaleX(0); opacity:0; } }
 @keyframes hxA1 { 0%,17% { opacity:1; transform:none; } 20%,96% { opacity:0; transform:translateY(-7px); } to { opacity:1; transform:none; } }
-@keyframes hxA2 { 0%,50% { opacity:1; transform:none; } 53%,96% { opacity:0; transform:translateY(-7px); } to { opacity:1; transform:none; } }
-@keyframes hxA3 { 0%,83% { opacity:1; transform:none; } 86%,96% { opacity:0; transform:translateY(-7px); } to { opacity:1; transform:none; } }
+@keyframes hxA2 { 0%,43% { opacity:1; transform:none; } 46%,96% { opacity:0; transform:translateY(-7px); } to { opacity:1; transform:none; } }
+@keyframes hxA3 { 0%,69% { opacity:1; transform:none; } 72%,96% { opacity:0; transform:translateY(-7px); } to { opacity:1; transform:none; } }
 @keyframes hxB1 { 0%,17% { opacity:0; transform:translateY(7px); } 20%,96% { opacity:1; transform:none; } to { opacity:0; transform:translateY(7px); } }
-@keyframes hxB2 { 0%,50% { opacity:0; transform:translateY(7px); } 53%,96% { opacity:1; transform:none; } to { opacity:0; transform:translateY(7px); } }
-@keyframes hxB3 { 0%,83% { opacity:0; transform:translateY(7px); } 86%,96% { opacity:1; transform:none; } to { opacity:0; transform:translateY(7px); } }
+@keyframes hxB2 { 0%,43% { opacity:0; transform:translateY(7px); } 46%,96% { opacity:1; transform:none; } to { opacity:0; transform:translateY(7px); } }
+@keyframes hxB3 { 0%,69% { opacity:0; transform:translateY(7px); } 72%,96% { opacity:1; transform:none; } to { opacity:0; transform:translateY(7px); } }
 @keyframes hxIc1 { 0%,2% { transform:none; } 5% { transform:translateY(-5px) scale(1.12) rotate(-7deg); } 8% { transform:scale(.97) rotate(3deg); } 11%,to { transform:none; } }
-@keyframes hxIc2 { 0%,35% { transform:none; } 38% { transform:translateY(-5px) scale(1.12) rotate(-7deg); } 41% { transform:scale(.97) rotate(3deg); } 44%,to { transform:none; } }
-@keyframes hxIc3 { 0%,68% { transform:none; } 71% { transform:translateY(-5px) scale(1.12) rotate(-7deg); } 74% { transform:scale(.97) rotate(3deg); } 77%,to { transform:none; } }
+@keyframes hxIc2 { 0%,28% { transform:none; } 31% { transform:translateY(-5px) scale(1.12) rotate(-7deg); } 34% { transform:scale(.97) rotate(3deg); } 37%,to { transform:none; } }
+@keyframes hxIc3 { 0%,54% { transform:none; } 57% { transform:translateY(-5px) scale(1.12) rotate(-7deg); } 60% { transform:scale(.97) rotate(3deg); } 63%,to { transform:none; } }
 @keyframes hxMarchV { to { transform:translateY(14px); } }
 @keyframes hxRun1 { 0%,19% { transform:var(--run0); opacity:0; } 21%,28% { opacity:1; } 30%,to { transform:none; opacity:0; } }
-@keyframes hxRun2 { 0%,52% { transform:var(--run0); opacity:0; } 54%,61% { opacity:1; } 63%,to { transform:none; opacity:0; } }
-@keyframes hxRun3 { 0%,85% { transform:var(--run0); opacity:0; } 87%,94% { opacity:1; } 96%,to { transform:none; opacity:0; } }
+@keyframes hxRun2 { 0%,45% { transform:var(--run0); opacity:0; } 47%,54% { opacity:1; } 56%,to { transform:none; opacity:0; } }
+@keyframes hxRun3 { 0%,71% { transform:var(--run0); opacity:0; } 73%,80% { opacity:1; } 82%,to { transform:none; opacity:0; } }
 @keyframes hxSpinZ { to { transform:rotate(1turn); } }
 @keyframes hxBreath { 50% { transform:scale(1.12); opacity:.7; } }
 @keyframes hxRipple { 0% { transform:scale(.55); opacity:.85; } to { transform:scale(1.55); opacity:0; } }
@@ -367,16 +444,16 @@ a.hx-step:hover::after { left:130%; }
 @keyframes hxTw { 0%,to { transform:scale(.2) rotate(0deg); opacity:0; } 45% { transform:scale(1) rotate(45deg); opacity:1; } 70% { transform:scale(.6) rotate(70deg); opacity:.6; } }
 @keyframes hxBob2 { 50% { transform:translateY(-5px); } }
 @keyframes hxPing { 75%,to { transform:scale(2.4); opacity:0; } }
-@keyframes hxArc { 0% { stroke-dashoffset:100; opacity:1; } 18% { stroke-dashoffset:82; } 44% { stroke-dashoffset:58; } 70% { stroke-dashoffset:30; } 82%,95% { stroke-dashoffset:0; opacity:1; } 98% { stroke-dashoffset:0; opacity:0; } 99% { stroke-dashoffset:100; opacity:0; } to { stroke-dashoffset:100; opacity:0; } }
+@keyframes hxArc { 0% { stroke-dashoffset:100; opacity:1; } 18% { stroke-dashoffset:82; } 44% { stroke-dashoffset:58; } 70% { stroke-dashoffset:30; } 82%,95% { stroke-dashoffset:0; opacity:1; } 98% { stroke-dashoffset:0; opacity:0; } 99% { stroke-dashoffset:100; opacity:0; } to { stroke-dashoffset:100; opacity:1; } }
 @keyframes hxRate { 0%,81% { transform:none; } 85% { transform:scale(1.12); } 89%,to { transform:none; } }
 @keyframes hxDot { 0%,60%,to { transform:none; opacity:.5; } 30% { transform:translateY(-3px); opacity:1; } }
-@keyframes hxOy { from { transform:translateY(-.6em); } to { transform:translateY(.6em); } }
-@keyframes hxOx { from { transform:translateX(-.7em); } to { transform:translateX(.7em); } }
+@keyframes hxOy { 0% { transform:translateY(-1.5em) scale(.6); opacity:.7; z-index:0; } to { transform:translateY(1.3em) scale(1.08); opacity:1; z-index:3; } }
+@keyframes hxOx { 0% { transform:translateX(-7.2em) rotate(-25deg); } to { transform:translateX(7.2em) rotate(25deg); } }
 @keyframes hzPing { 0% { box-shadow:0 0 0 0 rgba(16,185,129,.55); } 70%,to { box-shadow:0 0 0 6px rgba(16,185,129,0); } }
 @keyframes hzBell { 0%,8%,13%,28%,33%,48%,53%,to { transform:none; } 9.5%,29.5%,49.5% { transform:rotate(-18deg); } 11%,31%,51% { transform:rotate(13deg); } }
 @keyframes hzM1 { 0%,6% { opacity:0; transform:translateY(10px) scale(.92); } 10%,90% { opacity:1; transform:none; } 95%,to { opacity:0; transform:translateY(-6px); } }
-@keyframes hzM2 { 0%,22% { opacity:0; transform:translateY(10px) scale(.92); } 26%,90% { opacity:1; transform:none; } 95%,to { opacity:0; transform:translateY(-6px); } }
-@keyframes hzM3 { 0%,38% { opacity:0; transform:translateY(10px) scale(.92); } 42%,90% { opacity:1; transform:none; } 95%,to { opacity:0; transform:translateY(-6px); } }
+@keyframes hzM2 { 0%,26% { opacity:0; transform:translateY(10px) scale(.92); } 30%,90% { opacity:1; transform:none; } 95%,to { opacity:0; transform:translateY(-6px); } }
+@keyframes hzM3 { 0%,46% { opacity:0; transform:translateY(10px) scale(.92); } 50%,90% { opacity:1; transform:none; } 95%,to { opacity:0; transform:translateY(-6px); } }
 @keyframes hzFa { 0%,5% { opacity:1; transform:none; } 7%,17% { opacity:0; transform:translateY(-6px); } 19%,25% { opacity:1; transform:none; } 27%,37% { opacity:0; transform:translateY(-6px); } 39%,45% { opacity:1; transform:none; } 47%,to { opacity:0; transform:translateY(-6px); } }
 @keyframes hzFz { 0%,5% { opacity:0; transform:translateY(6px); } 7%,17% { opacity:1; transform:none; } 19%,25% { opacity:0; transform:translateY(6px); } 27%,37% { opacity:1; transform:none; } 39%,45% { opacity:0; transform:translateY(6px); } 47%,to { opacity:1; transform:none; } }
 @media (prefers-reduced-motion:reduce) { .hs-cta::after,.hs-dot i,.hs-orb,.hs-title em,.hx-art *,.hx-art::after,.hx-art::before,.hz-feed * { animation:none !important; transition:none !important; } }
@@ -403,3 +480,7 @@ a.hx-step:hover::after { left:130%; }
 .tool-article pre { overflow-x:auto; background:#0b1220; color:#d1fae5; border-radius:.75rem; padding:1rem; font-family:var(--font-mono); font-size:.85rem; line-height:1.6; }
 .tool-article pre code { background:transparent; padding:0; }
 .tool-article img { border-radius:.75rem; max-width:100%; height:auto; }
+
+/* Highlight tiêu đề: dấu tiếng Việt xếp chồng (Ầ, Ố, ể...) cao hơn ascent của Space Grotesk
+   nên py 0.25em chưa ôm đủ — tăng padding-top để hộp highlight ôm trọn dấu. */
+h1 .box-decoration-clone { padding-top: 0.55em; }

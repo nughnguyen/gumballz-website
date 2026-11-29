@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
-import { ArrowRight, Bell, BookOpen, Check, ChevronLeft, ChevronRight, ClipboardCheck, Headphones, KeyRound, Mail, MessageSquare, PenLine, ShieldCheck, ShoppingBag, TrendingUp, Trophy, Wallet, Zap, Clock, Coins } from "lucide-react";
+import { ArrowRight, Bell, BookOpen, Check, Headphones, Mail, MessageSquare, PenLine, ShieldCheck, ShoppingBag, Trophy, Zap, Clock } from "lucide-react";
 
 /* ------------------------------------------------------------------ */
 /* Cấu trúc theo đúng hero thật của chocode.com.vn (.hs / .hx / .hz):  */
@@ -49,11 +49,11 @@ function HxArt({ steps, core }: { steps: [Step, Step, Step]; core: ReactNode }) 
     <div className="hx-art" aria-hidden="true">
       <div className="hx-in">
         <HxStep step={steps[0]} cls="hx-s1" />
-        <span className="hx-link hx-l1"><span className="hx-line"><i /></span><span className="hx-run"><i /></span></span>
+        <span className="hx-link hx-l1"><span className="hx-line"><i /></span><span className="hx-run"><i><img src="/icons/hero/coin.svg" width="20" height="20" decoding="async" alt="" /></i></span></span>
         <HxStep step={steps[1]} cls="hx-s2" />
-        <span className="hx-link hx-l2"><span className="hx-line"><i /></span><span className="hx-run"><i /></span></span>
+        <span className="hx-link hx-l2"><span className="hx-line"><i /></span><span className="hx-run"><i><img src="/icons/hero/coin.svg" width="20" height="20" decoding="async" alt="" /></i></span></span>
         <HxStep step={steps[2]} cls="hx-s3" />
-        <span className="hx-link hx-l3"><span className="hx-run"><i /></span></span>
+        <span className="hx-link hx-l3"><span className="hx-run"><i><img src="/icons/hero/coin.svg" width="20" height="20" decoding="async" alt="" /></i></span></span>
         {core}
       </div>
     </div>
@@ -67,9 +67,9 @@ function CoreShell({ href, children }: { href: string; children: ReactNode }) {
       <span className="hx-glow" />
       <span className="hx-pod"><i /><i /><i /></span>
       <span className="hx-orbit">
-        <i className="hx-oy hx-o1"><span className="hx-ox"><Zap size={13} /></span></i>
-        <i className="hx-oy hx-o2"><span className="hx-ox"><ShieldCheck size={13} /></span></i>
-        <i className="hx-oy hx-o3"><span className="hx-ox"><Clock size={13} /></span></i>
+        <i className="hx-oy hx-o1"><span className="hx-ox"><img src="/icons/hero/coin.svg" width="34" height="34" decoding="async" alt="" /></span></i>
+        <i className="hx-oy hx-o2"><span className="hx-ox"><img src="/icons/hero/key.svg" width="34" height="34" decoding="async" alt="" /></span></i>
+        <i className="hx-oy hx-o3"><span className="hx-ox"><img src="/icons/hero/coin.svg" width="34" height="34" decoding="async" alt="" /></span></i>
       </span>
       {children}
     </a>
@@ -107,7 +107,7 @@ function GaugeCore({ href, rate, label, tagTop, tagMain, tagBottom, badge }: { h
         <circle className="hx-arc" cx="100" cy="100" r="77" fill="none" stroke="url(#gzGold)" strokeWidth="13" strokeLinecap="round" pathLength={100} strokeDasharray="100" transform="rotate(-90 100 100)" />
       </svg>
       <span className="hx-rc">
-        <span className="hx-rc-ic"><TrendingUp size={26} /></span>
+        <span className="hx-rc-ic"><img src="/icons/hero/chart-increasing.svg" width="34" height="34" decoding="async" alt="" /></span>
         <b className="hx-rate">{rate}</b>
         <span className="hx-rl">{label}</span>
       </span>
@@ -173,11 +173,35 @@ export const HOME_SLIDES: HeroSlide[] = [
     art: (
       <HxArt
         steps={[
-          { icon: <Wallet size={19} />, title: "Nạp tiền vào ví", from: "Chờ chuyển khoản", to: "Đã cộng vào ví", href: "/account" },
-          { icon: <KeyRound size={19} />, title: "Kích hoạt API Key", from: "Đang kích hoạt gói", to: "Đã cấp API Key", href: "/rent-api" },
-          { icon: <Zap size={19} />, title: "Gọi API tốc độ cao", from: "Đang gửi request", to: "Phản hồi 200 OK", href: "/rent-api" },
+          { icon: <img src="/icons/hero/money-bag.svg" width="34" height="34" decoding="async" alt="" />, title: "Nạp tiền vào ví", from: "Chờ chuyển khoản", to: "Đã cộng vào ví", href: "/account" },
+          { icon: <img src="/icons/hero/key.svg" width="34" height="34" decoding="async" alt="" />, title: "Kích hoạt API Key", from: "Đang kích hoạt gói", to: "Đã cấp API Key", href: "/rent-api" },
+          { icon: <img src="/icons/hero/laptop.svg" width="34" height="34" decoding="async" alt="" />, title: "Gọi API tốc độ cao", from: "Đang gửi request", to: "Phản hồi 200 OK", href: "/rent-api" },
         ]}
-        core={<IconCore href="/rent-api" icon={<Coins size={58} />} pop="Đã kích hoạt API Key" tagTop="Giá từ" tagMain="199K" tagBottom="/ tháng" badge="Tự động 24/7" tip="Xem bảng giá" />}
+        core={<IconCore href="/rent-api" icon={<svg className="hx-coin" viewBox="0 0 200 200">
+            <defs>
+              <linearGradient id="hxcFace" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stopColor="#FFF3B0" /><stop offset=".32" stopColor="#FFD54A" /><stop offset=".7" stopColor="#FFAE1A" /><stop offset="1" stopColor="#E5850A" />
+              </linearGradient>
+              <linearGradient id="hxcEdge" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#E58A00" /><stop offset="1" stopColor="#8A4300" />
+              </linearGradient>
+              <linearGradient id="hxcRim" x1="1" y1="1" x2="0" y2="0">
+                <stop offset="0" stopColor="#FFF6CC" /><stop offset=".5" stopColor="#F7B52C" /><stop offset="1" stopColor="#B86200" />
+              </linearGradient>
+              <linearGradient id="hxcInk" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#8F3F00" /><stop offset="1" stopColor="#5C2600" />
+              </linearGradient>
+            </defs>
+            <circle cx="100" cy="104" r="80" fill="url(#hxcEdge)" />
+            <path d="M20 94v10a80 80 0 0 0 160 0V94" fill="none" stroke="#FFD27A" strokeOpacity=".35" strokeWidth="1.5" strokeDasharray="2 5" />
+            <circle cx="100" cy="94" r="80" fill="url(#hxcFace)" />
+            <circle cx="100" cy="94" r="79" fill="none" stroke="#FFF7D6" strokeOpacity=".8" strokeWidth="2" />
+            <circle cx="100" cy="94" r="72" fill="none" stroke="#fff" strokeOpacity=".5" strokeWidth="2.6" strokeDasharray=".1 7.4" strokeLinecap="round" />
+            <circle cx="100" cy="94" r="63" fill="none" stroke="url(#hxcRim)" strokeWidth="7" />
+            <path d="M78 76 L60 94 L78 112 M122 76 L140 94 L122 112 M107 71 L93 117" fill="none" stroke="#FFF4C4" strokeOpacity=".75" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" transform="translate(0 3)" />
+            <path d="M78 76 L60 94 L78 112 M122 76 L140 94 L122 112 M107 71 L93 117" fill="none" stroke="url(#hxcInk)" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M44 66a62 62 0 0 1 38-34" fill="none" stroke="#fff" strokeOpacity=".85" strokeWidth="7" strokeLinecap="round" />
+          </svg>} pop="Đã kích hoạt API Key" tagTop="Giá từ" tagMain="199K" tagBottom="/ tháng" badge="Tự động 24/7" tip="Xem bảng giá" />}
       />
     ),
   },
@@ -192,9 +216,9 @@ export const HOME_SLIDES: HeroSlide[] = [
     art: (
       <HxArt
         steps={[
-          { icon: <ShoppingBag size={19} />, title: "Chọn sản phẩm", from: "Đang khởi tạo", to: "Đã chọn sản phẩm", href: "/store" },
-          { icon: <Wallet size={19} />, title: "Thanh toán số dư ví", from: "Đang xác nhận", to: "Thanh toán xong", href: "/account" },
-          { icon: <ClipboardCheck size={19} />, title: "Nhận bàn giao ngay", from: "Đang đóng gói", to: "Bàn giao hoàn tất", href: "/history" },
+          { icon: <img src="/icons/hero/laptop.svg" width="34" height="34" decoding="async" alt="" />, title: "Chọn sản phẩm", from: "Đang khởi tạo", to: "Đã chọn sản phẩm", href: "/store" },
+          { icon: <img src="/icons/hero/money-bag.svg" width="34" height="34" decoding="async" alt="" />, title: "Thanh toán số dư ví", from: "Đang xác nhận", to: "Thanh toán xong", href: "/account" },
+          { icon: <img src="/icons/hero/clipboard.svg" width="34" height="34" decoding="async" alt="" />, title: "Nhận bàn giao ngay", from: "Đang đóng gói", to: "Bàn giao hoàn tất", href: "/history" },
         ]}
         core={<GaugeCore href="/store" rate={<>99.9<small>%</small></>} label="Uptime hệ thống" tagTop="Hỗ trợ" tagMain="24/7" tagBottom="Kỹ thuật" badge="Bảo hành uy tín" />}
       />
@@ -241,9 +265,9 @@ export const API_SLIDES: HeroSlide[] = [
     art: (
       <HxArt
         steps={[
-          { icon: <Wallet size={19} />, title: "Nạp tiền vào ví", from: "Chờ chuyển khoản", to: "Đã cộng vào ví", href: "/account" },
-          { icon: <KeyRound size={19} />, title: "Xác thực X-API-Key", from: "Đang kiểm tra key", to: "Key hợp lệ • Quota OK", href: "/rent-api" },
-          { icon: <Zap size={19} />, title: "Ký số & Gọi Upstream", from: "Đang ký request", to: "Zero-Log Pass-Through", href: "/rent-api" },
+          { icon: <img src="/icons/hero/money-bag.svg" width="34" height="34" decoding="async" alt="" />, title: "Nạp tiền vào ví", from: "Chờ chuyển khoản", to: "Đã cộng vào ví", href: "/account" },
+          { icon: <img src="/icons/hero/key.svg" width="34" height="34" decoding="async" alt="" />, title: "Xác thực X-API-Key", from: "Đang kiểm tra key", to: "Key hợp lệ • Quota OK", href: "/rent-api" },
+          { icon: <img src="/icons/hero/laptop.svg" width="34" height="34" decoding="async" alt="" />, title: "Ký số & Gọi Upstream", from: "Đang ký request", to: "Zero-Log Pass-Through", href: "/rent-api" },
         ]}
         core={<IconCore href="/rent-api" icon={<Zap size={58} />} pop="200 OK • 38ms" tagTop="Độ trễ trung bình" tagMain="38ms" tagBottom="200 OK • JSON" badge="SLA" tip="Zero-Log Cookie" />}
       />
@@ -419,10 +443,6 @@ export default function HeroCarousel({ slides = HOME_SLIDES, label = "Giới thi
               <button key={i} type="button" role="tab" aria-selected={i === index} aria-label={`Cảnh ${i + 1}`} onClick={() => setIndex(i)} className={`hs-dot ${i === index ? "is-on" : ""} ${i === index && paused ? "is-paused" : ""}`}><i /></button>
             ))}
           </div>
-        </div>
-        <div className="pointer-events-auto flex shrink-0 gap-2">
-          <button type="button" aria-label="Slide trước" onClick={() => setIndex((index - 1 + slides.length) % slides.length)} className={`grid size-8 place-items-center rounded-full ring-1 transition active:scale-[0.98] sm:size-9 ${isLight ? "bg-white text-[#0b2a6b] ring-black/10 hover:bg-white/80" : "bg-white/10 text-white ring-white/30 hover:bg-white/20"}`}><ChevronLeft size={18} /></button>
-          <button type="button" aria-label="Slide sau" onClick={() => setIndex((index + 1) % slides.length)} className={`grid size-8 place-items-center rounded-full ring-1 transition active:scale-[0.98] sm:size-9 ${isLight ? "bg-white text-[#0b2a6b] ring-black/10 hover:bg-white/80" : "bg-white/10 text-white ring-white/30 hover:bg-white/20"}`}><ChevronRight size={18} /></button>
         </div>
       </div>
     </section>

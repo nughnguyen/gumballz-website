@@ -2,13 +2,22 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useState } from "react";
-import { usePathname } from "next/navigation";
-import { BookOpen, Bot, ChevronDown, Coins, Dices, Gamepad2, GraduationCap, History, Home, KeyRound, MessageCircle, MessageSquare, MessagesSquare, Package, Plug, ShieldCheck, Store, Wallet, Wrench, X } from "lucide-react";
+import { Suspense, useEffect, useState } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { BookOpen, Bot, ChevronDown, Coins, Dices, Gamepad2, Globe, GraduationCap, History, Home, KeyRound, MessageCircle, MessageSquare, MessagesSquare, Moon, Package, Plug, ShieldCheck, Store, Sun, Wallet, Wrench } from "lucide-react";
 import { useSession } from "./useSession";
-import { t, useLang, type Lang } from "./language";
+import { setLang, t, useLang, type Lang } from "./language";
+import { applyTheme, isDarkNow } from "./theme";
 
-type NavItem = { label: string; href: string; icon: React.ComponentType<{ size?: number | string; className?: string }>; children?: { label: string; href: string }[] };
+const cx = (...parts: (string | false | undefined)[]) => parts.filter(Boolean).join(" ");
+
+// Hàng mục sidebar theo chunk layout gốc của Chocode:
+// h-10, gap-2.5, px-3, rounded-xl, text-sm; active = bg-primary-light + font-medium + text-primary.
+const itemBase = "flex h-10 w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 text-sm outline-none transition-colors";
+const itemIdle = "text-foreground/70 hover:bg-[var(--item-hover)] hover:text-foreground";
+const itemActive = "bg-primary-light font-medium text-primary";
+
+type NavItem = { label: string; href: string; icon: React.ComponentType<{ size?: number | string; className?: string }>; children?: { label: string; href: string; platform: string | null }[] };
 type NavGroup = { label: string; items: NavItem[] };
 
 function buildGroups(lang: Lang): NavGroup[] {
@@ -23,10 +32,11 @@ function buildGroups(lang: Lang): NavGroup[] {
       ],
     },
     {
-      // Thứ tự theo nhóm KHÁM PHÁ của Chocode (Sản phẩm, Khoá học, Thư viện Tool, …, Tài liệu API):
-      // Tài liệu (/docs) nằm CUỐI nhóm, đúng vị trí tương đương "Tài liệu API", mở rộng thành danh sách bài viết.
+      // Thứ tự theo nhóm KHÁM PHÁ của Chocode (Sản phẩm, Khoá học, Thư viện Tool, Thuê API, Tài liệu API):
+      // "Tài liệu API" là mục /docs, nằm CUỐI nhóm, mở rộng thành danh sách nền tảng
+      // (đúng chunk layout gốc: /api-docs?platform=<platform>, mặc định TikTok/ChatGPT/Gemini/Shopee).
+      // Các mục riêng của GumballZ (Tài khoản game, Key, Nạp Coiz, Vòng quay) giữ nguyên vì đều có trang thật.
       // Khoá học hiện chưa có nội dung nên trang /courses chỉ hiện trạng thái trống.
-      // Mỗi mục là một mục RIÊNG dẫn tới trang riêng của nó, không gộp chung.
       label: t(lang, "nav.explore"),
       items: [
         { label: t(lang, "nav.products"), href: "/store", icon: Store },
@@ -38,16 +48,17 @@ function buildGroups(lang: Lang): NavGroup[] {
         { label: t(lang, "nav.coiz"), href: "/store/coiz", icon: Coins },
         { label: t(lang, "nav.luckyWheel"), href: "/lucky-wheel", icon: Dices },
         {
-          label: t(lang, "nav.docs"),
+          // Nhãn viết trực tiếp (không thêm key vào language.ts — ngoài phạm vi 4 file):
+          // tên API là danh từ riêng, giống nhau ở cả 2 ngôn ngữ.
+          label: lang === "vi" ? "Tài liệu API" : "API Docs",
           href: "/docs",
           icon: BookOpen,
           children: [
-            { label: t(lang, "docs.overview"), href: "/docs?article=overview" },
-            { label: t(lang, "docs.keyActivation"), href: "/docs?article=key-activation" },
-            { label: t(lang, "docs.mcInstall"), href: "/docs?article=minecraft-install" },
-            { label: t(lang, "docs.mcCommands"), href: "/docs?article=minecraft-commands" },
-            { label: t(lang, "docs.robloxScript"), href: "/docs?article=roblox-script" },
-            { label: t(lang, "docs.all"), href: "/docs" },
+            { label: "TikTok API", href: "/docs?platform=tiktok", platform: "tiktok" },
+            { label: "ChatGPT API", href: "/docs?platform=chatgpt", platform: "chatgpt" },
+            { label: "Gemini API", href: "/docs?platform=gemini", platform: "gemini" },
+            { label: "Shopee API", href: "/docs?platform=shopee", platform: "shopee" },
+            { label: lang === "vi" ? "Tất cả API" : "All APIs", href: "/docs", platform: null },
           ],
         },
       ],
@@ -70,71 +81,123 @@ function buildGroups(lang: Lang): NavGroup[] {
   ];
 }
 
-function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
-  const pathname = usePathname();
-  const { isAdmin } = useSession();
+// Danh sách con của /docs (Tài liệu API). Gốc Chocode highlight nền tảng đang xem
+// (dựa vào ?platform=, mặc định "all"); "Tất cả API" active khi không có ?platform=
+// hoặc ?platform=all.
+// LƯU Ý: /docs/page.tsx hiện chỉ đọc ?endpoint=, chưa đọc ?platform= nên bấm mục con
+// sẽ mở trang /docs chưa lọc theo nền tảng — cần nối ?platform= vào bộ lọc của trang
+// /docs (ngoài phạm vi 4 file này) để link lọc thật như bên Chocode.
+function ApiDocsSubList({ activePlatform, onNavigate }: { activePlatform: string | null | "__none__"; onNavigate?: () => void }) {
   const lang = useLang();
   const groups = buildGroups(lang);
-  const [docsOpen, setDocsOpen] = useState(true);
+  const docs = groups[1].items.find((i) => i.href === "/docs");
+  const children = docs?.children ?? [];
+  return (
+    <ul className="ml-5 flex min-h-0 flex-col gap-1 overflow-hidden border-l border-border-strong pl-3">
+      {children.map((sub, i) => {
+        const active = activePlatform !== "__none__" && (sub.platform ?? "all") === (activePlatform ?? "all");
+        return (
+          <li key={sub.href} className={cx(i === 0 && "mt-1")}>
+            <Link
+              href={sub.href}
+              onClick={onNavigate}
+              aria-current={active ? "page" : undefined}
+              className={cx(
+                "flex h-8 items-center truncate rounded-lg px-3 text-sm outline-none transition-colors",
+                active ? "font-medium text-primary" : "text-foreground/70 hover:bg-[var(--item-hover)] hover:text-foreground",
+              )}
+            >
+              <span className="truncate">{sub.label}</span>
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function ApiDocsSubListActive({ onNavigate }: { onNavigate?: () => void }) {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const activePlatform = pathname === "/docs" ? searchParams.get("platform") : "__none__";
+  return <ApiDocsSubList activePlatform={activePlatform} onNavigate={onNavigate} />;
+}
+
+function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
+  const pathname = usePathname();
+  const { isAdmin, loggedIn } = useSession();
+  const lang = useLang();
+  const groups = buildGroups(lang);
+  const [apiDocsOpen, setApiDocsOpen] = useState(true);
+  const [dark, setDark] = useState(() => isDarkNow());
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 
+  function toggleTheme() {
+    const next = !dark;
+    setDark(next);
+    applyTheme(next ? "dark" : "light");
+  }
+
   return (
     <div className="flex h-full flex-col">
-      <Link href="/" onClick={onNavigate} className="flex h-16 shrink-0 items-center gap-2.5 border-b border-[var(--border-strong)] px-4">
-        <span className="relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-xl bg-[var(--primary)] text-white shadow-[var(--elevation-card)]">
-          <Image src="/logo.png" alt="GumballZ Hub" fill sizes="40px" className="object-cover" />
-        </span>
-        <span className="min-w-0 leading-tight">
-          <span translate="no" className="block truncate text-[17px] font-black tracking-tight text-[var(--foreground)]">
-            GumballZ <span className="text-[var(--primary)]">Hub</span>
+      {/* Logo: h-16, border-b border-border, px-4 — đúng chunk gốc. */}
+      <div className="flex h-16 shrink-0 items-center border-b border-border px-4">
+        <Link href="/" onClick={onNavigate} className="flex h-full items-center gap-2.5 outline-none" aria-label="Về trang chủ">
+          <span className="relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-xl bg-primary text-white shadow-[var(--elevation-card)]">
+            <Image src="/logo.png" alt="GumballZ Hub" fill sizes="40px" className="object-cover" />
           </span>
-          <span className="block text-[10px] font-bold uppercase tracking-[.18em] text-[var(--muted)]">Digital Goods</span>
-        </span>
-      </Link>
-      <nav aria-label="Điều hướng chính" className="flex-1 overflow-y-auto px-3 pb-4">
-        {groups.map((group) => (
-          <div key={group.label} className="mt-4 first:mt-1">
-            <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-[.16em] text-[var(--muted)]">{group.label}</p>
-            <ul className="space-y-0.5">
+          <span className="min-w-0 leading-tight">
+            <span translate="no" className="block truncate text-[17px] font-black tracking-tight text-foreground">
+              GumballZ <span className="text-primary">Hub</span>
+            </span>
+            {/* Dòng chữ dưới logo theo quan sát thật trên chocode.com.vn (đã đăng nhập):
+                "DEV PLATFORM" là chữ chung chung, giữ nguyên, không phải tên Chocode.
+                (Chuỗi này không có trong JS chunk layout đã lưu nên đối chiếu theo quan sát.) */}
+            <span className="block text-[10px] font-bold uppercase tracking-[.18em] text-muted">DEV PLATFORM</span>
+          </span>
+        </Link>
+      </div>
+      <nav aria-label="Điều hướng chính" className="flex flex-1 flex-col overflow-y-auto p-3">
+        {groups.map((group, gi) => (
+          <div key={group.label} className={cx(gi > 0 && "mt-4")}>
+            <p className="flex h-10 items-center px-3 text-xs font-medium uppercase tracking-wide text-muted">{group.label}</p>
+            <ul className="flex flex-col gap-1">
               {group.items.map((item) => {
                 const active = isActive(item.href);
                 const Icon = item.icon;
                 if (item.children) {
                   return (
                     <li key={item.label}>
-                      <div
-                        className={`flex h-10 items-center gap-2.5 rounded-xl px-3 text-sm font-medium transition-colors ${
-                          active
-                            ? "bg-[var(--primary)] font-bold text-white shadow-[var(--elevation-card)]"
-                            : "text-[var(--foreground)]/70 hover:bg-[var(--item-hover)] hover:text-[var(--foreground)]"
-                        }`}
-                      >
-                        <Link href={item.href} onClick={onNavigate} aria-current={active ? "page" : undefined} className="flex min-w-0 flex-1 items-center gap-2.5">
-                          <Icon size={17} className="shrink-0" />
-                          <span className="truncate">{item.label}</span>
+                      <div className="relative">
+                        <Link
+                          href={item.href}
+                          onClick={onNavigate}
+                          aria-current={active ? "page" : undefined}
+                          className={cx(itemBase, active ? itemActive : itemIdle, "pr-10")}
+                        >
+                          <Icon size={16} className="shrink-0" />
+                          <span className="min-w-0 flex-1 truncate">{item.label}</span>
                         </Link>
                         <button
                           type="button"
-                          aria-label={docsOpen ? "Thu gọn tài liệu" : "Mở rộng tài liệu"}
-                          aria-expanded={docsOpen}
-                          onClick={() => setDocsOpen(!docsOpen)}
-                          className="grid size-6 shrink-0 place-items-center rounded-md transition hover:bg-black/10 dark:hover:bg-white/10"
+                          aria-label={apiDocsOpen ? "Thu gọn tài liệu API" : "Mở rộng tài liệu API"}
+                          aria-expanded={apiDocsOpen}
+                          aria-controls="sidebar-api-docs-menu"
+                          onClick={() => setApiDocsOpen(!apiDocsOpen)}
+                          className={cx(
+                            "absolute right-1 top-1 grid size-8 cursor-pointer place-items-center rounded-lg outline-none transition-colors",
+                            active ? "text-primary" : "text-muted hover:text-foreground",
+                          )}
                         >
-                          <ChevronDown size={15} className={`transition-transform ${docsOpen ? "" : "-rotate-90"}`} />
+                          <ChevronDown size={16} className={cx("transition-transform duration-200 motion-reduce:transition-none", !apiDocsOpen && "-rotate-90")} />
                         </button>
                       </div>
-                      {docsOpen && (
-                        <ul className="ml-[26px] mt-0.5 space-y-0.5 border-l border-[var(--border-strong)] pl-3">
-                          {item.children.map((sub) => (
-                            <li key={sub.href}>
-                              <Link href={sub.href} onClick={onNavigate} className="block truncate rounded-lg px-2 py-1.5 text-[13px] font-medium text-[var(--foreground)]/65 transition-colors hover:bg-[var(--item-hover)] hover:text-[var(--foreground)]">
-                                {sub.label}
-                              </Link>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
+                      <div id="sidebar-api-docs-menu" className={cx("grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none", apiDocsOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
+                        <Suspense fallback={<ApiDocsSubList activePlatform="__none__" onNavigate={onNavigate} />}>
+                          <ApiDocsSubListActive onNavigate={onNavigate} />
+                        </Suspense>
+                      </div>
                     </li>
                   );
                 }
@@ -144,14 +207,10 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
                       href={item.href}
                       onClick={onNavigate}
                       aria-current={active ? "page" : undefined}
-                      className={`flex h-10 items-center gap-2.5 rounded-xl px-3 text-sm font-medium transition-colors ${
-                        active
-                          ? "bg-[var(--primary)] font-bold text-white shadow-[var(--elevation-card)]"
-                          : "text-[var(--foreground)]/70 hover:bg-[var(--item-hover)] hover:text-[var(--foreground)]"
-                      }`}
+                      className={cx(itemBase, active ? itemActive : itemIdle)}
                     >
-                      <Icon size={17} className="shrink-0" />
-                      <span className="truncate">{item.label}</span>
+                      <Icon size={16} className="shrink-0" />
+                      <span className="min-w-0 flex-1 truncate">{item.label}</span>
                     </Link>
                   </li>
                 );
@@ -159,45 +218,91 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             </ul>
           </div>
         ))}
-        {isAdmin && (
-          <div className="mt-4">
-            <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-[.16em] text-[var(--muted)]">{t(lang, "nav.admin")}</p>
-            <Link href="/admin" onClick={onNavigate} className="flex h-10 items-center gap-2.5 rounded-xl px-3 text-sm font-medium text-[var(--foreground)]/70 transition-colors hover:bg-[var(--item-hover)] hover:text-[var(--foreground)]">
-              <ShieldCheck size={17} className="shrink-0" />
-              <span className="truncate">{t(lang, "nav.adminPage")}</span>
-            </Link>
-          </div>
-        )}
       </nav>
-      <div className="mx-3 mb-4 rounded-2xl bg-[var(--surface)] p-3.5 shadow-[var(--elevation-card)] ring-1 ring-[var(--card-ring)]">
-        <p className="text-xs font-bold leading-5 text-[var(--foreground)]">{t(lang, "sidebar.promo")}</p>
-        <Link href="/store" onClick={onNavigate} className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-[var(--primary)] hover:underline">
-          {t(lang, "sidebar.openStore")}
-        </Link>
-      </div>
+      {/* Chưa đăng nhập (chỉ mobile — desktop đã có nút theme/ngôn ngữ trên topbar): giống gốc. */}
+      {!loggedIn && (
+        <div className="flex shrink-0 flex-col gap-1 p-3 pt-0 sm:hidden">
+          <button type="button" onClick={toggleTheme} className={cx(itemBase, itemIdle)}>
+            {dark ? <Sun size={16} className="shrink-0" /> : <Moon size={16} className="shrink-0" />}
+            <span className="min-w-0 flex-1 truncate text-left">{t(lang, "menu.theme")}</span>
+            <span className="shrink-0 text-xs text-muted">{dark ? t(lang, "menu.dark") : t(lang, "menu.light")}</span>
+          </button>
+          <button type="button" onClick={() => setLang(lang === "vi" ? "en" : "vi")} className={cx(itemBase, itemIdle)}>
+            <Globe size={16} className="shrink-0" />
+            <span className="min-w-0 flex-1 truncate text-left">{t(lang, "menu.language")}</span>
+            <span className="shrink-0 text-xs text-muted">{lang === "vi" ? "Tiếng Việt" : "English"}</span>
+          </button>
+        </div>
+      )}
+      {/* Admin: mục riêng dưới cùng, giống gốc (gốc còn có "Về trang khách" khi đang ở trang admin,
+          nhưng SiteChrome không render sidebar ở /admin nên chỉ cần chiều này). */}
+      {isAdmin && (
+        <div className="flex shrink-0 flex-col gap-1 p-3">
+          <Link href="/admin" onClick={onNavigate} className={cx(itemBase, itemIdle)}>
+            <ShieldCheck size={16} className="shrink-0" />
+            <span className="min-w-0 flex-1 truncate">{t(lang, "nav.adminPage")}</span>
+          </Link>
+        </div>
+      )}
     </div>
   );
 }
 
 export default function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const pathname = usePathname();
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const m = window.matchMedia("(max-width: 1023.98px)");
+    const update = () => setIsMobile(m.matches);
+    update();
+    m.addEventListener("change", update);
+    return () => m.removeEventListener("change", update);
+  }, []);
+
+  // Đóng drawer khi đổi route — giống gốc (useEffect trên pathname).
+  useEffect(() => {
+    onClose();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname]);
+
+  // Mobile mở drawer: Escape để đóng + khóa cuộn nền — giống gốc.
+  useEffect(() => {
+    if (!open || !isMobile) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKey);
+    const prev = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.documentElement.style.overflow = prev;
+    };
+  }, [open, isMobile, onClose]);
+
   return (
     <>
-      {/* Desktop: fixed sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-[var(--border-strong)] bg-[var(--background)] lg:block">
-        <SidebarContent />
+      {/* Overlay mobile: bg-black/15, giống gốc. */}
+      <div
+        onClick={onClose}
+        aria-hidden="true"
+        className={cx(
+          "fixed inset-0 z-40 bg-black/15 transition-opacity ease-[cubic-bezier(0.32,0.72,0,1)] lg:hidden",
+          open ? "opacity-100 duration-500" : "pointer-events-none opacity-0 duration-300",
+        )}
+      />
+      {/* Một aside duy nhất (desktop + mobile), trượt bằng translate — giống gốc. */}
+      <aside
+        aria-label="Điều hướng chính"
+        inert={isMobile && !open ? true : undefined}
+        className={cx(
+          "fixed inset-y-0 left-0 z-50 flex h-dvh w-64 max-w-[calc(100vw-56px)] flex-col bg-surface transition-transform ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none lg:translate-x-0 lg:shadow-none",
+          open ? "translate-x-0 shadow-modal duration-500" : "-translate-x-full duration-300",
+        )}
+      >
+        <SidebarContent onNavigate={onClose} />
       </aside>
-      {/* Mobile: drawer */}
-      {open && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <button type="button" aria-label="Đóng menu" onClick={onClose} className="fade-in absolute inset-0 bg-black/60" />
-          <aside className="slide-up absolute inset-y-0 left-0 w-64 max-w-[calc(100vw-56px)] border-r border-[var(--border-strong)] bg-[var(--background)] shadow-[var(--elevation-popover)]">
-            <button type="button" aria-label="Đóng menu" onClick={onClose} className="absolute right-3 top-4 grid size-9 place-items-center rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--foreground)]">
-              <X size={18} />
-            </button>
-            <SidebarContent onNavigate={onClose} />
-          </aside>
-        </div>
-      )}
     </>
   );
 }

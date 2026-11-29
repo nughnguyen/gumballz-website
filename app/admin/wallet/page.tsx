@@ -13,6 +13,7 @@ const money = (v: number) => `${new Intl.NumberFormat("vi-VN").format(v)} ₫`;
 const dateTime = (v: string) => new Intl.DateTimeFormat("vi-VN", { dateStyle: "short", timeStyle: "short" }).format(new Date(v));
 const statusLabels: Record<string, string> = { success: "Thành công", pending: "Đang chờ", failed: "Thất bại", expired: "Hết hạn", late_payment: "Thanh toán trễ" };
 const entryLabels: Record<string, string> = { topup: "Nạp tiền", purchase: "Mua hàng", refund: "Hoàn tiền", adjustment: "Điều chỉnh" };
+const statusPill = (status: string) => status === "success" ? "bg-[var(--success-bg)] text-[var(--success)]" : status === "pending" || status === "late_payment" ? "bg-[var(--warning-bg)] text-[var(--warning)]" : "bg-[var(--danger-bg)] text-[var(--danger)]";
 
 export default function AdminWallet() {
   const [accounts, setAccounts] = useState<WalletAccount[]>([]);
@@ -75,7 +76,7 @@ export default function AdminWallet() {
         <td className="px-4 py-3"><Link href={`/admin/orders?q=${t.id}`} className="font-black hover:underline">{t.description || t.id.slice(0, 8)}</Link><p className="font-mono text-xs text-[var(--muted)]">{t.id.slice(0, 8)}</p></td>
         <td className="px-4 py-3 font-mono text-xs">{t.user_id ? `${t.user_id.slice(0, 8)}…` : "Khách"}</td>
         <td className="whitespace-nowrap px-4 py-3">{dateTime(t.created_at)}</td>
-        <td className="px-4 py-3"><span className="neo-badge">{statusLabels[t.status] || t.status}</span></td>
+        <td className="px-4 py-3"><span className={`neo-badge ${statusPill(t.status)}`}>{statusLabels[t.status] || t.status}</span></td>
         <td className="whitespace-nowrap px-4 py-3 text-right font-black">{money(t.amount)}</td>
       </tr>)}</tbody></table>
       {!loading && topups.length === 0 && <p className="p-6 text-sm font-bold">Chưa có giao dịch nạp ví nào.</p>}</div>
