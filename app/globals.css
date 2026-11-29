@@ -799,6 +799,48 @@ h1 .box-decoration-clone { padding-top: 0.55em; }
   to { transform: translate3d(2%, 2%, 0) scale(1.06); }
 }
 
+/* --- Nền toàn trang kiểu Chocode: pattern chấm mờ + quầng sáng trôi +
+   spotlight lộ đốm xanh theo chuột + đốm phát sáng. Cả 4 lớp đều nằm dưới
+   nội dung (z-0, xem AppBackground), chỉ hiện trên vùng nền trống. --- */
+.app-pattern {
+  background-image: radial-gradient(color-mix(in srgb, var(--foreground) 14%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px;
+  -webkit-mask-image: linear-gradient(180deg, #000 0, rgba(0, 0, 0, 0.35) 70%, transparent);
+  mask-image: linear-gradient(180deg, #000 0, rgba(0, 0, 0, 0.35) 70%, transparent);
+}
+.app-glow {
+  background:
+    radial-gradient(48rem 26rem at 88% -6%, color-mix(in srgb, var(--primary) 14%, transparent), transparent 70%),
+    radial-gradient(36rem 24rem at 18% 104%, color-mix(in srgb, #7c3aed 9%, transparent), transparent 70%);
+  animation: aurora-drift 22s ease-in-out infinite alternate;
+}
+@keyframes aurora-drift {
+  to { transform: translate3d(5%, 4%, 0) scale(1.08) rotate(3deg); }
+}
+.app-spotlight {
+  background-image: radial-gradient(var(--primary) 1.2px, transparent 1.2px);
+  background-size: 22px 22px;
+  opacity: calc(var(--spot-on, 0) * 0.75);
+  transition: opacity 0.4s ease-out;
+  -webkit-mask-image: radial-gradient(240px circle at var(--spot-x, 50%) var(--spot-y, 50%), #000, transparent 75%);
+  mask-image: radial-gradient(240px circle at var(--spot-x, 50%) var(--spot-y, 50%), #000, transparent 75%);
+}
+.app-glow-dot {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  animation: glow-dot-pulse 5s ease-in-out infinite;
+}
+@keyframes glow-dot-pulse {
+  0%, 100% { opacity: 0.35; transform: scale(0.85); }
+  50% { opacity: 0.9; transform: scale(1.15); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-glow { animation: none; }
+  .app-spotlight { display: none; }
+  .app-glow-dot { animation: none; opacity: 0.5; }
+}
+
 /* --- 3d. .fx-bg-meteors: 2 sao băng bay chéo (bản "áp vào container" của
    .meteor; không cần thêm span. Dùng chung --sky-meteor / --sky-tail /
    --sky-glow / --meteor-distance). --- */
