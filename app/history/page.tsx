@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, Clock, Package, RefreshCw, Search, XCircle } from "lucide-react";
 import { supabase } from "@/app/utils/supabaseClient";
+import { fetchCmsSettings } from "@/app/lib/cms";
 
 // Trang "Đã mua" kiểu Chocode (/purchases): danh sách sản phẩm đã mua + tab
 // "Tra cứu giao dịch" giữ lại form tra cứu cũ (public, không cần đăng nhập).
@@ -79,6 +80,33 @@ const CHOCODE_INPUT =
 
 export default function HistoryPage() {
   const [tab, setTab] = useState<"purchases" | "lookup">("purchases");
+
+  // Tab khởi đầu theo CMS cms_purchases_mode ({mode: "list"|"lookup"|"transaction"}).
+  // "transaction" → tab tra cứu (tab này chính là tra cứu theo mã giao dịch:
+  // 1 form duy nhất, nhập mã đơn GUMZ... hoặc ID giao dịch — không có chế độ con).
+  // CMS trống/lỗi → giữ mặc định "list" (tab Đã mua).
+  useEffect(() => {
+    let active = true;
+    void fetchCmsSettings(["cms_purchases_mode"]).then((settings) => {
+      if (!active) return;
+      const raw = settings["cms_purchases_mode"];
+      let mode: unknown;
+      if (typeof raw === "string") {
+        try {
+          mode = (JSON.parse(raw) as { mode?: unknown }).mode;
+        } catch {
+          mode = raw;
+        }
+      } else if (raw && typeof raw === "object") {
+        mode = (raw as { mode?: unknown }).mode;
+      }
+      if (mode === "lookup" || mode === "transaction") setTab("lookup");
+      else if (mode === "list") setTab("purchases");
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // --- Tab "Đã mua" (danh sách thật từ /api/account/purchases) ---
   const [loggedIn, setLoggedIn] = useState(false);

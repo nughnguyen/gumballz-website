@@ -8,6 +8,9 @@ import { BookOpen, ChevronDown, Coins, Dices, Gamepad2, Globe, GraduationCap, Hi
 import { useSession } from "./useSession";
 import { setLang, t, useLang, type Lang } from "./language";
 import { applyTheme, isDarkNow } from "./theme";
+import { fetchCmsSettings, type CmsSidebarGroup, type CmsSidebarItem } from "@/app/lib/cms";
+
+export type { CmsSidebarGroup, CmsSidebarItem } from "@/app/lib/cms";
 
 const cx = (...parts: (string | false | undefined)[]) => parts.filter(Boolean).join(" ");
 
@@ -17,70 +20,154 @@ const itemBase = "flex h-10 w-full cursor-pointer items-center gap-2.5 rounded-x
 const itemIdle = "text-foreground/70 hover:bg-[var(--item-hover)] hover:text-foreground";
 const itemActive = "bg-primary-light font-medium text-primary";
 
+// Cấu trúc menu mặc định — chép y nguyên từ buildGroups cũ (nhãn vi/en lấy
+// từ language.ts cho các key nav.* hiện tại; href/icon/children y nguyên).
+// KHÔNG chứa Cody AI (nav.assistant / /assistant đã xoá, không thêm lại).
+// Thứ tự theo nhóm KHÁM PHÁ của Chocode (Sản phẩm, Khoá học, Thư viện Tool,
+// Tài khoản game, Key, Thuê API, Nạp Coiz, Vòng quay, Tài liệu cuối nhóm).
+export const DEFAULT_SIDEBAR: CmsSidebarGroup[] = [
+  {
+    label: "Tài khoản",
+    labelEn: "Account",
+    items: [
+      { label: "Trang chủ", labelEn: "Home", href: "/", icon: "home" },
+      { label: "Đơn dịch vụ", labelEn: "Service orders", href: "/orders", icon: "package" },
+      { label: "Đã mua", labelEn: "Purchased", href: "/history", icon: "history" },
+      { label: "Ví tiền", labelEn: "Wallet", href: "/account", icon: "wallet" },
+    ],
+  },
+  {
+    label: "Khám phá",
+    labelEn: "Explore",
+    items: [
+      { label: "Sản phẩm", labelEn: "Products", href: "/store", icon: "store" },
+      { label: "Khoá học", labelEn: "Courses", href: "/courses", icon: "graduation-cap" },
+      { label: "Thư viện Tool", labelEn: "Tool library", href: "/tools", icon: "wrench" },
+      { label: "Tài khoản game", labelEn: "Game accounts", href: "/game-accounts", icon: "gamepad-2" },
+      { label: "Key", labelEn: "Keys", href: "/keys", icon: "key-round" },
+      { label: "Thuê API", labelEn: "Rent API", href: "/rent-api", icon: "plug" },
+      { label: "Nạp Coiz", labelEn: "Top up Coiz", href: "/store/coiz", icon: "coins" },
+      { label: "Vòng quay may mắn", labelEn: "Lucky wheel", href: "/lucky-wheel", icon: "dices" },
+      {
+        // Nhãn viết trực tiếp (không thêm key vào language.ts):
+        // tên API là danh từ riêng, giống nhau ở cả 2 ngôn ngữ.
+        label: "Tài liệu",
+        labelEn: "Docs",
+        href: "/docs",
+        icon: "book-open",
+        children: [
+          { label: "Tài liệu API", labelEn: "API Docs", href: "/docs/api" },
+          { label: "TikTok API", href: "/docs/api?platform=tiktok" },
+          { label: "ChatGPT API", href: "/docs/api?platform=chatgpt" },
+          { label: "Gemini API", href: "/docs/api?platform=gemini" },
+          { label: "Shopee API", href: "/docs/api?platform=shopee" },
+          { label: "Tài liệu Minecraft", labelEn: "Minecraft Docs", href: "/docs/mc" },
+          { label: "Tài liệu Roblox", labelEn: "Roblox Docs", href: "/docs/roblox" },
+        ],
+      },
+    ],
+  },
+  {
+    label: "Cộng đồng",
+    labelEn: "Community",
+    items: [
+      { label: "Diễn đàn", labelEn: "Forum", href: "/forum", icon: "messages-square" },
+      { label: "Tin nhắn", labelEn: "Messages", href: "/messages", icon: "message-square" },
+      { label: "Liên hệ", labelEn: "Contact", href: "/contact", icon: "message-circle" },
+    ],
+  },
+  {
+    label: "Bán hàng",
+    labelEn: "Selling",
+    items: [
+      { label: "Gian hàng của tôi", labelEn: "My shop", href: "/my-shop", icon: "store" },
+    ],
+  },
+];
+
+type SidebarIcon = React.ComponentType<{ size?: number | string; className?: string }>;
+
+const SIDEBAR_ICONS: Record<string, SidebarIcon> = {
+  home: Home,
+  package: Package,
+  history: History,
+  wallet: Wallet,
+  store: Store,
+  "graduation-cap": GraduationCap,
+  wrench: Wrench,
+  "gamepad-2": Gamepad2,
+  "key-round": KeyRound,
+  plug: Plug,
+  coins: Coins,
+  dices: Dices,
+  "book-open": BookOpen,
+  "messages-square": MessagesSquare,
+  "message-square": MessageSquare,
+  "message-circle": MessageCircle,
+  "shield-check": ShieldCheck,
+};
+
+const DEFAULT_SIDEBAR_ICON = Package;
+
 type NavItem = { label: string; href: string; icon: React.ComponentType<{ size?: number | string; className?: string }>; children?: { label: string; href: string; platform: string | null }[] };
 type NavGroup = { label: string; items: NavItem[] };
 
-function buildGroups(lang: Lang): NavGroup[] {
-  return [
-    {
-      label: t(lang, "nav.account"),
-      items: [
-        { label: t(lang, "nav.home"), href: "/", icon: Home },
-        { label: t(lang, "nav.orders"), href: "/orders", icon: Package },
-        { label: t(lang, "nav.purchased"), href: "/history", icon: History },
-        { label: t(lang, "nav.wallet"), href: "/account", icon: Wallet },
-      ],
-    },
-    {
-      // Thứ tự theo nhóm KHÁM PHÁ của Chocode (Sản phẩm, Khoá học, Thư viện Tool, Thuê API, Tài liệu):
-      // "Tài liệu" là mục /docs (trang hub chia 3 mục), nằm CUỐI nhóm, mở rộng thành
-      // danh sách con: Tài liệu API (+ lọc nền tảng TikTok/ChatGPT/Gemini/Shopee qua
-      // /docs/api?platform=<platform>), Tài liệu Minecraft (/docs/mc) và Tài liệu Roblox (/docs/roblox).
-      // Các mục riêng của GumballZ (Tài khoản game, Key, Nạp Coiz, Vòng quay) giữ nguyên vì đều có trang thật.
-      // Khoá học hiện chưa có nội dung nên trang /courses chỉ hiện trạng thái trống.
-      label: t(lang, "nav.explore"),
-      items: [
-        { label: t(lang, "nav.products"), href: "/store", icon: Store },
-        { label: t(lang, "nav.courses"), href: "/courses", icon: GraduationCap },
-        { label: t(lang, "nav.tools"), href: "/tools", icon: Wrench },
-        { label: t(lang, "nav.gameAccounts"), href: "/store/cong-dong", icon: Gamepad2 },
-        { label: t(lang, "nav.keys"), href: "/keys", icon: KeyRound },
-        { label: t(lang, "nav.rentApi"), href: "/rent-api", icon: Plug },
-        { label: t(lang, "nav.coiz"), href: "/store/coiz", icon: Coins },
-        { label: t(lang, "nav.luckyWheel"), href: "/lucky-wheel", icon: Dices },
-        {
-          // Nhãn viết trực tiếp (không thêm key vào language.ts — ngoài phạm vi 4 file):
-          // tên API là danh từ riêng, giống nhau ở cả 2 ngôn ngữ.
-          label: lang === "vi" ? "Tài liệu" : "Docs",
-          href: "/docs",
-          icon: BookOpen,
-          children: [
-            { label: lang === "vi" ? "Tài liệu API" : "API Docs", href: "/docs/api", platform: null },
-            { label: "TikTok API", href: "/docs/api?platform=tiktok", platform: "tiktok" },
-            { label: "ChatGPT API", href: "/docs/api?platform=chatgpt", platform: "chatgpt" },
-            { label: "Gemini API", href: "/docs/api?platform=gemini", platform: "gemini" },
-            { label: "Shopee API", href: "/docs/api?platform=shopee", platform: "shopee" },
-            { label: lang === "vi" ? "Tài liệu Minecraft" : "Minecraft Docs", href: "/docs/mc", platform: null },
-            { label: lang === "vi" ? "Tài liệu Roblox" : "Roblox Docs", href: "/docs/roblox", platform: null },
-          ],
-        },
-      ],
-    },
-    {
-      label: t(lang, "nav.community"),
-      items: [
-        { label: t(lang, "nav.forum"), href: "/forum", icon: MessagesSquare },
-        { label: t(lang, "nav.messages"), href: "/messages", icon: MessageSquare },
-        { label: t(lang, "nav.contact"), href: "/contact", icon: MessageCircle },
-      ],
-    },
-    {
-      label: t(lang, "nav.selling"),
-      items: [
-        { label: t(lang, "nav.myShop"), href: "/my-shop", icon: Store },
-      ],
-    },
-  ];
+// platform của mục con suy ra từ ?platform= trong href (không lưu riêng trong CMS).
+function platformFromHref(href: string): string | null {
+  try {
+    return new URL(href, "http://localhost").searchParams.get("platform");
+  } catch {
+    return null;
+  }
+}
+
+// Nhãn hiển thị theo ngôn ngữ hiện tại; mục hidden thì bỏ qua.
+function resolveGroups(lang: Lang, source: CmsSidebarGroup[]): NavGroup[] {
+  const pick = (label: string, labelEn?: string) => (lang === "en" && labelEn ? labelEn : label);
+  return source
+    .map((g) => ({
+      label: pick(g.label, g.labelEn),
+      items: g.items
+        .filter((it) => !it.hidden)
+        .map((it) => ({
+          label: pick(it.label, it.labelEn),
+          href: it.href,
+          icon: (it.icon ? SIDEBAR_ICONS[it.icon] : undefined) ?? DEFAULT_SIDEBAR_ICON,
+          children: it.children?.map((c) => ({ label: pick(c.label, c.labelEn), href: c.href, platform: platformFromHref(c.href) })),
+        })),
+    }))
+    .filter((g) => g.items.length > 0);
+}
+
+function isCmsSidebarItem(v: unknown): v is CmsSidebarItem {
+  if (!v || typeof v !== "object") return false;
+  const it = v as Record<string, unknown>;
+  if (typeof it.label !== "string" || typeof it.href !== "string") return false;
+  if (it.children !== undefined) {
+    if (!Array.isArray(it.children)) return false;
+    if (!it.children.every((c) => !!c && typeof c === "object" && typeof (c as Record<string, unknown>).label === "string" && typeof (c as Record<string, unknown>).href === "string")) return false;
+  }
+  return true;
+}
+
+function parseCmsSidebar(value: unknown): CmsSidebarGroup[] | null {
+  // Giá trị CMS thật là { groups: [...] } (theo app/lib/cms.ts); mảng trần chỉ để dự phòng.
+  const arr = Array.isArray(value) ? value : (value && typeof value === "object" ? (value as Record<string, unknown>).groups : undefined);
+  if (!Array.isArray(arr)) return null;
+  const groups: CmsSidebarGroup[] = [];
+  for (const g of arr) {
+    if (!g || typeof g !== "object") continue;
+    const rec = g as Record<string, unknown>;
+    if (typeof rec.label !== "string" || !Array.isArray(rec.items)) continue;
+    const items = rec.items.filter(isCmsSidebarItem);
+    if (items.length === 0) continue;
+    groups.push({
+      label: rec.label,
+      labelEn: typeof rec.labelEn === "string" ? rec.labelEn : undefined,
+      items,
+    });
+  }
+  return groups.length > 0 ? groups : null;
 }
 
 // Danh sách con của /docs (Tài liệu). Gốc Chocode highlight nền tảng đang xem
@@ -88,11 +175,7 @@ function buildGroups(lang: Lang): NavGroup[] {
 // đang ở /docs/api không có ?platform= (hoặc ?platform=all); "Tài liệu Minecraft"
 // active khi ở /docs/mc, "Tài liệu Roblox" active khi ở /docs/roblox.
 // Trang hub /docs không highlight mục con nào (đang ở trang chọn mục).
-function ApiDocsSubList({ activePath, activePlatform, onNavigate }: { activePath: string | null; activePlatform: string | null; onNavigate?: () => void }) {
-  const lang = useLang();
-  const groups = buildGroups(lang);
-  const docs = groups[1].items.find((i) => i.href === "/docs");
-  const children = docs?.children ?? [];
+function ApiDocsSubList({ children, activePath, activePlatform, onNavigate }: { children: { label: string; href: string; platform: string | null }[]; activePath: string | null; activePlatform: string | null; onNavigate?: () => void }) {
   return (
     <ul className="ml-5 flex min-h-0 flex-col gap-1 overflow-hidden border-l border-border-strong pl-3">
       {children.map((sub, i) => {
@@ -120,19 +203,33 @@ function ApiDocsSubList({ activePath, activePlatform, onNavigate }: { activePath
   );
 }
 
-function ApiDocsSubListActive({ onNavigate }: { onNavigate?: () => void }) {
+function ApiDocsSubListActive({ children, onNavigate }: { children: { label: string; href: string; platform: string | null }[]; onNavigate?: () => void }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const activePath = pathname === "/docs/api" || pathname === "/docs/mc" || pathname === "/docs/roblox" ? pathname : null;
   const activePlatform = pathname === "/docs/api" ? searchParams.get("platform") : null;
-  return <ApiDocsSubList activePath={activePath} activePlatform={activePlatform} onNavigate={onNavigate} />;
+  return <ApiDocsSubList children={children} activePath={activePath} activePlatform={activePlatform} onNavigate={onNavigate} />;
 }
 
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const { isAdmin, loggedIn } = useSession();
   const lang = useLang();
-  const groups = buildGroups(lang);
+  const [cmsGroups, setCmsGroups] = useState<CmsSidebarGroup[] | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void fetchCmsSettings(["cms_sidebar"]).then((settings) => {
+      if (!active) return;
+      const parsed = parseCmsSidebar(settings["cms_sidebar"]);
+      if (parsed) setCmsGroups(parsed);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const groups = resolveGroups(lang, cmsGroups ?? DEFAULT_SIDEBAR);
   const [apiDocsOpen, setApiDocsOpen] = useState(true);
   const [dark, setDark] = useState(() => isDarkNow());
   const isActive = (href: string) =>
@@ -199,8 +296,8 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
                         </button>
                       </div>
                       <div id="sidebar-api-docs-menu" className={cx("grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none", apiDocsOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
-                        <Suspense fallback={<ApiDocsSubList activePath={null} activePlatform={null} onNavigate={onNavigate} />}>
-                          <ApiDocsSubListActive onNavigate={onNavigate} />
+                        <Suspense fallback={<ApiDocsSubList children={item.children} activePath={null} activePlatform={null} onNavigate={onNavigate} />}>
+                          <ApiDocsSubListActive children={item.children} onNavigate={onNavigate} />
                         </Suspense>
                       </div>
                     </li>

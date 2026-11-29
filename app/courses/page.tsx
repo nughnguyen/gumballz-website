@@ -2,6 +2,20 @@ import Image from "next/image";
 import Link from "next/link";
 import { GraduationCap } from "lucide-react";
 import { COURSES } from "../lib/chocode/course";
+import { getCmsSettings, type CmsCourse } from "@/app/lib/cms";
+
+// Đọc CMS (cms_courses); lỗi/trống → fallback dữ liệu cứng. Trang dynamic để
+// sửa CMS là thấy ngay, không cần deploy lại.
+export const dynamic = "force-dynamic";
+
+async function loadCourses(): Promise<CmsCourse[]> {
+  const settings = await getCmsSettings(["cms_courses"]);
+  const raw = settings["cms_courses"] as { courses?: unknown } | undefined;
+  if (raw && Array.isArray(raw.courses)) {
+    return (raw.courses as CmsCourse[]).filter((c) => !c.hidden);
+  }
+  return COURSES;
+}
 
 // Thẻ khoá học gốc Chocode (/courses, chunk page-a892c076118e1df1):
 // rounded-2xl bg-surface shadow-card ring-1 ring-card, hover chỉ đổi shadow.
@@ -12,7 +26,9 @@ const CARD =
 const CARD_PLAIN =
   "rounded-2xl bg-surface shadow-[var(--elevation-card)] ring-1 ring-card-ring";
 
-export default function CoursesPage() {
+export default async function CoursesPage() {
+  const courses = await loadCourses();
+
   return (
     <main className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6">
       <div className="flex flex-col gap-6">
@@ -20,7 +36,7 @@ export default function CoursesPage() {
           Nơi trang bị kiến thức Vibe Coding, chế tạo Tool MMO, tự động hoá bot và tối ưu hoá thu nhập thụ động bền vững.
         </p>
 
-        {COURSES.length === 0 ? (
+        {courses.length === 0 ? (
           <div className={`${CARD_PLAIN} flex flex-col items-center justify-center px-6 py-10 text-center`}>
             <div className="mb-4 grid size-12 place-items-center rounded-xl bg-background text-muted">
               <GraduationCap className="h-6 w-6" aria-hidden="true" />
@@ -32,7 +48,7 @@ export default function CoursesPage() {
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
-            {COURSES.map((c) => (
+            {courses.map((c) => (
               <article key={c.id} className={CARD}>
                 <Link
                   href={`/courses/${c.id}`}

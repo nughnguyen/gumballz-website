@@ -1,6 +1,18 @@
 import Link from "next/link";
 import Image from "next/image";
 import { SiteStats } from "./SiteStats";
+import { getCmsSettings } from "@/app/lib/cms";
+
+// Giá trị liên hệ trong CMS là { email: "..." } / { url: "..." }
+// (theo app/lib/cms.ts); chuỗi trần chỉ để dự phòng.
+function cmsContactText(value: unknown, field: "email" | "url"): string | undefined {
+  if (typeof value === "string") return value.trim() || undefined;
+  if (value && typeof value === "object") {
+    const v = (value as Record<string, unknown>)[field];
+    return typeof v === "string" && v.trim() ? v.trim() : undefined;
+  }
+  return undefined;
+}
 
 // Footer thiết kế riêng của GumballZ — KHÔNG theo bố cục 4 cột của Chocode.
 // Bố cục mới: dải CTA "bầu trời đêm" (tái dùng .night-sky của hero) → hàng thương
@@ -22,18 +34,12 @@ const col2 = [
   { label: "Chính sách bảo mật (Zero-Log Cookie)", href: "/privacy" },
   { label: "Điều khoản dịch vụ & Cam kết SLA", href: "/terms" },
 ];
-const col3 = [
+const col3Default = [
   { label: "Group Telegram GumballZ", href: "/contact" },
   { label: "Channel Telegram Thông báo", href: "/contact" },
   { label: "Group Facebook Cộng đồng", href: "/contact" },
   { label: "Fanpage GumballZ Official", href: "/contact" },
   { label: "Zalo Hỗ trợ trực tiếp", href: "/contact" },
-];
-
-const groups = [
-  { index: "01", title: "Sản phẩm & dịch vụ", links: col1 },
-  { index: "02", title: "Hệ sinh thái GumballZ", links: col2 },
-  { index: "03", title: "Cộng đồng", links: col3 },
 ];
 
 function GroupHeading({ index, title }: { index: string; title: string }) {
@@ -46,7 +52,25 @@ function GroupHeading({ index, title }: { index: string; title: string }) {
   );
 }
 
-export function Footer(){
+export async function Footer(){
+  const settings = await getCmsSettings(["support_email", "telegram_url", "zalo_url"]);
+  const email = cmsContactText(settings["support_email"], "email") ?? "contact.gumballz@gmail.com";
+  // Chỉ href đổi khi CMS có giá trị; URL trống → giữ link /contact như cũ.
+  // Facebook chưa có key CMS nên 2 link Facebook vẫn trỏ /contact.
+  const telegramUrl = cmsContactText(settings["telegram_url"], "url");
+  const zaloUrl = cmsContactText(settings["zalo_url"], "url");
+  const col3 = col3Default.map((x) =>
+    x.label.startsWith("Group Telegram") || x.label.startsWith("Channel Telegram")
+      ? { ...x, href: telegramUrl ?? x.href }
+      : x.label.startsWith("Zalo")
+        ? { ...x, href: zaloUrl ?? x.href }
+        : x,
+  );
+  const groups = [
+    { index: "01", title: "Sản phẩm & dịch vụ", links: col1 },
+    { index: "02", title: "Hệ sinh thái GumballZ", links: col2 },
+    { index: "03", title: "Cộng đồng", links: col3 },
+  ];
   return <footer className="bg-[var(--background)]">
     <div className="mx-auto max-w-7xl px-5 pt-12 md:px-10">
       {/* Dải CTA: nền bầu trời đêm của hero, khác hẳn footer phẳng của Chocode. */}
@@ -82,7 +106,7 @@ export function Footer(){
         </div>
         <div className="chocode-card p-5 sm:p-6">
           <h2 className="text-xs font-bold uppercase tracking-[.16em] text-[var(--muted)]">Liên hệ GumballZ</h2>
-          <a href="mailto:contact.gumballz@gmail.com" className="mt-3 block break-all text-base font-bold text-[var(--foreground)] hover:text-[var(--primary)]">contact.gumballz@gmail.com</a>
+          <a href={`mailto:${email}`} className="mt-3 block break-all text-base font-bold text-[var(--foreground)] hover:text-[var(--primary)]">{email}</a>
           <p className="mt-1.5 text-sm leading-6 text-[var(--muted)]">Cần hỗ trợ về API, đơn hàng hay tài khoản? Gửi email hoặc nhắn qua trang liên hệ.</p>
           <Link href="/contact" className="chocode-btn-secondary mt-4">Trang liên hệ →</Link>
         </div>
@@ -113,7 +137,7 @@ export function Footer(){
             <span aria-hidden="true">•</span>
             <Link href="/terms" className="hover:text-[var(--primary)]">Điều khoản dịch vụ</Link>
             <span aria-hidden="true">•</span>
-            <a href="mailto:contact.gumballz@gmail.com" className="hover:text-[var(--primary)]">Email: contact.gumballz@gmail.com</a>
+            <a href={`mailto:${email}`} className="hover:text-[var(--primary)]">Email: {email}</a>
             <SiteStats />
           </span>
         </div>

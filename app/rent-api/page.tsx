@@ -1,10 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, BookOpen, KeyRound, Mail, MessageCircle, Search, ShoppingBag, Sparkles, UserRound, Video } from "lucide-react";
 import HeroCarousel, { API_SLIDES } from "../components/HeroCarousel";
 import { API_FAQ, API_PLATFORMS, formatVnd } from "../lib/chocode/apis";
+import { fetchCmsSettings, type CmsApiPlatform } from "@/app/lib/cms";
 
 const GROUPS = ["Tất cả", "AI Suite", "E-commerce API", "Social API"] as const;
 
@@ -24,8 +25,9 @@ const ACCENTS = {
   "tiktok-app": { tile: "bg-danger-bg text-danger", icon: Video },
 } as const;
 
-function PlatformTile({ slug, size = "size-11" }: { slug: keyof typeof ACCENTS; size?: string }) {
-  const { tile, icon: Icon } = ACCENTS[slug];
+function PlatformTile({ slug, size = "size-11" }: { slug: string; size?: string }) {
+  // Slug mới do admin thêm (không nằm trong 4 slug gốc) dùng tile mặc định.
+  const { tile, icon: Icon } = (ACCENTS as Record<string, (typeof ACCENTS)[keyof typeof ACCENTS]>)[slug] ?? ACCENTS.muse;
   return (
     <span className={`grid ${size} shrink-0 place-items-center rounded-xl ${tile}`}>
       <Icon size={20} aria-hidden="true" />
@@ -36,15 +38,33 @@ function PlatformTile({ slug, size = "size-11" }: { slug: keyof typeof ACCENTS; 
 export default function RentApiPage() {
   const [group, setGroup] = useState<(typeof GROUPS)[number]>("Tất cả");
   const [q, setQ] = useState("");
+  // Nguồn dữ liệu: CMS (cms_rent_apis), lỗi/trống → fallback dữ liệu cứng API_PLATFORMS.
+  const [platforms, setPlatforms] = useState<CmsApiPlatform[]>(API_PLATFORMS);
+
+  useEffect(() => {
+    let active = true;
+    void fetchCmsSettings(["cms_rent_apis"])
+      .then((settings) => {
+        if (!active) return;
+        const raw = settings["cms_rent_apis"] as { platforms?: unknown } | undefined;
+        if (raw && Array.isArray(raw.platforms)) {
+          setPlatforms((raw.platforms as CmsApiPlatform[]).filter((p) => !p.hidden));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const list = useMemo(() => {
     const query = q.trim().toLowerCase();
-    return API_PLATFORMS.filter((p) => {
+    return platforms.filter((p) => {
       if (group !== "Tất cả" && p.group !== group) return false;
       if (!query) return true;
       return `${p.name} ${p.description}`.toLowerCase().includes(query);
     });
-  }, [group, q]);
+  }, [group, q, platforms]);
 
   return (
     <main className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-5 sm:px-6">
@@ -62,7 +82,7 @@ export default function RentApiPage() {
                 className={`inline-flex h-8 cursor-pointer items-center rounded-lg px-3 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--ring-focus)] ${group === g ? "bg-secondary text-foreground" : "text-muted hover:bg-item-hover hover:text-foreground"}`}
               >
                 {g}
-                {g === "Tất cả" && <span className="ml-1.5 tabular-nums text-muted">{API_PLATFORMS.length}</span>}
+                {g === "Tất cả" && <span className="ml-1.5 tabular-nums text-muted">{platforms.length}</span>}
               </button>
             ))}
           </div>
@@ -85,9 +105,9 @@ export default function RentApiPage() {
               <KeyRound className="h-6 w-6" aria-hidden="true" />
             </div>
             <h3 className="mb-1 text-base font-semibold text-foreground">
-              {API_PLATFORMS.length === 0 ? "Chưa có API nào mở bán" : "Không có API khớp"}
+              {platforms.length === 0 ? "Chưa có API nào mở bán" : "Không có API khớp"}
             </h3>
-            {API_PLATFORMS.length === 0 && <p className="mb-4 max-w-[45ch] text-sm text-muted">Quay lại sau nhé.</p>}
+            {platforms.length === 0 && <p className="mb-4 max-w-[45ch] text-sm text-muted">Quay lại sau nhé.</p>}
           </div>
         ) : (
           <div className="stagger grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
