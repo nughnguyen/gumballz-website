@@ -8,6 +8,7 @@ import { Footer } from "./Footer";
 import FloatingActions from "./FloatingActions";
 import WelcomeModal from "./WelcomeModal";
 import TelegramBanner from "./TelegramBanner";
+import AppBackground from "./AppBackground";
 
 export default function SiteChrome({children}:{children:React.ReactNode}){
   const pathname = usePathname();
@@ -18,8 +19,9 @@ export default function SiteChrome({children}:{children:React.ReactNode}){
 
   return (
     <div className="isolate min-h-screen bg-[var(--background)] text-[var(--foreground)]">
+      <AppBackground />
       <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} />
-      <div className="lg:pl-64">
+      <div className="relative z-[1] lg:pl-64">
         <Topbar onMenu={() => setMenuOpen(true)} />
         {/* pt-16 bù cho Topbar fixed (main gốc: "ml-0 pt-16 lg:ml-64").
             Không thêm p-4 sm:p-6 ở đây: các page GumballZ đã tự có px-4 py-4/5

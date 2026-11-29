@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { ArrowUp, MessageCircle, X } from "lucide-react";
 import ChatPanel from "./ChatPanel";
 
@@ -8,6 +9,14 @@ export default function FloatingActions() {
   const [progress, setProgress] = useState(0);
   const [showTop, setShowTop] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
+  const pathname = usePathname();
+
+  // Chuyển trang thì tự đóng bảng chat (kể cả bấm nút mở rộng sang /messages).
+  // Không đóng trong onClick của link mở rộng: unmount bảng ngay trong lúc
+  // bấm sẽ nuốt mất điều hướng client-side của Link.
+  useEffect(() => {
+    setChatOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     const updateProgress = () => {

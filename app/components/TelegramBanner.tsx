@@ -98,6 +98,20 @@ export default function TelegramBanner() {
     if (open) setDontShow(getHideForever() === VERSION);
   }, [open]);
 
+  // Tick "Không hiển thị lại" thì lưu NGAY (không đợi bấm Đóng) — kể cả
+  // user tick xong rồi chuyển trang/refresh thì lần sau cũng không hiện lại.
+  const onDontShowChange = (checked: boolean) => {
+    setDontShow(checked);
+    try {
+      if (checked) {
+        localStorage.setItem(HIDE_KEY, VERSION);
+        localStorage.removeItem(SNOOZE_KEY);
+      } else {
+        localStorage.removeItem(HIDE_KEY);
+      }
+    } catch { /* ignore */ }
+  };
+
   const close = useCallback(() => {
     if (dontShow) {
       try { localStorage.setItem(HIDE_KEY, VERSION); } catch { /* ignore */ }
@@ -157,7 +171,7 @@ export default function TelegramBanner() {
         <div className="flex shrink-0 items-center justify-between gap-3 px-1 pt-2.5 sm:pt-3">
           <label className="group flex min-w-0 cursor-pointer select-none items-center gap-2.5 text-xs text-muted transition-colors hover:text-foreground sm:text-sm">
             <span className="relative inline-flex size-4.5 shrink-0 items-center justify-center">
-              <input type="checkbox" checked={dontShow} onChange={(e) => setDontShow(e.target.checked)} className="peer sr-only" />
+              <input type="checkbox" checked={dontShow} onChange={(e) => onDontShowChange(e.target.checked)} className="peer sr-only" />
               <span className="size-4.5 rounded-md border border-border-strong bg-background transition-colors group-hover:border-primary/60 peer-checked:border-primary peer-checked:bg-primary peer-focus-visible:ring-2 peer-focus-visible:ring-focus" />
               <Check className="pointer-events-none absolute size-3 text-white opacity-0 transition-opacity peer-checked:opacity-100" strokeWidth={3} aria-hidden="true" />
             </span>
