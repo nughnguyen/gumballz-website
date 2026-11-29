@@ -1,39 +1,281 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, BookOpen, Check, ChevronRight, CircleHelp, Copy, Download, KeyRound, Package, Server, Terminal, TriangleAlert } from "lucide-react";
+import { BookOpen, Check, Copy, KeyRound, Play, Search, Send } from "lucide-react";
 
-type Article={id:string;title:string;category:string;read:string;icon:typeof BookOpen};
-const articles:Article[]=[
-  {id:"overview",title:"Bắt đầu tại GumballZ",category:"Tổng quan",read:"2 phút",icon:BookOpen},
-  {id:"key-activation",title:"Nhận và kích hoạt key",category:"License Key",read:"3 phút",icon:KeyRound},
-  {id:"minecraft-install",title:"Cài đặt GumballZPay",category:"Minecraft",read:"5 phút",icon:Server},
-  {id:"minecraft-commands",title:"Lệnh & mã nhận thưởng",category:"Minecraft",read:"3 phút",icon:Terminal},
-  {id:"roblox-script",title:"Khởi chạy Roblox Script",category:"Roblox",read:"3 phút",icon:Package},
-];
+type Endpoint = {
+  id: string;
+  title: string;
+  method: string;
+  url: string;
+  platform: string;
+  category: string;
+  description: string;
+  baseUrl: string;
+  headers?: Record<string, string> | null;
+  responseSample?: unknown;
+};
 
-function CodeBlock({code,language}:{code:string;language:string}){const[copied,setCopied]=useState(false);async function copy(){try{await navigator.clipboard.writeText(code);setCopied(true);window.setTimeout(()=>setCopied(false),1400)}catch{setCopied(false)}}return <div className="neo-code relative mt-4"><div className="mb-3 flex items-center justify-between border-b border-white/20 pb-2 text-[10px] font-black uppercase tracking-widest text-[var(--primary)]"><span>{language}</span><button type="button" onClick={copy} className="inline-flex items-center gap-1.5 border border-white/40 px-2 py-1 text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-[var(--primary)]">{copied?<Check size={13}/>:<Copy size={13}/>} {copied?"Đã chép":"Sao chép"}</button></div><pre><code>{code}</code></pre></div>}
-function Callout({kind,children}:{kind:"info"|"warning"|"success";children:React.ReactNode}){const Icon=kind==="warning"?TriangleAlert:kind==="success"?Check:CircleHelp;return <aside className={`neo-callout neo-callout-${kind} mt-5`}><p className="flex items-center gap-2 text-sm font-black uppercase"><Icon size={17}/>{kind==="warning"?"Lưu ý":kind==="success"?"Hoàn tất":"Thông tin"}</p><div className="mt-2 text-sm font-semibold leading-6">{children}</div></aside>}
+const PLATFORM_NAMES: Record<string, string> = {
+  muse: "Muse from Meta API",
+  shopee: "Shopee API",
+  lazada: "Lazada API",
+  taobao: "Taobao API",
+  "tiktok-app": "TikTok App API",
+  "shopee-affiliate": "Shopee Affiliate API",
+  tiktok: "TikTok API",
+  chatgpt: "ChatGPT API",
+  gemini: "Gemini API",
+};
 
-function ArticleBody({id}:{id:string}){
-  if(id==="key-activation")return <><p className="text-base leading-7 text-[var(--muted)]">Key được dùng để xác thực quyền truy cập theo loại license và thời hạn đã chọn. Giữ key riêng tư và chỉ dùng trên thiết bị bạn muốn liên kết.</p><h2 className="mt-8 text-xl font-black">Nhận key miễn phí hoặc VIP</h2><ol className="mt-4 space-y-3">{[<>Chọn <Link href="/keys" className="font-black underline">dịch vụ key</Link> phù hợp: Mod Menu hoặc Roblox Script.</>,<>Với key miễn phí, mở liên kết xác nhận để hoàn tất bước của nhà cung cấp.</>,<>Với key VIP, chọn thời hạn rồi hoàn tất thanh toán. Khi giao dịch thành công, trang thanh toán sẽ hiện key.</>,<>Dán key vào ứng dụng/script yêu cầu key để kích hoạt.</>].map((step,i)=><li key={i} className="flex gap-3"><span className="grid size-7 shrink-0 place-items-center border border-[var(--border-strong)] bg-[var(--primary-light)] text-xs font-black shadow-[var(--elevation-card)]">{i+1}</span><span className="text-sm font-semibold leading-6">{step}</span></li>)}</ol><h2 className="mt-8 text-xl font-black">Kiểm tra tình trạng license</h2><p className="mt-2 text-sm leading-6 text-[var(--muted)]">Mở trang key, dán mã và chọn kiểm tra. Kết quả hiển thị trạng thái, loại key, ngày hết hạn và trạng thái liên kết thiết bị.</p><Callout kind="warning">Không gửi key trong ảnh chụp công khai hoặc tin nhắn hỗ trợ không chính thức. Key đã liên kết thiết bị có thể không dùng được trên thiết bị khác.</Callout><Link href="/keys" className="neo-button mt-6">Mở trang quản lý key <ArrowRight size={17}/></Link></>;
-  if(id==="minecraft-install")return <><p className="text-base leading-7 text-[var(--muted)]"><strong>GumballZPay</strong> là plugin PaperMC tích hợp thanh toán VietQR/SePay. Người chơi có thể tạo giao dịch nạp xu, đổi mã nhận thưởng và nhận rank theo tổng nạp.</p><h2 className="mt-8 text-xl font-black">Yêu cầu</h2><div className="mt-4 overflow-x-auto border border-[var(--border-strong)] shadow-[var(--elevation-card)]"><table className="w-full min-w-[520px] text-left text-sm"><thead className="bg-[var(--primary-light)] font-black"><tr><th className="p-3">Thành phần</th><th className="p-3">Phiên bản</th><th className="p-3">Bắt buộc</th></tr></thead><tbody className="divide-y-2 divide-black"><tr><td className="p-3">PaperMC / Purpur</td><td className="p-3">1.21.1+</td><td className="p-3">Có</td></tr><tr><td className="p-3">Java</td><td className="p-3">21+</td><td className="p-3">Có</td></tr><tr><td className="p-3">Vault</td><td className="p-3">Any</td><td className="p-3">Có</td></tr><tr><td className="p-3">LuckPerms</td><td className="p-3">5.x</td><td className="p-3">Không</td></tr></tbody></table></div><h2 className="mt-8 text-xl font-black">Cài đặt plugin</h2><ol className="mt-4 list-inside list-decimal space-y-2 text-sm font-semibold leading-6"><li>Tải <code>GumballZPay-1.0.0.jar</code> từ GitHub Releases.</li><li>Đặt file vào thư mục <code>/plugins/</code>, sau đó khởi động lại server.</li><li>Mở <code>plugins/GumballZPay/config.yml</code> và cấu hình API secret trên máy chủ.</li><li>Dùng <code>/gzpay reload</code> để tải lại cấu hình.</li></ol><CodeBlock language="yaml" code={`api:\n  url: "https://gumballzhub.vercel.app"\n  secret: "YOUR_MINECRAFT_API_KEY"\n\npayment:\n  poll_interval_seconds: 5\n  poll_timeout_minutes: 10`} /><Callout kind="warning">Giữ api.secret bí mật và cấu hình trùng với biến môi trường MINECRAFT_API_KEY trên máy chủ website.</Callout><a href="https://github.com/nughnguyen/gumpayment-plugin/releases" target="_blank" rel="noreferrer" className="neo-button mt-6">Tải từ GitHub Releases <Download size={17}/></a></>;
-  if(id==="minecraft-commands")return <><p className="text-base leading-7 text-[var(--muted)]">Các lệnh thường dùng để mở cửa hàng, đổi mã và quản lý plugin Minecraft.</p><div className="mt-5 overflow-x-auto border border-[var(--border-strong)] shadow-[var(--elevation-card)]"><table className="w-full min-w-[500px] text-left text-sm"><thead className="bg-[var(--primary)] font-black"><tr><th className="p-3">Lệnh</th><th className="p-3">Quyền</th><th className="p-3">Tác dụng</th></tr></thead><tbody className="divide-y-2 divide-black font-semibold"><tr><td className="p-3 font-mono">/store</td><td className="p-3">use</td><td className="p-3">Mở giao diện cửa hàng</td></tr><tr><td className="p-3 font-mono">/napthe</td><td className="p-3">use</td><td className="p-3">Mở GUI hoặc tạo đơn</td></tr><tr><td className="p-3 font-mono">/napthe redeem &lt;mã&gt;</td><td className="p-3">use</td><td className="p-3">Đổi mã claim / gift code</td></tr><tr><td className="p-3 font-mono">/gzpay reload</td><td className="p-3">admin</td><td className="p-3">Tải lại cấu hình</td></tr><tr><td className="p-3 font-mono">/gzpay giftcode &lt;xu&gt;</td><td className="p-3">admin</td><td className="p-3">Tạo gift code</td></tr></tbody></table></div><Callout kind="success">Sau khi đổi mã thành công, plugin sẽ cộng số xu tương ứng vào tài khoản người chơi.</Callout></>;
-  if(id==="roblox-script")return <><p className="text-base leading-7 text-[var(--muted)]">Tài liệu hiện tại cung cấp loader Lua cho GumballZ Universal Script. Kiểm tra đúng key và dùng môi trường Roblox phù hợp với nội dung script bạn đang chạy.</p><h2 className="mt-8 text-xl font-black">Loader</h2><CodeBlock language="lua" code={`-- GumballZ Universal Script\nloadstring(game:HttpGet(\n  "https://raw.githubusercontent.com/nughnguyen/gumballz/main/loader.lua"\n))()`}/><Callout kind="info">Nếu script yêu cầu key, lấy key tại trang quản lý key và kiểm tra trạng thái license trước khi thử lại.</Callout><Link href="/keys?type=roblox" className="neo-button mt-6">Lấy key Roblox <KeyRound size={17}/></Link></>;
-  return <><p className="text-base leading-7 text-[var(--muted)]">Chọn danh mục, đọc yêu cầu trước khi mua và theo dõi giao dịch trong tài khoản. Cửa hàng gồm công cụ số, license key và nạp Coiz.</p><div className="mt-6 grid gap-4 sm:grid-cols-3">{[{href:"/store",name:"Cửa hàng",text:"Tìm sản phẩm số"},{href:"/keys",name:"Key",text:"Lấy hoặc kiểm tra license"},{href:"/store/coiz",name:"Coiz",text:"Nạp và theo dõi đơn"}].map(x=><Link key={x.href} href={x.href} className="neo-card bg-[var(--surface)] p-4 hover:bg-[var(--background)]"><b className="text-lg font-black">{x.name}</b><p className="mt-1 text-xs font-semibold">{x.text}</p></Link>)}</div><Callout kind="success">Lịch sử đơn và sản phẩm số đã mua nằm trong tài khoản sau khi đăng nhập.</Callout><Link href="/store" className="neo-button mt-6">Mở cửa hàng <ArrowRight size={17}/></Link></>;
+const LANGS = ["curl", "python", "js", "node", "php"] as const;
+type Lang = (typeof LANGS)[number];
+
+function sampleCode(ep: Endpoint, baseUrl: string, lang: Lang): string {
+  const full = `${baseUrl}${ep.url}`;
+  const isPost = ep.method === "POST";
+  const body = isPost ? `{\n  "api_key": "YOUR_API_KEY"\n}` : "";
+  switch (lang) {
+    case "curl":
+      return `curl -X ${ep.method} "${full}" \\\n  -H "X-API-Key: YOUR_API_KEY"${isPost ? ` \\\n  -H "Content-Type: application/json" \\\n  -d '${body}'` : ""}`;
+    case "python":
+      return `import requests\n\nurl = "${full}"\nheaders = {"X-API-Key": "YOUR_API_KEY"}${isPost ? `\ndata = ${body}` : ""}\n\nresponse = requests.${ep.method.toLowerCase()}(url, headers=headers${isPost ? ", json=data" : ""})\nprint(response.json())`;
+    case "js":
+      return `const response = await fetch("${full}", {\n  method: "${ep.method}",\n  headers: { "X-API-Key": "YOUR_API_KEY"${isPost ? `,\n    "Content-Type": "application/json"` : ""} }${isPost ? `,\n  body: JSON.stringify(${body})` : ""},\n});\n\nconst data = await response.json();\nconsole.log(data);`;
+    case "node":
+      return `const response = await fetch("${full}", {\n  method: "${ep.method}",\n  headers: { "X-API-Key": "YOUR_API_KEY"${isPost ? `,\n    "Content-Type": "application/json"` : ""} }${isPost ? `,\n  body: JSON.stringify(${body})` : ""},\n});\n\nconst data = await response.json();\nconsole.log(data);`;
+    case "php":
+      return `<?php\n$ch = curl_init("${full}");\ncurl_setopt($ch, CURLOPT_RETURNTRANSFER, true);\ncurl_setopt($ch, CURLOPT_CUSTOMREQUEST, "${ep.method}");\ncurl_setopt($ch, CURLOPT_HTTPHEADER, [\n  "X-API-Key: YOUR_API_KEY"${isPost ? `,\n  "Content-Type: application/json"` : ""}\n]);${isPost ? `\ncurl_setopt($ch, CURLOPT_POSTFIELDS, '${body}');` : ""}\n$response = curl_exec($ch);\ncurl_close($ch);\necho $response;`;
+  }
 }
 
-function DocsContent(){
-  const router=useRouter();const pathname=usePathname();const params=useSearchParams();const active=params.get("article")||"overview";const article=articles.find(x=>x.id===active)||articles[0];const groups=[...new Set(articles.map(x=>x.category))];
-  function select(id:string){router.replace(`${pathname}?article=${id}`,{scroll:false})}
-  useEffect(()=>{if(!articles.some(x=>x.id===active))router.replace(`${pathname}?article=overview`,{scroll:false})},[active,pathname,router]);
-  return <main className="min-h-screen bg-[var(--background)] px-5 pb-16 pt-6 md:px-10"><div className="mx-auto max-w-7xl"><div className="border-b border-[var(--border-strong)] pb-7"><p className="neo-badge"><BookOpen size={14}/> GUMBALLZ / DOCUMENTATION</p><h1 className="mt-5 text-4xl font-black uppercase leading-[1.12] tracking-[-.05em] sm:text-5xl md:text-6xl">Tài liệu <span className="bg-[var(--primary)] px-2 text-white box-decoration-clone py-[0.1em]">sử dụng</span></h1><p className="mt-4 max-w-2xl text-sm font-semibold leading-6 text-[var(--muted)]">Hướng dẫn theo từng sản phẩm, lệnh và quy trình kích hoạt key.</p></div>
-    <div className="mt-7 grid gap-7 lg:grid-cols-[260px_minmax(0,1fr)]"><aside className="h-fit border border-[var(--border-strong)] bg-[var(--surface)] p-4 shadow-[var(--elevation-card)] lg:sticky lg:top-24"><p className="px-2 text-[10px] font-black tracking-[.18em]">NỘI DUNG</p><nav aria-label="Danh mục tài liệu" className="mt-3 space-y-5">{groups.map(group=><div key={group}><h2 className="px-2 text-[10px] font-black uppercase tracking-[.16em] text-[var(--muted)]">{group}</h2><ul className="mt-1 space-y-1">{articles.filter(x=>x.category===group).map(item=><li key={item.id}><button type="button" onClick={()=>select(item.id)} aria-current={active===item.id?"page":undefined} className={`flex w-full items-center gap-2 border-2 px-2.5 py-2 text-left text-sm font-extrabold ${active===item.id?"border-[var(--border-strong)] bg-[var(--primary-light)] shadow-[var(--elevation-card)]":"border-transparent hover:border-[var(--border-strong)] hover:bg-[var(--background)]"}`}><item.icon size={16}/><span className="min-w-0 flex-1">{item.title}</span>{active===item.id&&<ChevronRight size={15}/>}</button></li>)}</ul></div>)}</nav><div className="mt-5 border-t-2 border-[var(--border-strong)] pt-4"><p className="text-xs font-bold text-[var(--muted)]">Cần thêm hỗ trợ?</p><Link href="/contact" className="mt-2 inline-flex items-center gap-1 text-sm font-black underline">Liên hệ đội ngũ <ArrowRight size={15}/></Link></div></aside>
-      <div className="min-w-0">
-      <div className="mb-5 grid gap-3 sm:grid-cols-2"><Link href="/docs/mc" className="neo-button w-full justify-between bg-[var(--primary-light)]">Mở toàn bộ docs Minecraft <Server size={17}/></Link><Link href="/docs/roblox" className="neo-button w-full justify-between bg-[var(--primary-light)]">Mở Roblox Library docs <Package size={17}/></Link></div><article className="neo-card min-w-0 bg-[var(--surface)] p-5 sm:p-8 md:p-10"><header className="flex flex-wrap items-start justify-between gap-3 border-b-2 border-[var(--border-strong)] pb-5"><div><p className="text-[10px] font-black tracking-[.18em]">{article.category.toUpperCase()} / {article.read.toUpperCase()}</p><h2 className="mt-2 text-2xl font-black sm:text-3xl">{article.title}</h2></div><span className="grid size-12 place-items-center border border-[var(--border-strong)] bg-[var(--primary-light)] shadow-[var(--elevation-card)]"><article.icon size={22}/></span></header><div className="prose-docs mt-6 max-w-3xl"><ArticleBody id={article.id}/></div><footer className="mt-10 flex items-center justify-between gap-3 border-t-2 border-dashed border-[var(--border-strong)] pt-5"><span className="text-xs font-bold text-[var(--muted)]">GumballZ Hub · Tài liệu sản phẩm</span><Link href="/store" className="inline-flex items-center gap-1 text-sm font-black">Mở cửa hàng <ArrowRight size={15}/></Link></footer></article></div>
-    </div></div></main>
+function methodClass(method: string) {
+  return method === "POST" ? "bg-blue-500/10 text-blue-600" : "bg-emerald-500/10 text-emerald-600";
 }
 
-export default function DocsPage(){return <Suspense fallback={<main className="min-h-screen bg-[var(--background)] px-5 pt-6"><div className="mx-auto max-w-7xl animate-pulse border border-[var(--border-strong)] bg-[var(--surface)] p-10 shadow-[var(--elevation-card)]">Đang tải tài liệu…</div></main>}><DocsContent/></Suspense>}
+function DocsContent() {
+  const [endpoints, setEndpoints] = useState<Endpoint[]>([]);
+  const [loaded, setLoaded] = useState(false);
+  const [q, setQ] = useState("");
+  const [platform, setPlatform] = useState("all");
+  const [category, setCategory] = useState("all");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [lang, setLang] = useState<Lang>("curl");
+  const [copied, setCopied] = useState(false);
+  const [baseUrl, setBaseUrl] = useState("");
+  const [apiKey, setApiKey] = useState("");
+  const [body, setBody] = useState("{}");
+  const [trying, setTrying] = useState(false);
+  const [tryResult, setTryResult] = useState<string | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    fetch("/data/chocode-endpoints.json", { cache: "force-cache" })
+      .then((r) => r.json())
+      .then((all: Endpoint[]) => {
+        if (!alive) return;
+        setEndpoints(all);
+        setLoaded(true);
+        const params = new URLSearchParams(window.location.search);
+        const wanted = params.get("endpoint");
+        const first = wanted && all.some((e) => e.id === wanted) ? wanted : all[0]?.id;
+        if (first) {
+          setSelectedId(first);
+          const ep = all.find((e) => e.id === first);
+          if (ep) setBaseUrl(ep.baseUrl);
+        }
+      })
+      .catch(() => setLoaded(true));
+    return () => { alive = false; };
+  }, []);
+
+  const platforms = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const e of endpoints) counts[e.platform] = (counts[e.platform] || 0) + 1;
+    return Object.entries(counts).sort((a, b) => b[1] - a[1]);
+  }, [endpoints]);
+
+  const categories = useMemo(() => {
+    const set = new Set<string>();
+    for (const e of endpoints) if (e.category) set.add(e.category);
+    return [...set].sort();
+  }, [endpoints]);
+
+  const filtered = useMemo(() => {
+    const query = q.trim().toLowerCase();
+    return endpoints.filter((e) => {
+      if (platform !== "all" && e.platform !== platform) return false;
+      if (category !== "all" && e.category !== category) return false;
+      if (!query) return true;
+      return `${e.title} ${e.url} ${e.description}`.toLowerCase().includes(query);
+    });
+  }, [endpoints, q, platform, category]);
+
+  const selected = endpoints.find((e) => e.id === selectedId) || null;
+  const shown = filtered.slice(0, 500);
+  const code = selected ? sampleCode(selected, baseUrl || selected.baseUrl, lang) : "";
+
+  function select(ep: Endpoint) {
+    setSelectedId(ep.id);
+    setBaseUrl(ep.baseUrl);
+    setTryResult(null);
+    setCopied(false);
+  }
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1400);
+    } catch { setCopied(false); }
+  }
+
+  async function tryIt() {
+    if (!selected) return;
+    setTrying(true);
+    setTryResult(null);
+    try {
+      const full = `${baseUrl || selected.baseUrl}${selected.url}`;
+      let parsedBody: unknown = undefined;
+      if (selected.method === "POST") {
+        try { parsedBody = JSON.parse(body || "{}"); } catch { setTryResult("Lỗi: Request body không phải JSON hợp lệ."); setTrying(false); return; }
+      }
+      const res = await fetch(full, {
+        method: selected.method,
+        headers: { "X-API-Key": apiKey || "YOUR_API_KEY", "Content-Type": "application/json" },
+        body: parsedBody !== undefined ? JSON.stringify(parsedBody) : undefined,
+      });
+      const text = await res.text();
+      setTryResult(`HTTP ${res.status} ${res.statusText}\n${text.slice(0, 4000)}`);
+    } catch (err) {
+      setTryResult(`Không gọi được API: ${err instanceof Error ? err.message : "lỗi mạng"}. Kiểm tra lại Base URL và API key.`);
+    } finally {
+      setTrying(false);
+    }
+  }
+
+  return (
+    <main className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6">
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-3xl font-black text-[var(--foreground)] sm:text-4xl">Tài liệu API</h1>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--muted)]">Tài liệu &amp; chạy thử API Shopee, TikTok, Lazada, Taobao, Muse — 1.268 endpoint, mẫu code đầy đủ, thử trực tiếp trên trình duyệt.</p>
+          <p className="mt-2 text-sm font-semibold text-[var(--muted)]">Tài liệu sản phẩm: <Link href="/docs/mc" className="font-bold text-[var(--primary)] underline">Minecraft</Link> · <Link href="/docs/roblox" className="font-bold text-[var(--primary)] underline">Roblox</Link></p>
+        </div>
+        <Link href="/profile" className="chocode-btn shrink-0 text-sm"><KeyRound size={16} /> Lấy API key tại Profile</Link>
+      </header>
+
+      <div className="mt-6 grid items-start gap-5 lg:grid-cols-[480px_minmax(0,1fr)]">
+        <section aria-label="Danh sách endpoint" className="space-y-3 lg:sticky lg:top-24">
+          <label className="relative block w-full">
+            <span className="sr-only">Tìm endpoint</span>
+            <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} type="search" placeholder="Tìm endpoint..." className="chocode-field !w-full !pl-9" />
+          </label>
+          <div className="grid grid-cols-2 gap-2">
+            <select value={platform} onChange={(e) => setPlatform(e.target.value)} aria-label="Nền tảng" className="chocode-field !w-full">
+              <option value="all">Tất cả nền tảng ({endpoints.length.toLocaleString("vi-VN")})</option>
+              {platforms.map(([key, count]) => (
+                <option key={key} value={key}>{PLATFORM_NAMES[key] || key} ({count})</option>
+              ))}
+            </select>
+            <select value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Danh mục" className="chocode-field !w-full">
+              <option value="all">Tất cả danh mục</option>
+              {categories.map((c) => (
+                <option key={c} value={c}>{c}</option>
+              ))}
+            </select>
+          </div>
+          <div className="max-h-[62vh] overflow-y-auto rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] shadow-[var(--elevation-card)]">
+            {!loaded ? (
+              <p className="animate-pulse p-4 text-sm font-semibold text-[var(--muted)]">Đang tải danh sách endpoint…</p>
+            ) : shown.length === 0 ? (
+              <p className="p-4 text-sm font-semibold text-[var(--muted)]">Không tìm thấy endpoint nào.</p>
+            ) : (
+              <ol className="divide-y divide-[var(--border-strong)]">
+                {shown.map((e, i) => (
+                  <li key={e.id}>
+                    <button type="button" onClick={() => select(e)} aria-current={selectedId === e.id ? "true" : undefined} className={`flex w-full items-start gap-3 px-3 py-2.5 text-left ${selectedId === e.id ? "bg-[var(--primary-light)]" : "hover:bg-[var(--background)]"}`}>
+                      <span className="w-8 shrink-0 pt-0.5 text-right text-xs font-black tabular-nums text-[var(--muted)]">{i + 1}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="flex flex-wrap items-center gap-2">
+                          <span className={`rounded px-1.5 py-0.5 text-[11px] font-black ${methodClass(e.method)}`}>{e.method}</span>
+                          <span className="min-w-0 flex-1 truncate text-sm font-bold text-[var(--foreground)]">{e.title}</span>
+                        </span>
+                        <span className="mt-0.5 block truncate text-xs text-[var(--muted)]">{e.url}</span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </div>
+          {filtered.length > shown.length && <p className="text-xs font-semibold text-[var(--muted)]">Hiển thị {shown.length} / {filtered.length} endpoint — thu hẹp tìm kiếm để xem thêm.</p>}
+        </section>
+
+        <section aria-label="Chi tiết endpoint" className="min-w-0 space-y-4">
+          {!selected ? (
+            <div className="chocode-card p-10 text-center text-sm font-semibold text-[var(--muted)]">{loaded ? "Chọn một endpoint ở danh sách bên trái." : "Đang tải…"}</div>
+          ) : (
+            <>
+              <div className="chocode-card p-5 sm:p-6">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className={`rounded px-2 py-1 text-xs font-black ${methodClass(selected.method)}`}>{selected.method}</span>
+                  <h2 className="text-xl font-black text-[var(--foreground)]">{selected.title}</h2>
+                </div>
+                <code className="mt-3 block break-all rounded-lg bg-[var(--secondary)] px-3 py-2 font-mono text-sm font-bold">{selected.url}</code>
+                <p className="mt-3 text-sm leading-6 text-[var(--muted)]">{selected.description || "Chưa có mô tả."}</p>
+                <p className="mt-3"><span className="rounded-full bg-[var(--primary-light)] px-2.5 py-1 text-[11px] font-black text-[var(--primary)]">{selected.category}</span> <span className="rounded-full bg-[var(--secondary)] px-2.5 py-1 text-[11px] font-black text-[var(--muted)]">{PLATFORM_NAMES[selected.platform] || selected.platform}</span></p>
+                <div className="mt-4">
+                  <label htmlFor="docs-base-url" className="text-xs font-black uppercase tracking-wide text-[var(--muted)]">Cấu hình Base URL</label>
+                  <input id="docs-base-url" value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} className="chocode-field mt-1.5 !w-full font-mono !text-sm" />
+                  <p className="mt-2 break-all font-mono text-xs text-[var(--muted)]">{baseUrl}{selected.url}</p>
+                </div>
+              </div>
+
+              <div className="chocode-card overflow-hidden">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-strong)] p-4">
+                  <h3 className="flex items-center gap-2 text-sm font-black uppercase tracking-wide text-[var(--foreground)]"><BookOpen size={16} /> Mã mẫu</h3>
+                  <div className="flex flex-wrap gap-1" role="tablist" aria-label="Ngôn ngữ mẫu code">
+                    {LANGS.map((l) => (
+                      <button key={l} type="button" role="tab" aria-selected={lang === l} onClick={() => setLang(l)} className={`rounded-lg px-2.5 py-1.5 text-xs font-black ${lang === l ? "bg-[var(--primary)] text-white" : "bg-[var(--secondary)] text-[var(--foreground)] hover:bg-[var(--background)]"}`}>{l}</button>
+                    ))}
+                    <button type="button" onClick={copy} className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-strong)] px-2.5 py-1.5 text-xs font-black hover:bg-[var(--background)]">{copied ? <Check size={13} /> : <Copy size={13} />} {copied ? "Đã chép" : "Sao chép"}</button>
+                  </div>
+                </div>
+                <pre className="overflow-x-auto bg-[#0b1220] p-4 font-mono text-[13px] leading-6 text-emerald-100"><code>{code}</code></pre>
+              </div>
+
+              <div className="chocode-card p-5 sm:p-6">
+                <h3 className="flex items-center gap-2 text-sm font-black uppercase tracking-wide text-[var(--foreground)]"><Play size={16} /> Thử nghiệm API (Try it out)</h3>
+                <div className="mt-4 space-y-3">
+                  <label className="block">
+                    <span className="text-xs font-black uppercase tracking-wide text-[var(--muted)]">Headers — X-API-Key</span>
+                    <input value={apiKey} onChange={(e) => setApiKey(e.target.value)} placeholder="Dán API key của bạn" className="chocode-field mt-1.5 !w-full font-mono !text-sm" />
+                  </label>
+                  {selected.method === "POST" && (
+                    <label className="block">
+                      <span className="text-xs font-black uppercase tracking-wide text-[var(--muted)]">Request body (JSON)</span>
+                      <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={4} spellCheck={false} className="chocode-field mt-1.5 !w-full font-mono !text-sm" />
+                    </label>
+                  )}
+                  <button type="button" onClick={tryIt} disabled={trying} className="chocode-btn text-sm disabled:opacity-50"><Send size={16} /> {trying ? "Đang gửi…" : "Gửi request"}</button>
+                  {tryResult && <pre className="max-h-80 overflow-auto whitespace-pre-wrap break-all rounded-xl bg-[#0b1220] p-4 font-mono text-xs leading-5 text-emerald-100">{tryResult}</pre>}
+                </div>
+              </div>
+            </>
+          )}
+        </section>
+      </div>
+    </main>
+  );
+}
+
+export default function DocsPage() {
+  return (
+    <Suspense fallback={<main className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6"><div className="chocode-card animate-pulse p-10">Đang tải tài liệu API…</div></main>}>
+      <DocsContent />
+    </Suspense>
+  );
+}

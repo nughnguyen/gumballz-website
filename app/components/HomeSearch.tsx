@@ -3,16 +3,16 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Bot, Box, Coins, Gamepad2, KeyRound, Search, Search as SearchIcon } from "lucide-react";
+import { Bot, Box, Globe, Search, Search as SearchIcon, Wrench, Zap } from "lucide-react";
 import { useSession } from "./useSession";
 import { supabase } from "@/app/utils/supabaseClient";
 
 const chips = [
   { label: "Tool / Script", href: "/orders/new", icon: Box, color: "text-emerald-500 bg-emerald-500/10" },
-  { label: "Key bản quyền", href: "/orders/new", icon: KeyRound, color: "text-sky-500 bg-sky-500/10" },
-  { label: "Nạp Coiz", href: "/orders/new", icon: Coins, color: "text-amber-500 bg-amber-500/10" },
-  { label: "Tài khoản game", href: "/orders/new", icon: Gamepad2, color: "text-violet-500 bg-violet-500/10" },
-  { label: "Minecraft", href: "/orders/new", icon: Bot, color: "text-rose-500 bg-rose-500/10" },
+  { label: "Website / Web App", href: "/orders/new", icon: Globe, color: "text-sky-500 bg-sky-500/10" },
+  { label: "MMO Tool", href: "/orders/new", icon: Wrench, color: "text-amber-500 bg-amber-500/10" },
+  { label: "Bot (Chat/Discord)", href: "/orders/new", icon: Bot, color: "text-violet-500 bg-violet-500/10" },
+  { label: "Automation", href: "/orders/new", icon: Zap, color: "text-rose-500 bg-rose-500/10" },
   { label: "Khác", href: "/orders/new", icon: SearchIcon, color: "text-cyan-500 bg-cyan-500/10" },
 ];
 

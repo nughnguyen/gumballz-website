@@ -16,7 +16,8 @@
   --elevation-card:0 1px 2px 0 rgba(0,0,0,.04),0 2px 8px -2px rgba(0,0,0,.06);
   --elevation-card-hover:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1);
   --elevation-popover:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);
-  --font-sans:"Outfit","Be Vietnam Pro",Arial,sans-serif;
+  --font-sans:"Space Grotesk",ui-sans-serif,system-ui,sans-serif;
+  --font-mono:var(--font-jetbrains-mono),ui-monospace,SFMono-Regular,monospace;
 }
 .dark {
   --background:#05060f; --foreground:#e9edf5; --muted:#8b93a7;
@@ -41,7 +42,8 @@
   --color-surface:var(--surface); --color-surface-hover:var(--surface-hover);
   --color-border:var(--border); --color-border-strong:var(--border-strong);
   --color-secondary:var(--secondary); --color-success:var(--success); --color-danger:var(--danger);
-  --font-sans:"Outfit","Be Vietnam Pro",Arial,sans-serif;
+  --font-sans:"Space Grotesk",ui-sans-serif,system-ui,sans-serif;
+  --font-mono:var(--font-jetbrains-mono),ui-monospace,SFMono-Regular,monospace;
 }
 
 html { scroll-behavior:smooth; }
@@ -158,6 +160,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .hs-title em { font-style:normal; color:transparent; background:linear-gradient(90deg,#fff,#7df9ff 35%,#fff 60% 100%) 0 0 /220% 100%; -webkit-background-clip:text; background-clip:text; animation:hsShine 5s linear infinite; }
 .hs-violet .hs-title em { background-image:linear-gradient(90deg,#fff,#ffd45c 35%,#fff 60% 100%); }
 .hs-sky .hs-title em { background-image:linear-gradient(90deg,#0068ff,#22b8ff 35%,#0068ff 60% 100%); }
+.hs-price { margin-top:6px; font-size:15px; font-weight:800; color:#fff; }
+.hs-price b { color:#7df9ff; }
+.hs-sky .hs-price { color:#0b2152; }
+.hs-sky .hs-price b { color:#0068ff; }
 .hs-text { margin-top:7px; max-width:31rem; font-size:12.5px; line-height:1.55; color:hsla(0,0%,100%,.86); }
 .hs-text b { color:#fff; font-variant-numeric:tabular-nums; }
 .hs-sky .hs-text { color:rgba(11,33,82,.76); }
@@ -378,3 +384,18 @@ a.hx-step:hover::after { left:130%; }
 .meteor { position:absolute; top:-8%; width:2px; height:64px; border-radius:9999px; background:linear-gradient(180deg,#fff,transparent); transform:rotate(18deg); opacity:0; animation:meteor-fall 7s linear infinite; }
 @keyframes meteor-fall { 0% { transform:translateY(-10vh) rotate(18deg); opacity:0; } 8% { opacity:.9; } 45% { transform:translateY(46vh) rotate(18deg); opacity:0; } 100% { transform:translateY(46vh) rotate(18deg); opacity:0; } }
 
+
+/* Bài viết chi tiết tool (HTML copy từ Chocode, class Tailwind có sẵn trong HTML). */
+.tool-article h1 { font-size:1.5rem; font-weight:800; line-height:1.3; margin:0 0 .75rem; }
+.tool-article h2 { font-size:1.25rem; font-weight:800; line-height:1.35; margin:1.25rem 0 .5rem; }
+.tool-article h3 { font-size:1.1rem; font-weight:800; line-height:1.4; margin:1rem 0 .5rem; }
+.tool-article p { margin:0 0 .75rem; }
+.tool-article ul, .tool-article ol { margin:0 0 .75rem; padding-left:1.25rem; }
+.tool-article ul { list-style:disc; }
+.tool-article ol { list-style:decimal; }
+.tool-article li { margin-bottom:.25rem; }
+.tool-article a { color:var(--primary); font-weight:700; text-decoration:underline; }
+.tool-article code { font-family:var(--font-mono); font-size:.85em; background:var(--secondary); border-radius:.375rem; padding:.1rem .35rem; }
+.tool-article pre { overflow-x:auto; background:#0b1220; color:#d1fae5; border-radius:.75rem; padding:1rem; font-family:var(--font-mono); font-size:.85rem; line-height:1.6; }
+.tool-article pre code { background:transparent; padding:0; }
+.tool-article img { border-radius:.75rem; max-width:100%; height:auto; }

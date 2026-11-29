@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
-import { Be_Vietnam_Pro, Outfit } from "next/font/google";
+import { JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import SiteChrome from "./components/SiteChrome";
 import { ToastProvider } from "./components/Toast";
 
-const outfit=Outfit({subsets:["latin","latin-ext"],variable:"--font-outfit"});
-// Outfit không có subset tiếng Việt trên Google Fonts (chỉ latin/latin-ext),
-// nên dấu tiếng Việt trước đây rơi về font hệ thống và hiển thị lệch.
-// Nạp Be Vietnam Pro chỉ subset vietnamese làm fallback: ký tự Việt sẽ vẽ
-// bằng Be Vietnam Pro, còn chữ Latin vẫn dùng Outfit như cũ.
-const beVietnamPro=Be_Vietnam_Pro({subsets:["vietnamese"],weight:["400","500","700","800","900"],variable:"--font-vn"});
+// Font chính của Chocode là Space Grotesk (var(--font-space-grotesk),
+// fallback ui-sans-serif,system-ui): có subset tiếng Việt + weight 300–700,
+// một font vẽ cả Latin lẫn dấu Việt nên hết lệch dấu.
+const spaceGrotesk=Space_Grotesk({subsets:["vietnamese","latin"],weight:["300","400","500","600","700"],variable:"--font-space-grotesk"});
+// Font mono thứ hai của Chocode là JetBrains Mono (var(--font-jetbrains-mono),
+// fallback ui-monospace,SFMono-Regular,monospace): dùng cho mã key, mã giao dịch,
+// user id, khối code — các chỗ đang dùng class font-mono.
+const jetBrainsMono=JetBrains_Mono({subsets:["vietnamese","latin"],weight:["400","500","700"],variable:"--font-jetbrains-mono"});
 
 export const metadata:Metadata={
   title:"GumballZ Hub | Cửa hàng sản phẩm số",
@@ -25,5 +27,5 @@ export default function RootLayout({children}:{children:React.ReactNode}){
   // class "dark" theo localStorage trước khi paint; nếu React cũng render
   // className="dark" thì lúc hydration React sẽ ghi đè lại thành dark và
   // chế độ sáng đã lưu sẽ mất tác dụng.
-  return <html lang="vi" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{__html:themeScript}}/></head><body className={`${outfit.variable} ${beVietnamPro.variable} min-h-screen antialiased`}><ToastProvider><SiteChrome>{children}</SiteChrome></ToastProvider></body></html>;
+  return <html lang="vi" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{__html:themeScript}}/></head><body className={`${spaceGrotesk.variable} ${jetBrainsMono.variable} min-h-screen antialiased`}><ToastProvider><SiteChrome>{children}</SiteChrome></ToastProvider></body></html>;
 }

@@ -8,13 +8,16 @@ import { ArrowRight, Bell, BookOpen, Check, ChevronLeft, ChevronRight, Clipboard
 /* Cấu trúc theo đúng hero thật của chocode.com.vn (.hs / .hx / .hz):  */
 /* 3 slide xếp chồng (grid-area 1/1), fade + scale, tự xoay 6.5s,     */
 /* cột phải (.hx-art / .hz-feed) chỉ hiện từ breakpoint 1024px.       */
-/* Chữ 100% GumballZ — không copy tiêu đề/subtext của Chocode.        */
+/* Tiêu đề trang chủ lấy đúng tiêu đề thật của Chocode, chỉ đổi tên    */
+/* thương hiệu ChoCode → GumballZ (theo ý user 29/11: giống 100%,     */
+/* khác mỗi cái tên). Mô tả/nút bấm vẫn là nội dung GumballZ thật.    */
 /* ------------------------------------------------------------------ */
 
 export type HeroSlide = {
   theme: "hs-blue" | "hs-violet" | "hs-sky";
   kicker: string;
   title: ReactNode;
+  price?: ReactNode;
   desc: ReactNode;
   ctaPrimary: { label: string; href: string };
   ctaSecondary: { label: string; href: string };
@@ -116,7 +119,7 @@ function GaugeCore({ href, rate, label, tagTop, tagMain, tagBottom, badge }: { h
   );
 }
 
-function ChatFeed({ title, sub, msgs }: { title: string; sub: string; msgs: { icon: ReactNode; b: string; s: string }[] }) {
+function ChatFeed({ title, sub, msgs, footA = "Đang phản hồi", footB = "Nhắn kèm mã đơn hoặc API Key…" }: { title: string; sub: string; msgs: { icon: ReactNode; b: string; s: string }[]; footA?: string; footB?: string }) {
   return (
     <div className="hz-art" aria-hidden="true">
       <div className="hz-feed">
@@ -134,8 +137,8 @@ function ChatFeed({ title, sub, msgs }: { title: string; sub: string; msgs: { ic
           ))}
         </span>
         <span className="hz-fb">
-          <span className="hz-fa">Đang phản hồi<span className="hx-dots"><i /><i /><i /></span></span>
-          <span className="hz-fz">Nhắn kèm mã đơn hoặc key…</span>
+          <span className="hz-fa">{footA}<span className="hx-dots"><i /><i /><i /></span></span>
+          <span className="hz-fz">{footB}</span>
         </span>
       </div>
     </div>
@@ -160,12 +163,13 @@ function HzCards({ items }: { items: { icon: ReactNode; small: string; b: string
 export const HOME_SLIDES: HeroSlide[] = [
   {
     theme: "hs-blue",
-    kicker: "GumballZ Hub • Thuê API",
-    title: <>Thuê API &amp; Coiz,<br /><em>kích hoạt tự động</em></>,
-    desc: <>API game và Coiz thuê theo tháng, thanh toán bằng số dư ví và nhận key kích hoạt tự động chỉ sau vài giây.</>,
+    kicker: "GumballZ • Cho thuê API TMĐT",
+    title: <>Cho thuê API Shopee, TikTok,<br /><em>tự động 24/7</em></>,
+    price: <>Giá từ <b>199.000đ/tháng.</b></>,
+    desc: <>Thuê API thương mại điện tử theo tháng, trả bằng số dư ví, gói kích hoạt tự động trên API key sau vài giây.</>,
     ctaPrimary: { label: "Thuê API ngay", href: "/rent-api" },
     ctaSecondary: { label: "Xem bảng giá", href: "/rent-api" },
-    points: ["Kích hoạt tự động", "Tài liệu hướng dẫn đủ", "Hoạt động ổn định 24/7"],
+    points: ["Kích hoạt tự động", "RESTful tài liệu đủ", "Uptime 99.9% ổn định"],
     art: (
       <HxArt
         steps={[
@@ -173,18 +177,18 @@ export const HOME_SLIDES: HeroSlide[] = [
           { icon: <KeyRound size={19} />, title: "Kích hoạt API Key", from: "Đang kích hoạt gói", to: "Đã cấp API Key", href: "/rent-api" },
           { icon: <Zap size={19} />, title: "Gọi API tốc độ cao", from: "Đang gửi request", to: "Phản hồi 200 OK", href: "/rent-api" },
         ]}
-        core={<IconCore href="/rent-api" icon={<KeyRound size={58} />} pop="Đã kích hoạt API Key" tagTop="Kích hoạt" tagMain="Tự động" tagBottom="ngay" badge="Tự động 24/7" tip="Xem gói thuê API →" />}
+        core={<IconCore href="/rent-api" icon={<KeyRound size={58} />} pop="Đã kích hoạt API Key" tagTop="Giá từ" tagMain="199K" tagBottom="/ tháng" badge="Tự động 24/7" tip="Xem bảng giá" />}
       />
     ),
   },
   {
     theme: "hs-violet",
-    kicker: "GumballZ Hub • Sản phẩm số",
-    title: <>Đồ số xịn.<br /><em>Giao nhanh.</em></>,
-    desc: <>Tìm tool, key bản quyền và Coiz tại một nơi. Chọn sản phẩm, xem rõ giá và trạng thái trước khi mua.</>,
+    kicker: "GumballZ • Sản phẩm & Dịch vụ",
+    title: <>Thuê code, mua Tool MMO &amp;<br /><em>bàn giao tự động</em></>,
+    desc: <>Đặt đơn lập trình Website, Automation, MMO Bot theo yêu cầu hoặc mua ngay Source Code, Khoá học thực chiến bàn giao tự động 24/7.</>,
     ctaPrimary: { label: "Đặt đơn dịch vụ", href: "/orders/new" },
     ctaSecondary: { label: "Kho sản phẩm số", href: "/store" },
-    points: ["Giao nhanh", "Giá rõ ràng", "Hỗ trợ nhanh"],
+    points: ["Tải xuống tức thì", "Theo dõi trực tiếp", "Bảo hành uy tín"],
     art: (
       <HxArt
         steps={[
@@ -198,28 +202,88 @@ export const HOME_SLIDES: HeroSlide[] = [
   },
   {
     theme: "hs-sky",
-    kicker: "GumballZ Hub • Hỗ trợ khách hàng",
-    title: <>Kẹt ở đâu,<br /><em>hỏi ở đó.</em></>,
-    desc: <>Tài liệu hướng dẫn sẵn có cho từng sản phẩm, và đội ngũ hỗ trợ qua email cùng trang liên hệ.</>,
-    ctaPrimary: { label: "Liên hệ hỗ trợ", href: "/contact" },
-    ctaSecondary: { label: "Xem tài liệu", href: "/docs" },
+    kicker: "GumballZ • Hỗ trợ khách hàng",
+    title: <>Hỗ trợ kỹ thuật nhanh qua<br /><em>Telegram &amp; Facebook</em></>,
+    desc: <>Cập nhật API mới, thông báo bảo trì và hỗ trợ tích hợp trực tiếp trong nhóm. Cần hỗ trợ đơn hàng vui lòng nhắn kèm mã đơn.</>,
+    ctaPrimary: { label: "Vào Group Telegram", href: "/contact" },
+    ctaSecondary: { label: "Channel thông báo", href: "/contact" },
     cards: (
       <HzCards
         items={[
-          { icon: <Mail size={14} />, small: "Hỗ trợ", b: "Email hỗ trợ", href: "/contact", on: true },
-          { icon: <Headphones size={14} />, small: "Nhanh nhất", b: "Liên hệ ngay", href: "/contact" },
-          { icon: <BookOpen size={14} />, small: "Tài liệu", b: "Xem hướng dẫn", href: "/docs" },
+          { icon: <Clock size={14} />, small: "Đang trực", b: "08:00 - 23:00", href: "/contact", on: true },
+          { icon: <Zap size={14} />, small: "Nhanh nhất", b: "Telegram", href: "/contact" },
+          { icon: <MessageSquare size={14} />, small: "Cộng đồng", b: "Group FB", href: "/contact" },
         ]}
       />
     ),
     art: (
       <ChatFeed
-        title="Cộng đồng GumballZ"
+        title="Cộng đồng GumballZ Official"
         sub="Kênh hỗ trợ chính thức"
         msgs={[
-          { icon: <ShoppingBag size={13} />, b: "Tool, key & Coiz tại GumballZ", s: "Giao nhanh trong tài khoản" },
-          { icon: <BookOpen size={13} />, b: "Tài liệu hướng dẫn đầy đủ", s: "Cài đặt, kích hoạt key, nạp Coiz" },
+          { icon: <ShoppingBag size={13} />, b: "Thuê API Shopee, TikTok, Lazada", s: "Giá chỉ từ 199.000đ / tháng" },
+          { icon: <BookOpen size={13} />, b: "Tài liệu RESTful đầy đủ", s: "Tích hợp nhanh, kích hoạt tự động" },
           { icon: <Headphones size={13} />, b: "Hỗ trợ kỹ thuật trực tiếp", s: "Giải đáp & xử lý sự cố nhanh chóng" },
+        ]}
+      />
+    ),
+  },
+];
+
+export const API_SLIDES: HeroSlide[] = [
+  {
+    theme: "hs-blue",
+    kicker: "GumballZ API Gateway • X-API-Key",
+    title: <>Thuê API theo tháng, trả bằng ví,<br /><em>gọi được ngay</em></>,
+    desc: <>Chọn gói, bấm mua là kích hoạt tự động trên API key của bạn. Một key dùng chung cho mọi nền tảng, hạn mức và tốc độ minh bạch theo từng gói.</>,
+    ctaPrimary: { label: "Tài liệu & Chạy thử API", href: "/docs" },
+    ctaSecondary: { label: "Nạp tiền vào ví", href: "/account" },
+    art: (
+      <HxArt
+        steps={[
+          { icon: <Wallet size={19} />, title: "Nạp tiền vào ví", from: "Chờ chuyển khoản", to: "Đã cộng vào ví", href: "/account" },
+          { icon: <KeyRound size={19} />, title: "Xác thực X-API-Key", from: "Đang kiểm tra key", to: "Key hợp lệ • Quota OK", href: "/rent-api" },
+          { icon: <Zap size={19} />, title: "Ký số & Gọi Upstream", from: "Đang ký request", to: "Zero-Log Pass-Through", href: "/rent-api" },
+        ]}
+        core={<IconCore href="/rent-api" icon={<Zap size={58} />} pop="200 OK • 38ms" tagTop="Độ trễ trung bình" tagMain="38ms" tagBottom="200 OK • JSON" badge="SLA" tip="Zero-Log Cookie" />}
+      />
+    ),
+  },
+  {
+    theme: "hs-violet",
+    kicker: "GumballZ API Gateway • Đa nền tảng TMĐT",
+    title: <>Băng thông tốc độ cao, hạ tầng<br /><em>ổn định 99.9%</em></>,
+    desc: <>Hỗ trợ đầy đủ Shopee, TikTok, Lazada, Taobao với cơ chế tự động cân bằng tải, chống nghẽn request và theo dõi lưu lượng thời gian thực.</>,
+    ctaPrimary: { label: "Tài liệu & Chạy thử API", href: "/docs" },
+    ctaSecondary: { label: "Nạp tiền vào ví", href: "/account" },
+    art: (
+      <HxArt
+        steps={[
+          { icon: <ShoppingBag size={19} />, title: "Shopee & Affiliate API", from: "Đang đồng bộ cluster", to: "338+ Endpoint ONLINE", href: "/rent-api/shopee" },
+          { icon: <MessageSquare size={19} />, title: "TikTok Shop & KOL API", from: "Đang cân bằng tải", to: "120+ Endpoint ONLINE", href: "/rent-api/tiktok-app" },
+          { icon: <Zap size={19} />, title: "Lazada & Taobao API", from: "Đang kết nối node", to: "Realtime Crawl OK", href: "/rent-api" },
+        ]}
+        core={<GaugeCore href="/rent-api" rate={<>99.9<small>%</small></>} label="Uptime hệ thống" tagTop="1 API Key" tagMain="mọi nền tảng" tagBottom="Gói Free 0đ/tháng" badge="Tự động 24/7" />}
+      />
+    ),
+  },
+  {
+    theme: "hs-sky",
+    kicker: "GumballZ API Gateway • RESTful & Playground",
+    title: <>Tài liệu chuẩn RESTful, tích hợp<br /><em>trong 5 phút</em></>,
+    desc: <>Cung cấp sẵn mẫu code cURL, Node.js, Python, Go và môi trường chạy thử trực tiếp trên trình duyệt. Nâng hoặc đổi gói linh hoạt bất cứ lúc nào.</>,
+    ctaPrimary: { label: "Tài liệu & Chạy thử API", href: "/docs" },
+    ctaSecondary: { label: "Nạp tiền vào ví", href: "/account" },
+    art: (
+      <ChatFeed
+        title="GumballZ Live API Playground"
+        sub="Cluster phản hồi thời gian thực"
+        footA="Đang thực thi request"
+        footB="Hỗ trợ cURL, Node.js, Python, Go, PHP…"
+        msgs={[
+          { icon: <Zap size={13} />, b: "GET /v1/shopee/item/detail", s: "200 OK • 38ms • Đã trừ 1 lượt quota" },
+          { icon: <Zap size={13} />, b: "POST /v1/affiliate/shortlink", s: "200 OK • 42ms • Tự động ký Signature" },
+          { icon: <Zap size={13} />, b: "GET /v1/tiktok/profile/info", s: "200 OK • 29ms • Zero-Log Pass-Through" },
         ]}
       />
     ),
@@ -328,6 +392,7 @@ export default function HeroCarousel({ slides = HOME_SLIDES, label = "Giới thi
                 <span />{s.kicker}
               </p>
               <TitleTag className="hs-in hs-title" style={{ "--d": "0.12s" } as CSSProperties}>{s.title}</TitleTag>
+              {s.price && <p className="hs-in hs-price" style={{ "--d": "0.16s" } as CSSProperties}>{s.price}</p>}
               <p className="hs-in hs-text" style={{ "--d": "0.2s" } as CSSProperties}>{s.desc}</p>
               <div className="hs-in hs-ctas" style={{ "--d": "0.28s" } as CSSProperties}>
                 <Link href={s.ctaPrimary.href} className="hs-cta">{s.ctaPrimary.label} <ArrowRight size={14} /></Link>

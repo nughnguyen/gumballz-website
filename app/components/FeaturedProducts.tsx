@@ -6,7 +6,7 @@ import { ArrowRight, ArrowUpRight, Box, ChevronLeft, ChevronRight, KeyRound, Lay
 
 // Data flow unchanged: same fetch, same Product shape, same is_featured filter.
 // Only the presentation changed: Chocode-style 4-col grid + filter bar instead of carousel.
-type Product = { id:string; title:string; slug:string; category:"tool"|"key"|"coiz"; description:string; cover_image_url:string|null; price_vnd:number; discount_percent:number; tags:string[]; stock_count:number|null; is_featured:boolean };
+type Product = { id:string; title:string; slug:string; category:"tool"|"key"|"coiz"; description:string; cover_image_url:string|null; price_vnd:number; discount_percent:number; tags:string[]; stock_count:number|null; is_featured:boolean; sales_count:number; created_at:string };
 const money = (n:number) => n === 0 ? "Miễn phí" : `${new Intl.NumberFormat("vi-VN").format(n)} ₫`;
 const finalPrice = (p: Product) => p.discount_percent > 0 ? Math.round(p.price_vnd * (100 - p.discount_percent) / 100) : p.price_vnd;
 
@@ -27,6 +27,8 @@ export default function FeaturedProducts() {
     const sorted = [...list];
     if (sort === "price-asc") sorted.sort((a, b) => finalPrice(a) - finalPrice(b));
     if (sort === "price-desc") sorted.sort((a, b) => finalPrice(b) - finalPrice(a));
+    if (sort === "best-selling") sorted.sort((a, b) => (b.sales_count || 0) - (a.sales_count || 0));
+    if (sort === "newest") sorted.sort((a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime());
     return sorted;
   }, [products, category, sort]);
 
@@ -69,8 +71,10 @@ export default function FeaturedProducts() {
           <div className="w-36 sm:w-44">
             <select value={sort} onChange={(e) => { setSort(e.target.value); setPage(1); }} aria-label="Sắp xếp" className="chocode-field !h-11 !w-full !py-0 !text-base md:!h-10 md:!text-sm">
               <option value="featured">Nổi bật</option>
+              <option value="best-selling">Bán chạy</option>
               <option value="price-asc">Giá thấp</option>
               <option value="price-desc">Giá cao</option>
+              <option value="newest">Mới nhất</option>
             </select>
           </div>
         <div className="ml-auto flex overflow-hidden rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] shadow-[var(--elevation-card)]" role="group" aria-label="Kiểu hiển thị">

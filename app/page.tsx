@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Bolt, Box, Gamepad2, KeyRound, LifeBuoy, Mail, MessageCircle, BookOpen, ShieldCheck, UserRound, WalletCards } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Mail, MessageCircle, BookOpen, Sparkles, Store, UserRound, Zap } from "lucide-react";
 import HeroCarousel from "./components/HeroCarousel";
 import HomeSearch from "./components/HomeSearch";
 import LoginStrip from "./components/LoginStrip";
@@ -8,10 +8,10 @@ import FeaturedProducts from "./components/FeaturedProducts";
 import FeaturedGameAccounts from "./components/FeaturedGameAccounts";
 
 const strips = [
-  { label: "TOOL / SCRIPT", title: "Công cụ số", copy: "Tool, script và tiện ích được mô tả rõ ràng.", href: "/store?category=tool", icon: Box, tone: "bg-sky-500/10 text-sky-500" },
-  { label: "LICENSE / ACCESS", title: "Key bản quyền", copy: "Chọn thời hạn, mua và kiểm tra key trong vài bước.", href: "/keys", icon: KeyRound, tone: "bg-emerald-500/10 text-emerald-500" },
-  { label: "DISCORD / MINECRAFT", title: "Nạp Coiz", copy: "Nạp Coiz Discord bằng ID hoặc xu Minecraft bằng tên người chơi.", href: "/store/coiz", icon: WalletCards, tone: "bg-amber-500/10 text-amber-500" },
-  { label: "GAME ACCOUNTS", title: "Tài khoản game", copy: "Túi mù, acc riêng và acc cộng đồng. Xem rõ trước khi mua.", href: "/store/cong-dong", icon: Gamepad2, tone: "bg-violet-500/10 text-violet-500" },
+  { label: "THUÊ API", title: "Thuê Muse from Meta API", copy: "Từ 299.000đ/tháng", href: "/rent-api/muse", icon: Sparkles, tone: "bg-violet-500/10 text-violet-500" },
+  { label: "THUÊ API", title: "Thuê Shopee Affiliate API", copy: "Từ 199.000đ/tháng", href: "/rent-api/shopee-affiliate", icon: Store, tone: "bg-orange-500/10 text-orange-500" },
+  { label: "THUÊ API", title: "Thuê Shopee API", copy: "Từ 299.000đ/tháng", href: "/rent-api/shopee", icon: Store, tone: "bg-sky-500/10 text-sky-500" },
+  { label: "THUÊ API", title: "Thuê TikTok App API", copy: "Từ 299.000đ/tháng", href: "/rent-api/tiktok-app", icon: Zap, tone: "bg-rose-500/10 text-rose-500" },
 ];
 
 const contacts = [
@@ -76,9 +76,9 @@ export default function HomePage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 id="contact-title" className="flex items-center gap-2 text-lg font-black uppercase tracking-tight text-[var(--foreground)] sm:text-xl">
-              Kênh liên hệ &amp; hỗ trợ trực tiếp <span className="size-2 rounded-full bg-[var(--success)]" />
+              Kênh liên hệ &amp; hỗ trợ kỹ thuật trực tiếp <span className="size-2 rounded-full bg-[var(--success)]" />
             </h2>
-            <p className="mt-1 text-sm text-[var(--muted)]">Phản hồi qua email và trang liên hệ.</p>
+            <p className="mt-1 text-sm text-[var(--muted)]">Phản hồi nhanh 08:00 – 23:00 mỗi ngày</p>
           </div>
           <Link href="/contact" className="chocode-btn text-sm">Liên hệ ngay <ArrowRight size={16} /></Link>
         </div>
@@ -98,18 +98,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section aria-label="Cam kết" className="grid gap-4 pb-2 sm:grid-cols-3">
-        {[
-          { icon: ShieldCheck, title: "Thanh toán rõ ràng", desc: "Giá và mã đơn được hiển thị trước khi chuyển khoản." },
-          { icon: Bolt, title: "Nhận hàng nhanh", desc: "Theo dõi trạng thái đơn trong tài khoản." },
-          { icon: LifeBuoy, title: "Hướng dẫn sẵn có", desc: "Tài liệu và hỗ trợ luôn gần sản phẩm." },
-        ].map(({ icon: Icon, title, desc }) => (
-          <div key={title} className="chocode-card flex items-center gap-3 p-4">
-            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[var(--primary-light)] text-[var(--primary)]"><Icon size={20} /></span>
-            <div><p className="font-bold text-[var(--foreground)]">{title}</p><p className="text-xs leading-5 text-[var(--muted)]">{desc}</p></div>
-          </div>
-        ))}
-      </section>
     </main>
   );
 }

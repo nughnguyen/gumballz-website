@@ -1,7 +1,31 @@
 import Link from "next/link";
-import { ArrowUpRight, Mail, MessageCircle } from "lucide-react";
 import Image from "next/image";
 import { SiteStats } from "./SiteStats";
+
+// Chân trang copy theo chocode.com.vn, chỉ đổi tên ChoCode → GumballZ.
+// Link cộng đồng (Telegram/Facebook/Zalo của Chocode) KHÔNG copy — trỏ về /contact,
+// user gắn link nhóm của mình sau.
+const col1 = [
+  { label: "Thuê API Shopee, TikTok, Lazada", href: "/rent-api" },
+  { label: "Tài liệu & Playground API", href: "/docs" },
+  { label: "Chợ Source Code & Tool MMO", href: "/store" },
+  { label: "Đặt đơn lập trình theo yêu cầu", href: "/orders/new" },
+  { label: "Thư viện phần mềm miễn phí", href: "/tools" },
+];
+const col2 = [
+  { label: "GumballZ Voice Studio (84+ giọng AI)", href: "/tools" },
+  { label: "Khoá học lập trình thực chiến", href: "/courses" },
+  { label: "Diễn đàn cộng đồng MMO & Dev", href: "/forum" },
+  { label: "Chính sách bảo mật (Zero-Log Cookie)", href: "/privacy" },
+  { label: "Điều khoản dịch vụ & Cam kết SLA", href: "/terms" },
+];
+const col3 = [
+  { label: "Group Telegram GumballZ", href: "/contact" },
+  { label: "Channel Telegram Thông báo", href: "/contact" },
+  { label: "Group Facebook Cộng đồng", href: "/contact" },
+  { label: "Fanpage GumballZ Official", href: "/contact" },
+  { label: "Zalo Hỗ trợ trực tiếp", href: "/contact" },
+];
 
 export function Footer(){
   return <footer className="border-t border-[var(--border-strong)] bg-[var(--surface)]">
@@ -11,34 +35,29 @@ export function Footer(){
           <span className="relative grid size-11 place-items-center overflow-hidden rounded-xl bg-[var(--primary)] text-white shadow-[var(--elevation-card)]"><Image src="/logo.png" alt="GumballZ Hub" fill sizes="44px" className="object-cover"/></span>
           <span translate="no" className="text-xl font-black text-[var(--foreground)]">GumballZ <span className="text-[var(--primary)]">Hub</span></span>
         </Link>
-        <p className="mt-4 max-w-sm text-sm leading-6 text-[var(--muted)]">Cửa hàng công cụ số, key và Coiz cho cộng đồng GumballZ. Xem giá, theo dõi đơn và tìm hướng dẫn tại một nơi.</p>
+        <p className="mt-4 max-w-sm text-sm leading-6 text-[var(--muted)]">Hệ sinh thái cho thuê API thương mại điện tử tốc độ cao (Shopee, TikTok, Lazada, Taobao), chợ Source Code, Tool MMO và dịch vụ lập trình tự động hóa theo yêu cầu.</p>
         <div className="mt-4 flex flex-wrap gap-2">
-          <span className="rounded-full bg-[var(--primary-light)] px-3 py-1 text-xs font-bold text-[var(--primary)]">Giao nhanh</span>
-          <span className="rounded-full bg-[var(--primary-light)] px-3 py-1 text-xs font-bold text-[var(--primary)]">Giá rõ ràng</span>
+          <span className="rounded-full bg-[var(--primary-light)] px-3 py-1 text-xs font-bold text-[var(--primary)]">Kích hoạt tự động 24/7</span>
+          <span className="rounded-full bg-[var(--primary-light)] px-3 py-1 text-xs font-bold text-[var(--primary)]">Không lưu &amp; không sử dụng trái phép Cookie / Dữ liệu</span>
         </div>
       </div>
       <div>
         <h2 className="text-xs font-bold uppercase tracking-[.16em] text-[var(--muted)]">Sản phẩm &amp; dịch vụ</h2>
-        <ul className="mt-4 space-y-3 text-sm font-medium"><li><Link href="/store" className="text-[var(--foreground)]/80 hover:text-[var(--primary)]">Cửa hàng</Link></li><li><Link href="/store/coiz" className="text-[var(--foreground)]/80 hover:text-[var(--primary)]">Nạp Coiz</Link></li><li><Link href="/keys" className="text-[var(--foreground)]/80 hover:text-[var(--primary)]">Key bản quyền</Link></li><li><Link href="/docs" className="text-[var(--foreground)]/80 hover:text-[var(--primary)]">Tài liệu</Link></li></ul>
+        <ul className="mt-4 space-y-3 text-sm font-medium">{col1.map(x=><li key={x.label}><Link href={x.href} className="text-[var(--foreground)]/80 hover:text-[var(--primary)]">{x.label}</Link></li>)}</ul>
       </div>
       <div>
-        <h2 className="text-xs font-bold uppercase tracking-[.16em] text-[var(--muted)]">GumballZ Hub</h2>
-        <ul className="mt-4 space-y-3 text-sm font-medium"><li><Link href="/account" className="text-[var(--foreground)]/80 hover:text-[var(--primary)]">Tài khoản</Link></li><li><Link href="/history" className="text-[var(--foreground)]/80 hover:text-[var(--primary)]">Lịch sử đơn hàng</Link></li><li><Link href="/lucky-wheel" className="text-[var(--foreground)]/80 hover:text-[var(--primary)]">Vòng quay may mắn</Link></li><li><Link href="/terms" className="text-[var(--foreground)]/80 hover:text-[var(--primary)]">Điều khoản dịch vụ</Link></li></ul>
+        <h2 className="text-xs font-bold uppercase tracking-[.16em] text-[var(--muted)]">Hệ sinh thái GumballZ</h2>
+        <ul className="mt-4 space-y-3 text-sm font-medium">{col2.map(x=><li key={x.label}><Link href={x.href} className="text-[var(--foreground)]/80 hover:text-[var(--primary)]">{x.label}</Link></li>)}</ul>
       </div>
       <div>
-        <h2 className="text-xs font-bold uppercase tracking-[.16em] text-[var(--muted)]">Hỗ trợ</h2>
-        <ul className="mt-4 space-y-3 text-sm font-medium">
-          <li><Link href="/contact" className="inline-flex items-center gap-2 text-[var(--foreground)]/80 hover:text-[var(--primary)]"><MessageCircle size={16}/> Liên hệ hỗ trợ <ArrowUpRight size={14}/></Link></li>
-          <li><a href="mailto:contact.gumballz@gmail.com" className="inline-flex items-center gap-2 text-[var(--foreground)]/80 hover:text-[var(--primary)]"><Mail size={16}/> contact.gumballz@gmail.com</a></li>
-          <li><Link href="/privacy" className="text-[var(--foreground)]/80 hover:text-[var(--primary)]">Chính sách bảo mật</Link></li>
-          <li><Link href="/terms" className="text-[var(--foreground)]/80 hover:text-[var(--primary)]">Điều khoản dịch vụ</Link></li>
-        </ul>
+        <h2 className="text-xs font-bold uppercase tracking-[.16em] text-[var(--muted)]">Cộng đồng</h2>
+        <ul className="mt-4 space-y-3 text-sm font-medium">{col3.map(x=><li key={x.label}><Link href={x.href} className="text-[var(--foreground)]/80 hover:text-[var(--primary)]">{x.label}</Link></li>)}</ul>
       </div>
     </div>
     <div className="border-t border-[var(--border-strong)] px-5 py-4 text-xs font-medium text-[var(--muted)] md:px-10">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
-        <span>© {new Date().getFullYear()} GUMBALLZ HUB</span>
-        <span className="flex flex-wrap items-center gap-x-4 gap-y-1"><Link href="/privacy" className="hover:text-[var(--primary)]">Chính sách bảo mật</Link><Link href="/terms" className="hover:text-[var(--primary)]">Điều khoản dịch vụ</Link><SiteStats/></span>
+        <span>© 2026 GumballZ. Phát triển &amp; vận hành bởi GUMBALLZ. Bảo lưu mọi quyền.</span>
+        <span className="flex flex-wrap items-center gap-x-4 gap-y-1"><Link href="/privacy" className="hover:text-[var(--primary)]">Chính sách bảo mật</Link><span aria-hidden="true">•</span><Link href="/terms" className="hover:text-[var(--primary)]">Điều khoản dịch vụ</Link><span aria-hidden="true">•</span><a href="mailto:contact.gumballz@gmail.com" className="hover:text-[var(--primary)]">Email: contact.gumballz@gmail.com</a><SiteStats/></span>
       </div>
     </div>
   </footer>;
