@@ -65,7 +65,7 @@ export default function IndividualAccountShop(){
               </dl>
             </div>
             <div aria-hidden className="relative hidden h-48 w-60 lg:block">
-              <div className="fx-lift absolute right-4 top-2 grid size-28 place-items-center rounded-3xl bg-gradient-to-br from-[#2563eb] to-[#7c3aed] text-white shadow-[var(--elevation-card-hover)] ring-1 ring-white/30"><Gamepad2 size={52} /></div>
+              <div className="fx-lift absolute right-4 top-2 grid size-28 place-items-center rounded-3xl bg-gradient-to-br from-[#0077B6] to-[#00B4D8] text-white shadow-[var(--elevation-card-hover)] ring-1 ring-white/30"><Gamepad2 size={52} /></div>
               <div className="absolute bottom-6 left-0 grid size-14 place-items-center rounded-2xl bg-[var(--surface)] text-[#f97316] shadow-[var(--elevation-card)] ring-1 ring-[var(--border-strong)]" style={{ animation: "hero-fade .6s .15s ease both" }}><Flame size={26} /></div>
               <div className="absolute bottom-0 right-10 grid size-14 place-items-center rounded-2xl bg-[var(--surface)] text-[var(--primary)] shadow-[var(--elevation-card)] ring-1 ring-[var(--border-strong)]" style={{ animation: "hero-fade .6s .3s ease both" }}><Swords size={26} /></div>
             </div>
