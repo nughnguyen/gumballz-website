@@ -78,7 +78,7 @@ export default function AccountPage() {
   const [usdtAmount, setUsdtAmount] = useState(0);
   const [bankQuery, setBankQuery] = useState("");
   const [bankOpen, setBankOpen] = useState(false);
-  const BANKS = ["Vietcombank", "BIDV", "VietinBank", "Agribank", "Techcombank", "MB Bank", "ACB", "VPBank", "TPBank", "Sacombank", "SHB", "HDBank"];
+  const BANKS = ["Vietcombank", "BIDV", "VietinBank", "Agribank", "Techcombank", "MB Bank", "ACB", "VPBank", "TPBank", "Sacombank", "SHB", "HDBank", "VIB", "MSB", "OCB", "Eximbank", "SeABank", "LPBank", "VietBank", "BacABank", "NCB", "Kienlongbank", "Nam A Bank", "SCB", "ABBank", "PVcomBank", "BaoViet Bank", "Saigonbank", "PG Bank", "Viet A Bank", "GPBank", "DongA Bank", "OceanBank", "CBBank", "Shinhan Bank", "HSBC", "Standard Chartered", "UOB", "Woori Bank", "CIMB"];
   const bankOptions = BANKS.filter((b) => b.toLowerCase().includes(bankQuery.trim().toLowerCase()));
 
   // ── Nạp Coiz Discord (form + API y hệt /store/coiz) ──
@@ -472,7 +472,7 @@ export default function AccountPage() {
               {walletMessage && <p role="status" className="mt-3 rounded-xl border border-border-strong bg-background p-3 text-sm font-medium">{walletMessage}</p>}
             </form>
 
-            <div className={`${card} opacity-90`}>
+            <div className={card}>
               <h2 className="flex items-center gap-2 text-base font-semibold"><Banknote size={19} className="text-[var(--primary)]" /> {t(lang, "wallet.usdtTitle")}</h2>
               <p className="mt-2 text-sm leading-6 text-muted">{t(lang, "wallet.usdtDesc")}</p>
               <button type="button" disabled className="neo-button-secondary mt-5 w-full cursor-not-allowed opacity-60"><RefreshCw size={16} /> {t(lang, "wallet.usdtRateSoon")}</button>
