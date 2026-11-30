@@ -7,13 +7,10 @@ import { supabase } from "@/app/utils/supabaseClient";
 import LoginGate from "@/app/components/LoginGate";
 import { extractPayosQrContent } from "@/app/utils/payosQrContent";
 import { useLang, t, tf, type Lang } from "@/app/components/language";
-import { ArrowDownToLine, ArrowUpRight, Banknote, Check, CheckCircle2, Clock, Copy, CreditCard, Download, ExternalLink, Gamepad2, Info, Landmark, LifeBuoy, Loader2, LogOut, MessageSquare, PackageCheck, Plus, RefreshCw, RotateCcw, Search, ShieldCheck, Trash2, User, Wallet } from "lucide-react";
+import { ArrowDownToLine, ArrowUpRight, Banknote, Check, CheckCircle2, Clock, Copy, CreditCard, Download, ExternalLink, Gamepad2, Info, Landmark, LifeBuoy, Loader2, LogOut, MessageSquare, Plus, RefreshCw, RotateCcw, Search, ShieldCheck, Trash2, User, Wallet } from "lucide-react";
 
 type Purchase = { id: string; amount: number; status: string; metadata: { type?: string; category?: string; duration_days?: number; product_title?: string; offer_title?: string; prize_type?: string; prize_amount?: number; prize_label?: string; quantity?:number; offer_type?:string; manual_review_requested?: boolean; manual_review_status?: string; game_account_delivery?: { username: string; password: string }; game_account_deliveries?:{username:string;password:string}[] }; created_at: string };
 type LedgerEntry = { id: string; amount: number; entry_type: string; description: string | null; created_at: string };
-type PurchasedDownload = { transaction_id: string; title: string; created_at: string };
-const protectedPurchaseTypes = new Set(["product", "key", "game_account", "game_account_offer_purchase", "external_game_account"]);
-const canHidePurchase = (purchase: Purchase) => !protectedPurchaseTypes.has(purchase.metadata?.type || "");
 const money = (amount: number) => `${new Intl.NumberFormat("vi-VN").format(amount)}₫`;
 function entryLabel(lang: Lang, type: string): string {
   const map: Record<string, string> = {
@@ -64,11 +61,9 @@ export default function AccountPage() {
   const [purchases, setPurchases] = useState<Purchase[]>([]);
   const [balance, setBalance] = useState(0);
   const [ledger, setLedger] = useState<LedgerEntry[]>([]);
-  const [purchasedDownloads, setPurchasedDownloads] = useState<PurchasedDownload[]>([]);
   const [amount, setAmount] = useState(50000);
   const [walletMessage, setWalletMessage] = useState("");
   const [walletBusy, setWalletBusy] = useState(false);
-  const [copiedCredential, setCopiedCredential] = useState("");
   const [historyBusy, setHistoryBusy] = useState(false);
   const [historyMessage, setHistoryMessage] = useState("");
   const [historyRefreshing, setHistoryRefreshing] = useState(false);
@@ -127,6 +122,8 @@ export default function AccountPage() {
 
   // Số liệu thật từ dữ liệu đã tải: chờ xử lý = tổng đơn đang chờ;
   // tổng nạp / đã chi tiêu = tổng các mục ví tương ứng.
+  // Lưu ý: /account chỉ dùng `purchases` cho số "Chờ xử lý" ở thẻ tổng quan —
+  // danh sách sản phẩm đã mua + tài khoản đã giao sống ở /history.
   const pendingTotal = purchases.filter((p) => p.status === "pending").reduce((sum, p) => sum + (p.amount || 0), 0);
   const totalTopup = ledger.filter((e) => e.entry_type === "topup").reduce((sum, e) => sum + (e.amount || 0), 0);
   const totalSpent = ledger.filter((e) => e.entry_type === "purchase").reduce((sum, e) => sum + (e.amount || 0), 0);
@@ -165,17 +162,15 @@ export default function AccountPage() {
       const token = sessionData.session?.access_token;
       if (!token) { if (active) setAuthState("guest"); return; }
       const headers = { Authorization: `Bearer ${token}` };
-      const [purchasesResponse, walletResponse, downloadsResponse, adminResponse] = await Promise.all([
+      const [purchasesResponse, walletResponse, adminResponse] = await Promise.all([
         fetch("/api/account/purchases", { headers, cache: "no-store" }),
         fetch("/api/wallet", { headers, cache: "no-store" }),
-        fetch("/api/account/downloads", { headers, cache: "no-store" }),
         fetch("/api/admin/session", { headers, cache: "no-store" }),
       ]);
-      const [purchaseData, walletData, downloadsData] = await Promise.all([purchasesResponse.json(), walletResponse.json(), downloadsResponse.json()]);
+      const [purchaseData, walletData] = await Promise.all([purchasesResponse.json(), walletResponse.json()]);
       if (active) {
         if (purchaseData.success) setPurchases(purchaseData.data || []);
         if (walletData.success) { setBalance(Number(walletData.balance) || 0); setLedger(walletData.ledger || []); }
-        if (downloadsData.success) setPurchasedDownloads(downloadsData.data || []);
         setIsAdmin(adminResponse.ok);
         setAuthState("user");
         setReady(true);
@@ -223,9 +218,10 @@ export default function AccountPage() {
 
   async function signOut() { await supabase.auth.signOut(); location.assign("/"); }
 
-  async function hideHistory(type: "transaction" | "wallet" | "all", id?: string) {
-    const prompt = id ? t(lang, "wallet.hideItemConfirm") : type === "all" ? t(lang, "wallet.hideAllConfirm") : type === "transaction" ? t(lang, "wallet.hideTxConfirm") : t(lang, "wallet.hideWalletConfirm");
-    if (!window.confirm(prompt)) return;
+  // Xóa 1 mục lịch sử ví (sổ cái: mua/nạp/rút). Sản phẩm đã mua sống ở /history,
+  // không còn mục giao dịch mua hàng nào trong ví để xóa nữa.
+  async function hideHistory(id: string) {
+    if (!window.confirm(t(lang, "wallet.hideItemConfirm"))) return;
     setHistoryBusy(true);
     setHistoryMessage("");
     try {
@@ -233,12 +229,11 @@ export default function AccountPage() {
       const response = await fetch("/api/account/history", {
         method: "DELETE",
         headers: { Authorization: `Bearer ${data.session?.access_token || ""}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ type, id }),
+        body: JSON.stringify({ type: "wallet", id }),
       });
       const result = await response.json();
       if (!response.ok || !result.success) throw new Error(result.error || t(lang, "wallet.errHideHistory"));
-      if (type === "transaction" || type === "all") setPurchases(items => id ? items.filter(item => item.id !== id) : items.filter(item => !canHidePurchase(item)));
-      if (type === "wallet" || type === "all") setLedger(items => id ? items.filter(item => item.id !== id) : []);
+      setLedger((items) => items.filter((item) => item.id !== id));
       setHistoryMessage(t(lang, "wallet.hidden"));
     } catch (error) {
       setHistoryMessage(error instanceof Error ? error.message : t(lang, "wallet.errHideHistory"));
@@ -367,36 +362,6 @@ export default function AccountPage() {
 
   const displayMcCode = mcOrder ? (mcPayosQrCode ? (extractPayosQrContent(mcPayosQrCode) ?? mcOrder.orderCode) : mcOrder.orderCode) : "";
 
-  async function download(id: string) {
-    const { data } = await supabase.auth.getSession();
-    const response = await fetch(`/api/product-download?transactionId=${encodeURIComponent(id)}`, { headers: { Authorization: `Bearer ${data.session?.access_token || ""}` }, cache: "no-store" });
-    const result = await response.json();
-    if (result.success && result.url) window.location.assign(result.url); else alert(result.error || t(lang, "wallet.errDownload"));
-  }
-
-  async function copyCredential(value: string, key: string) {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopiedCredential(key);
-      window.setTimeout(() => setCopiedCredential((current) => current === key ? "" : current), 1800);
-    } catch {
-      alert(t(lang, "wallet.copyFail"));
-    }
-  }
-
-  function downloadCommunityAccounts(purchase: Purchase, accounts: { username: string; password: string }[]) {
-    const content = accounts.map((account, index) => `${tf(lang, "wallet.txtAccount", { n: index + 1 })}\n${t(lang, "wallet.txtUser")} ${account.username}\n${t(lang, "wallet.txtPass")} ${account.password}`).join("\n\n");
-    const blob = new Blob(["\uFEFF", `${purchaseTitle(purchase)}\n\n${content}\n`], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `tai-khoan-${purchase.id.slice(0, 8)}.txt`;
-    link.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
-  const manualReviewOrders = purchases.filter((purchase) => purchase.metadata?.manual_review_requested && purchase.status === "pending");
-  const purchaseTitle = (purchase: Purchase) => `${purchase.metadata?.offer_title || purchase.metadata?.product_title || purchase.metadata?.prize_label || t(lang, "wallet.txFallback")}${(purchase.metadata?.quantity||1)>1?tf(lang, "wallet.qtyAccounts", { n: purchase.metadata.quantity || 1 }):""}`
-    || (purchase.metadata?.type === "key" ? tf(lang, "wallet.keyTitle", { category: purchase.metadata.category || "license", days: purchase.metadata.duration_days || "" }) : purchase.metadata?.type === "wallet_topup" ? t(lang, "wallet.topupDesc") : t(lang, "wallet.digitalProduct"));
 
   // Class thẻ kiểu Chocode gốc: rounded-2xl bg-surface shadow-card ring-1 ring-card
   // (shadow-card / ring-card chưa có trong globals.css của repo nên dùng token var tương đương).
@@ -449,7 +414,6 @@ export default function AccountPage() {
       </div>
     </div>
 
-    {manualReviewOrders.length > 0 && <section role="status" aria-live="polite" className={card}><h2 className="text-base font-semibold">{t(lang, "wallet.pendingReviewTitle")}</h2><p className="mt-1 text-sm leading-6 text-muted">{t(lang, "wallet.pendingReviewDesc")}</p><ul className="mt-3 divide-y divide-border">{manualReviewOrders.map((purchase) => <li key={purchase.id} className="flex flex-wrap justify-between gap-2 py-3 text-sm"><span className="font-medium">{purchaseTitle(purchase)}</span><span className="font-semibold">{money(purchase.amount)} · {t(lang, "wallet.awaitingReview")}</span></li>)}</ul></section>}
 
     {/* Tổng quan ví: 2 cột Khả dụng / Chờ xử lý + 3 nút hành động */}
     <section className={card}>
@@ -774,7 +738,7 @@ export default function AccountPage() {
                     <td className={`whitespace-nowrap px-4 py-3 text-right font-bold ${entry.entry_type === "purchase" ? "text-rose-700" : "text-[var(--success)]"}`}>{entry.entry_type === "purchase" ? "-" : "+"}{money(entry.amount)}</td>
                     <td className="whitespace-nowrap px-4 py-3 text-right text-muted">—</td>
                     <td className="whitespace-nowrap px-4 py-3"><span className="font-semibold text-[var(--success)]">{t(lang, "wallet.completed")}</span></td>
-                    <td className="px-4 py-3 text-right"><button type="button" disabled={historyBusy} onClick={() => void hideHistory("wallet", entry.id)} aria-label={t(lang, "wallet.deleteHistoryItem")} className="grid size-9 place-items-center rounded-lg border border-border-strong hover:bg-rose-100 disabled:opacity-50"><Trash2 size={15} /></button></td>
+                    <td className="px-4 py-3 text-right"><button type="button" disabled={historyBusy} onClick={() => void hideHistory(entry.id)} aria-label={t(lang, "wallet.deleteHistoryItem")} className="grid size-9 place-items-center rounded-lg border border-border-strong hover:bg-rose-100 disabled:opacity-50"><Trash2 size={15} /></button></td>
                   </tr>
                 ))}
               </tbody>
@@ -785,9 +749,7 @@ export default function AccountPage() {
       </section>
     )}
 
-    {purchasedDownloads.length > 0 && <section className={card}><div className="flex items-center gap-3"><Download className="text-[var(--primary)]" /><div><h2 className="text-base font-semibold">{t(lang, "wallet.purchasedTitle")}</h2><p className="mt-1 text-sm text-muted">{t(lang, "wallet.purchasedDesc")}</p></div></div><ul className="mt-4 divide-y divide-border">{purchasedDownloads.map(item=><li key={item.transaction_id} className="flex flex-wrap items-center justify-between gap-3 py-3"><div><p className="font-semibold">{item.title}</p><p className="mt-1 text-xs text-muted">{new Intl.DateTimeFormat("vi-VN",{dateStyle:"medium"}).format(new Date(item.created_at))}</p></div><button type="button" onClick={()=>void download(item.transaction_id)} className="neo-button-secondary"><Download size={15}/> {t(lang, "wallet.downloadProduct")}</button></li>)}</ul></section>}
 
-    <section className={card}><div className="flex flex-wrap items-center justify-between gap-3"><div className="flex items-center gap-3"><PackageCheck className="text-[var(--primary)]" /><div><h2 className="text-base font-semibold">{t(lang, "wallet.accountTx")}</h2><p className="mt-1 text-sm text-muted">{t(lang, "wallet.accountTxDesc")}</p></div></div><div className="flex flex-wrap gap-2">{purchases.some(canHidePurchase)&&<button type="button" disabled={historyBusy} onClick={()=>void hideHistory("transaction")} className="neo-button-secondary min-h-9 px-3 py-2 text-xs"><Trash2 size={14}/> {t(lang, "wallet.hideOtherTx")}</button>}{(purchases.some(canHidePurchase)||ledger.length>0)&&<button type="button" disabled={historyBusy} onClick={()=>void hideHistory("all")} className="neo-button min-h-9 px-3 py-2 text-xs"><Trash2 size={14}/> {t(lang, "wallet.hideAllHistory")}</button>}</div></div>{historyMessage&&<p role="status" className="mt-3 rounded-xl border border-border-strong bg-background p-3 text-sm font-medium">{historyMessage}</p>}{purchases.length?<div className="mt-5 divide-y divide-border">{purchases.map(p=><div key={p.id} className="flex flex-wrap items-center justify-between gap-3 py-4"><div className="min-w-0"><p className="break-words font-semibold">{purchaseTitle(p)}</p><p className="mt-1 text-sm text-muted">{p.metadata.prize_type==="wallet"?`${new Intl.NumberFormat("vi-VN").format(p.metadata.prize_amount||0)} ₫ vào ví`:money(p.amount)} · {p.metadata.manual_review_status==="rejected"?t(lang,"wallet.reviewRejected"):p.metadata.manual_review_requested&&p.status==="pending"?t(lang,"wallet.awaitingReview"):p.status==="success"?(p.metadata.type==="external_game_account"?(p.metadata.game_account_delivery?t(lang,"wallet.accDelivered"):t(lang,"wallet.accPreparing")):t(lang,"wallet.paymentConfirmed")):p.status==="failed"?t(lang,"wallet.txFailed"):t(lang,"wallet.awaitingPayment")}</p>{p.status==="success"&&p.metadata.game_account_delivery&&<div className="mt-3 w-fit max-w-full rounded-xl border border-[var(--border-strong)] bg-background p-3 text-sm"><p><b>{t(lang, "wallet.accountLabel")}</b> <span className="break-all font-mono">{p.metadata.game_account_delivery.username}</span></p><p className="mt-1"><b>{t(lang, "wallet.passwordLabel")}</b> <span className="break-all font-mono">{p.metadata.game_account_delivery.password}</span></p></div>}{p.status==="success"&&p.metadata.game_account_deliveries&&<section className="mt-4 w-full rounded-2xl border border-[var(--border-strong)] bg-background p-4 sm:p-5"><div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="font-bold text-[var(--primary)]">{t(lang, "wallet.deliveredAccounts")} <span className="ml-1 rounded-full bg-[var(--primary-light)] px-2 py-0.5 text-xs">{p.metadata.game_account_deliveries.length}</span></h3><p className="mt-1 text-xs text-muted">{t(lang, "wallet.deliveredDesc")}</p></div>{p.metadata.offer_type==="community"&&<button type="button" onClick={()=>downloadCommunityAccounts(p,p.metadata.game_account_deliveries||[])} className="neo-button-secondary min-h-9 px-3 py-2 text-xs"><Download size={15}/>{t(lang, "wallet.downloadTxt")}</button>}</div><details className="mt-3"><summary className="w-fit cursor-pointer rounded-lg px-1 py-1 text-sm font-bold text-[var(--primary)] underline underline-offset-2">{t(lang, "wallet.viewAccounts")}</summary><div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">{p.metadata.game_account_deliveries.map((account,index)=><article key={`${p.id}-${index}`} className="min-w-0 rounded-xl border border-border-strong bg-surface p-3"><div className="mb-2 flex items-center justify-between gap-2"><p className="text-xs font-bold text-[var(--primary)]">{tf(lang, "wallet.accountN", { n: index + 1 })}</p><button type="button" onClick={()=>void copyCredential(`TK: ${account.username}\nMK: ${account.password}`,`${p.id}-${index}-all`)} className="inline-flex items-center gap-1 text-[11px] font-bold text-muted hover:text-[var(--primary)]"><Copy size={13}/>{copiedCredential===`${p.id}-${index}-all`?t(lang,"wallet.copied"):t(lang,"wallet.copyAccount")}</button></div><div className="space-y-2"><div className="flex min-w-0 items-center gap-2"><b className="w-8 shrink-0 text-xs">TK</b><code className="min-w-0 flex-1 break-all rounded-lg bg-[var(--secondary)] px-2 py-1.5 text-xs">{account.username}</code><button type="button" aria-label={tf(lang, "wallet.copyUsernameAria", { n: index + 1 })} onClick={()=>void copyCredential(account.username,`${p.id}-${index}-username`)} className="grid size-8 shrink-0 place-items-center rounded-lg border border-border-strong hover:bg-background">{copiedCredential===`${p.id}-${index}-username`?"✓":<Copy size={14}/>}</button></div><div className="flex min-w-0 items-center gap-2"><b className="w-8 shrink-0 text-xs">MK</b><code className="min-w-0 flex-1 break-all rounded-lg bg-[var(--secondary)] px-2 py-1.5 text-xs">{account.password}</code><button type="button" aria-label={tf(lang, "wallet.copyPasswordAria", { n: index + 1 })} onClick={()=>void copyCredential(account.password,`${p.id}-${index}-password`)} className="grid size-8 shrink-0 place-items-center rounded-lg border border-border-strong hover:bg-background">{copiedCredential===`${p.id}-${index}-password`?"✓":<Copy size={14}/>}</button></div></div></article>)}</div></details></section>}</div><div className="flex items-center gap-2">{p.status==="success"&&p.metadata?.type==="product"&&<button type="button" onClick={()=>download(p.id)} className="neo-button-secondary">{t(lang, "wallet.downloadProduct")} <ExternalLink size={15}/></button>}{canHidePurchase(p)&&<button type="button" disabled={historyBusy} onClick={()=>void hideHistory("transaction",p.id)} aria-label={t(lang, "wallet.deleteTx")} className="grid size-10 place-items-center rounded-lg border border-border-strong hover:bg-rose-100 disabled:opacity-50"><Trash2 size={15}/></button>}</div></div>)}</div>:<p className="mt-5 rounded-2xl border-2 border-dashed border-border-strong p-4 text-center text-sm text-muted">{t(lang, "wallet.noAccountTx")}</p>}</section>
     <section className={`${cardSm} flex flex-wrap items-center justify-between gap-4`}><div><h2 className="font-semibold">{t(lang, "wallet.exploreStore")}</h2><p className="mt-1 text-sm text-muted">{t(lang, "wallet.exploreDesc")}</p></div><Link href="/store" className="neo-button-secondary">{t(lang, "wallet.openStore")} <ArrowUpRight size={16}/></Link></section>
   </div>
   </main>

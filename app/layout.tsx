@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import SiteChrome from "./components/SiteChrome";
+import PageTitle from "./components/PageTitle";
 import { Footer } from "./components/Footer";
 import ClickEffects from "./components/ClickEffects";
 import { ToastProvider } from "./components/Toast";
@@ -16,7 +17,9 @@ const spaceGrotesk=Space_Grotesk({subsets:["vietnamese","latin"],weight:["300","
 const jetBrainsMono=JetBrains_Mono({subsets:["vietnamese","latin"],weight:["400","500","700"],variable:"--font-jetbrains-mono"});
 
 export const metadata:Metadata={
-  title:"GumballZ Hub | Cửa hàng sản phẩm số",
+  // Mặc định cho trang chủ + lần tải đầu; các trang khác do PageTitle cập
+  // nhật theo route (xem app/components/PageTitle.tsx).
+  title:"GumballZ Hub",
   description:"Mua công cụ số, key bản quyền và Coiz tại GumballZ Hub.",
   icons:{icon:"/logo.png"},
 };
@@ -29,5 +32,5 @@ export default function RootLayout({children}:{children:React.ReactNode}){
   // class "dark" theo localStorage trước khi paint; nếu React cũng render
   // className="dark" thì lúc hydration React sẽ ghi đè lại thành dark và
   // chế độ sáng đã lưu sẽ mất tác dụng.
-  return <html lang="vi" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{__html:themeScript}}/></head><body className={`${spaceGrotesk.variable} ${jetBrainsMono.variable} min-h-screen antialiased`}><ToastProvider><SiteChrome footer={<Footer />}>{children}</SiteChrome><ClickEffects /></ToastProvider></body></html>;
+  return <html lang="vi" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{__html:themeScript}}/></head><body className={`${spaceGrotesk.variable} ${jetBrainsMono.variable} min-h-screen antialiased`}><ToastProvider><PageTitle /><SiteChrome footer={<Footer />}>{children}</SiteChrome><ClickEffects /></ToastProvider></body></html>;
 }
