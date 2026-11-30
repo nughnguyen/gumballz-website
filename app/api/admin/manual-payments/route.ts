@@ -72,7 +72,6 @@ export async function PATCH(request: Request) {
           transactionId: transaction.id,
           status: decision === "approve" ? "approved" : "rejected",
           timestamp: reviewedAt,
-          pingAdmin: false,
         })),
         signal: AbortSignal.timeout(5000),
       });
