@@ -15,7 +15,7 @@ function MysteryShopContent(){const lang = useLang();const params=useSearchParam
  useEffect(()=>{setLoading(true);void loadOffers().finally(()=>setLoading(false))},[loadOffers]);useEffect(()=>{if(offerSlug&&offers.length)void loadPacks();else{setOffer(null);setPacks([])}},[loadPacks,offerSlug,offers]);
  const totalPages=Math.max(1,Math.ceil(total/30));function submit(e:FormEvent){e.preventDefault();setPage(1);const p=new URLSearchParams();if(offerSlug)p.set("offer",offerSlug);if(q.trim())p.set("q",q.trim());history.replaceState(null,"",`/store/tui-mu${p.size?`?${p}`:""}`)}
  const minPrice = useMemo(() => offers.length ? Math.min(...offers.map((o) => o.price_vnd)) : null, [offers]);
- return <main className="min-h-screen bg-[var(--background)] px-5 pb-20 pt-6 text-[var(--foreground)] md:px-10"><div className="mx-auto max-w-7xl"><CategoryNotice type="mystery"/>
+ return <main className="min-h-screen bg-[var(--background)] px-5 pb-20 pt-6 text-[var(--foreground)] md:px-10"><CategoryNotice type="mystery"/><div className="mx-auto max-w-7xl">
  {/* Hero túi mù: gradient Ocean Blue trôi + sao lấp lánh + sao băng trắng,
     3 bước mở túi theo đúng flow thật; cụm art phải chỉ hiện ≥1024px. */}
  <header className="fx-gradient-pan fx-sparkle relative mt-5 overflow-hidden rounded-3xl bg-gradient-to-br from-[#023E8A] via-[#0077B6] to-[#00B4D8] p-6 text-white shadow-[var(--elevation-card-hover)] sm:p-9">

@@ -26,7 +26,7 @@ export default function CommunityAccounts(){
  // Số liệu thật tính từ mặt hàng đã tải: giá thấp nhất trong trang hiện tại.
  const minPrice = useMemo(() => items.length ? Math.min(...items.map((i) => i.price_vnd)) : null, [items]);
  const stockOnPage = useMemo(() => items.reduce((s, i) => s + (i.stock_count || 0), 0), [items]);
- return <main className="min-h-screen bg-[var(--background)] px-5 pb-20 pt-6 md:px-10"><div className="mx-auto max-w-7xl"><CategoryNotice type="community"/>
+ return <main className="min-h-screen bg-[var(--background)] px-5 pb-20 pt-6 md:px-10"><CategoryNotice type="community"/><div className="mx-auto max-w-7xl">
  {/* Tiêu đề: hộp highlight ôm sát chữ "CỘNG ĐỒNG". Đã đo bằng font thật
      Space Grotesk 700: dấu tiếng Việt xếp chồng (Ộ = O + mũ + móc trên,
      chấm dưới) cao gần hết em-box nên cách inline + box-decoration-clone
