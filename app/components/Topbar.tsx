@@ -10,45 +10,92 @@ import { useToast } from "./Toast";
 import { setLang, t, useLang, type Lang } from "./language";
 import { applyTheme, isDarkNow } from "./theme";
 
-const crumbKeys: Record<string, string> = {
-  "/": "chrome.crumb.home",
-  "/store": "chrome.crumb.store",
-  "/keys": "chrome.crumb.keys",
-  "/docs": "chrome.crumb.docs",
-  "/docs/mc": "chrome.crumb.docsMc",
-  "/docs/roblox": "chrome.crumb.docsRoblox",
-  "/account": "chrome.crumb.account",
-  "/profile": "chrome.crumb.profile",
-  "/orders": "chrome.crumb.orders",
-  "/orders/new": "chrome.crumb.ordersNew",
-  "/history": "chrome.crumb.history",
-  "/login": "chrome.crumb.login",
-  "/register": "chrome.crumb.register",
-  "/contact": "chrome.crumb.contact",
-  "/lucky-wheel": "chrome.crumb.luckyWheel",
-  "/payment": "chrome.crumb.payment",
-  "/downloads": "chrome.crumb.downloads",
-  "/privacy": "chrome.crumb.privacy",
-  "/terms": "chrome.crumb.terms",
-  "/tools": "chrome.crumb.tools",
-  "/roblox": "chrome.crumb.roblox",
-  "/minecraft": "chrome.crumb.minecraft",
-  "/courses": "chrome.crumb.courses",
-  "/rent-api": "chrome.crumb.rentApi",
-  "/forum": "chrome.crumb.forum",
-  "/messages": "chrome.crumb.messages",
-  "/assistant": "chrome.crumb.assistant",
-  "/my-shop": "chrome.crumb.myShop",
-};
+type Crumb = { label: string; href?: string };
 
-function currentLabel(pathname: string, lang: Lang) {
-  const key = crumbKeys[pathname];
-  if (key) return t(lang, key);
-  if (pathname.startsWith("/store")) return t(lang, "chrome.crumb.store");
-  if (pathname.startsWith("/keys")) return t(lang, "chrome.crumb.keys");
-  if (pathname.startsWith("/docs")) return t(lang, "chrome.crumb.docs");
-  if (pathname.startsWith("/account")) return t(lang, "chrome.crumb.account");
-  return "GumballZ Hub";
+// Breadcrumb nhiều tầng trên topbar cho mọi trang: Trang chủ > mục cha >
+// trang hiện tại (vd: acc cộng đồng → Trang chủ > Tài khoản game > Acc
+// cộng đồng). Mục cha lấy theo cây sidebar (Tài khoản game → /game-accounts,
+// Tài liệu → /docs...); trang chi tiết (slug/id/code động) lấy nhãn chung
+// "Chi tiết" vì topbar không biết tên món. Mục cuối không có href.
+function breadcrumbFor(pathname: string, lang: Lang): Crumb[] {
+  const home: Crumb = { label: t(lang, "chrome.crumb.home"), href: "/" };
+  const seg = (key: string, href?: string): Crumb => ({ label: t(lang, key), href });
+  const exact: Record<string, Crumb[]> = {
+    "/store": [seg("chrome.crumb.store")],
+    "/store/coiz": [seg("chrome.crumb.store", "/store"), seg("chrome.crumb.coiz")],
+    "/store/acc-game": [seg("chrome.crumb.gameAccounts", "/game-accounts"), seg("chrome.crumb.individualAccounts")],
+    "/store/cong-dong": [seg("chrome.crumb.gameAccounts", "/game-accounts"), seg("chrome.crumb.communityAccounts")],
+    "/store/tui-mu": [seg("chrome.crumb.gameAccounts", "/game-accounts"), seg("chrome.crumb.mysteryAccounts")],
+    "/game-accounts": [seg("chrome.crumb.gameAccounts")],
+    "/keys": [seg("chrome.crumb.keys")],
+    "/keys/claim": [seg("chrome.crumb.keys", "/keys"), seg("chrome.crumb.claimKey")],
+    "/key/receive": [seg("chrome.crumb.keys", "/keys"), seg("chrome.crumb.claimKey")],
+    "/courses": [seg("chrome.crumb.courses")],
+    "/tools": [seg("chrome.crumb.tools")],
+    "/rent-api": [seg("chrome.crumb.rentApi")],
+    "/docs": [seg("chrome.crumb.docs")],
+    "/docs/mc": [seg("chrome.crumb.docs", "/docs"), seg("chrome.crumb.docsMc")],
+    "/docs/roblox": [seg("chrome.crumb.docs", "/docs"), seg("chrome.crumb.docsRoblox")],
+    "/account": [seg("chrome.crumb.account")],
+    "/profile": [seg("chrome.crumb.profile")],
+    "/orders": [seg("chrome.crumb.orders")],
+    "/orders/new": [seg("chrome.crumb.orders", "/orders"), seg("chrome.crumb.ordersNew")],
+    "/history": [seg("chrome.crumb.history")],
+    "/lucky-wheel": [seg("chrome.crumb.luckyWheel")],
+    "/payment": [seg("chrome.crumb.payment")],
+    "/downloads": [seg("chrome.crumb.downloads")],
+    "/contact": [seg("chrome.crumb.contact")],
+    "/privacy": [seg("chrome.crumb.privacy")],
+    "/terms": [seg("chrome.crumb.terms")],
+    "/forum": [seg("chrome.crumb.forum")],
+    "/messages": [seg("chrome.crumb.messages")],
+    "/assistant": [seg("chrome.crumb.assistant")],
+    "/my-shop": [seg("chrome.crumb.myShop")],
+    "/roblox": [seg("chrome.crumb.roblox")],
+    "/roblox/docs": [seg("chrome.crumb.roblox", "/roblox"), seg("chrome.crumb.docsRoblox")],
+    "/minecraft": [seg("chrome.crumb.minecraft")],
+    "/minecraft/pay": [seg("chrome.crumb.minecraft", "/minecraft"), seg("chrome.crumb.minecraftPay")],
+    "/login": [seg("chrome.crumb.login")],
+    "/register": [seg("chrome.crumb.register")],
+    "/admin": [seg("chrome.crumb.admin")],
+    "/admin/orders": [seg("chrome.crumb.admin", "/admin"), seg("chrome.crumb.adminOrders")],
+    "/admin/users": [seg("chrome.crumb.admin", "/admin"), seg("chrome.crumb.adminUsers")],
+    "/admin/products": [seg("chrome.crumb.admin", "/admin"), seg("chrome.crumb.adminProducts")],
+    "/admin/keys": [seg("chrome.crumb.admin", "/admin"), seg("chrome.crumb.adminKeys")],
+    "/admin/wallet": [seg("chrome.crumb.admin", "/admin"), seg("chrome.crumb.adminWallet")],
+    "/admin/lucky-wheel": [seg("chrome.crumb.admin", "/admin"), seg("chrome.crumb.adminLuckyWheel")],
+    "/admin/content": [seg("chrome.crumb.admin", "/admin"), seg("chrome.crumb.adminContent")],
+    "/admin/settings": [seg("chrome.crumb.admin", "/admin"), seg("chrome.crumb.adminSettings")],
+    "/admin/game-accounts": [seg("chrome.crumb.admin", "/admin"), seg("chrome.crumb.adminGameAccounts")],
+    "/admin/downloads": [seg("chrome.crumb.admin", "/admin"), seg("chrome.crumb.adminDownloads")],
+    "/admin/vouchers": [seg("chrome.crumb.admin", "/admin"), seg("chrome.crumb.adminVouchers")],
+    "/admin/external-accounts": [seg("chrome.crumb.admin", "/admin"), seg("chrome.crumb.adminExternalAccounts")],
+  };
+  // Trang chi tiết: tiền tố dài nhất khớp trước.
+  const prefixes: [string, Crumb[]][] = [
+    ["/store/cong-dong/", [seg("chrome.crumb.gameAccounts", "/game-accounts"), seg("chrome.crumb.communityAccounts", "/store/cong-dong"), seg("chrome.crumb.detail")]],
+    ["/store/tui-mu/", [seg("chrome.crumb.gameAccounts", "/game-accounts"), seg("chrome.crumb.mysteryAccounts", "/store/tui-mu"), seg("chrome.crumb.detail")]],
+    ["/store/acc-game/nguon/", [seg("chrome.crumb.gameAccounts", "/game-accounts"), seg("chrome.crumb.individualAccounts", "/store/acc-game"), seg("chrome.crumb.detail")]],
+    ["/store/acc-game/", [seg("chrome.crumb.gameAccounts", "/game-accounts"), seg("chrome.crumb.individualAccounts", "/store/acc-game"), seg("chrome.crumb.detail")]],
+    ["/store/", [seg("chrome.crumb.store", "/store"), seg("chrome.crumb.detail")]],
+    ["/courses/", [seg("chrome.crumb.courses", "/courses"), seg("chrome.crumb.detail")]],
+    ["/tools/", [seg("chrome.crumb.tools", "/tools"), seg("chrome.crumb.detail")]],
+    ["/rent-api/", [seg("chrome.crumb.rentApi", "/rent-api"), seg("chrome.crumb.detail")]],
+    ["/forum/", [seg("chrome.crumb.forum", "/forum"), seg("chrome.crumb.detail")]],
+    ["/stores/", [seg("chrome.crumb.shop"), seg("chrome.crumb.detail")]],
+    ["/key/free/", [seg("chrome.crumb.keys", "/keys"), seg("chrome.crumb.freeKey")]],
+    ["/keys/", [seg("chrome.crumb.keys", "/keys"), seg("chrome.crumb.detail")]],
+    ["/admin/", [seg("chrome.crumb.admin", "/admin"), seg("chrome.crumb.detail")]],
+    ["/docs/", [seg("chrome.crumb.docs", "/docs"), seg("chrome.crumb.detail")]],
+    ["/account/", [seg("chrome.crumb.account")]],
+  ];
+  if (pathname === "/") return [home];
+  const hit = exact[pathname];
+  if (hit) return [home, ...hit];
+  for (const [prefix, chain] of prefixes) {
+    if (pathname.startsWith(prefix)) return [home, ...chain];
+  }
+  return [home, { label: "GumballZ Hub" }];
 }
 
 // Nút icon trên topbar theo chunk gốc: size-10, rounded-xl, chữ foreground/70,
@@ -61,8 +108,9 @@ export default function Topbar({ onMenu }: { onMenu: () => void }) {
   const { account, email, loggedIn } = useSession();
   const { toast } = useToast();
   const lang = useLang();
-  const label = currentLabel(pathname, lang);
-  const isHome = pathname === "/";
+  // Breadcrumb nhiều tầng theo route (xem breadcrumbFor ở trên); mục không
+  // phải cuối ẩn trên mobile, mục cuối text-base font-semibold.
+  const items = breadcrumbFor(pathname, lang);
   const [bellOpen, setBellOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   // Khởi tạo = true (giá trị SSR của isDarkNow() khi không có window) rồi
@@ -78,15 +126,6 @@ export default function Topbar({ onMenu }: { onMenu: () => void }) {
     window.addEventListener("gz-theme-change", sync);
     return () => window.removeEventListener("gz-theme-change", sync);
   }, []);
-
-  // Breadcrumb theo chunk gốc: mục đầu "Trang chủ" + mục hiện tại;
-  // mục không phải cuối ẩn trên mobile, mục cuối text-base font-semibold.
-  const items = isHome
-    ? [{ label: t(lang, "chrome.crumb.home"), href: "/" }]
-    : [
-        { label: t(lang, "chrome.crumb.home"), href: "/" },
-        { label, href: pathname },
-      ];
 
   function toggleLang() {
     const next = lang === "vi" ? "en" : "vi";
