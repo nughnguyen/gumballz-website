@@ -220,8 +220,8 @@ export const homeStoreStrings: StrDict = {
   "gameacc.detail.back": { vi: "Acc riêng", en: "Individual accounts" },
   "gameacc.detail.badgePrefix": { vi: "ACC RIÊNG", en: "INDIVIDUAL ACCOUNT" },
   "gameacc.detail.badgeIn": { vi: "CÒN HÀNG", en: "IN STOCK" },
-  "gameacc.detail.badgeOut": { vi: "ĐÃ BÁN", en: "SOLD OUT" },
-  "gameacc.detail.sold": { vi: "Tài khoản đã được bán.", en: "This account has been sold." },
+  "gameacc.detail.badgeOut": { vi: "GIAO THỦ CÔNG", en: "MANUAL DELIVERY" },
+  "gameacc.detail.sold": { vi: "Kho tự động đã hết acc — bạn vẫn đặt mua được, admin sẽ chuẩn bị tài khoản và giao cho bạn.", en: "Auto stock is empty — you can still order, the admin will prepare the account and deliver it to you." },
   "gameacc.detail.loginNote": { vi: "Thông tin đăng nhập chỉ hiển thị cho người đã thanh toán.", en: "Login details are only shown to buyers who have paid." },
   "gameacc.detail.photos": { vi: "Ảnh chi tiết tài khoản", en: "Account photos" },
 
@@ -293,7 +293,7 @@ export const homeStoreStrings: StrDict = {
   "gameacc.community.risk": { vi: "Rủi ro", en: "Risks" },
   "gameacc.community.refund": { vi: "Hoàn tiền / điều kiện", en: "Refund / terms" },
   "gameacc.community.perAccount": { vi: "/ tài khoản", en: "/ account" },
-  "gameacc.community.outOfStock": { vi: "Kho tài khoản đang hết.", en: "The account stock is empty." },
+  "gameacc.community.outOfStock": { vi: "Kho tài khoản đang hết — bạn vẫn đặt mua được, admin sẽ chuẩn bị tài khoản và giao cho bạn.", en: "The account stock is empty — you can still order, the admin will prepare the account and deliver it to you." },
   "gameacc.community.gallery": { vi: "Ảnh minh họa", en: "Illustration photos" },
 
   // ---- Túi mù: app/store/tui-mu/page.tsx ----

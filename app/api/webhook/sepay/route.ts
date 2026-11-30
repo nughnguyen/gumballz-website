@@ -1,3 +1,4 @@
+import { notifyAutoCompletedTransaction } from '@/app/utils/discordPaymentReview';
 import { NextResponse } from 'next/server';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { serverSupabase as supabase } from '@/app/utils/supabaseServer';
@@ -75,18 +76,28 @@ export async function POST(request: Request) {
 
                         if (code) {
                             const { data: pending } = await supabase.from('transactions')
-                                .select('id, user_id, created_at, metadata, amount')
+                                .select('id, user_id, created_at, metadata, amount, description')
                                 .eq('status', 'pending')
                                 .ilike('description', `%${code}%`)
                                 .maybeSingle();
                             if (pending && Number(pending.amount) === amount) {
                                 const late = Date.now() - new Date(pending.created_at).getTime() > 10 * 60 * 1000;
-                                const { error } = await supabase.from('transactions').update({
+                                const { data: flipped, error } = await supabase.from('transactions').update({
                                     status: late ? 'late_payment' : 'success',
                                     transaction_id: bankTransactionId,
                                     metadata: { ...(pending.metadata as Record<string, unknown>), bank_desc: description, source: 'sepay' },
-                                }).eq('id', pending.id).eq('status', 'pending');
+                                }).eq('id', pending.id).eq('status', 'pending').select('id').maybeSingle();
                                 if (error) throw error;
+                                if (flipped && !late) {
+                                    await notifyAutoCompletedTransaction({
+                                        userId: typeof pending.user_id === 'string' ? pending.user_id : null,
+                                        amount,
+                                        orderCode: typeof pending.description === 'string' ? pending.description : code,
+                                        transactionId: bankTransactionId,
+                                        metadata: (pending.metadata || {}) as Record<string, unknown>,
+                                        via: 'sepay',
+                                    });
+                                }
                             } else {
                                 const { error } = await supabase.from('transactions').insert({
                                     user_id: null,

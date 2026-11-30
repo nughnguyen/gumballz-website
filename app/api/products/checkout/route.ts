@@ -1,3 +1,4 @@
+import { notifyProductPurchase } from "@/app/utils/discordPaymentReview";
 import { NextResponse } from "next/server";
 import { serverSupabase } from "@/app/utils/supabaseServer";
 import { getAuthenticatedUser } from "@/app/utils/adminAuth";
@@ -62,10 +63,23 @@ export async function POST(request: Request) {
     if (!purchase?.purchase_transaction_id) {
       return NextResponse.json({ success: false, error: "Không thể hoàn tất thanh toán bằng ví." }, { status: 503 });
     }
+    const walletAmount = Math.round(Math.round(product.price_vnd * (100 - (product.discount_percent || 0)) / 100) * (100 - voucherDiscount) / 100);
+    const { data: tx } = await serverSupabase.from("transactions").select("description").eq("id", purchase.purchase_transaction_id).maybeSingle();
+    await notifyProductPurchase({
+      userId: user.id,
+      userEmail: typeof user.email === "string" ? user.email : null,
+      productTitle: product.title,
+      category: product.category,
+      amount: walletAmount,
+      orderCode: typeof tx?.description === "string" ? tx.description : "",
+      transactionId: purchase.purchase_transaction_id,
+      paidVia: "Ví",
+      timestamp: new Date().toISOString(),
+    });
     return NextResponse.json({
       success: true,
       id: purchase.purchase_transaction_id,
-      amount: Math.round(Math.round(product.price_vnd * (100 - (product.discount_percent || 0)) / 100) * (100 - voucherDiscount) / 100),
+      amount: walletAmount,
       category: product.category,
       paidWithWallet: true,
       balance: Number(purchase.remaining_balance) || 0,
@@ -85,6 +99,19 @@ export async function POST(request: Request) {
   if (error || !transaction) {
     if (error?.message?.includes("game_account_out_of_stock")) return NextResponse.json({ success: false, error: "Kho tài khoản vừa hết hàng." }, { status: 409 });
     return NextResponse.json({ success: false, error: "Không thể tạo đơn hàng." }, { status: 500 });
+  }
+  if (free) {
+    await notifyProductPurchase({
+      userId: user.id,
+      userEmail: typeof user.email === "string" ? user.email : null,
+      productTitle: product.title,
+      category: product.category,
+      amount: 0,
+      orderCode: content,
+      transactionId: transaction.id,
+      paidVia: "Chuyển khoản",
+      timestamp: new Date().toISOString(),
+    });
   }
   if (voucherCode) { const { data: voucher } = await serverSupabase.from("discount_vouchers").select("usage_count").eq("code", voucherCode).single(); if (voucher) await serverSupabase.from("discount_vouchers").update({ usage_count: voucher.usage_count + 1 }).eq("code", voucherCode); }
   return NextResponse.json({ success: true, id: transaction.id, amount: payableAmount, content, free, category: product.category });
