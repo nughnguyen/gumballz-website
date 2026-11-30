@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowLeft,
   Check,
   ClipboardList,
   Download,
@@ -168,12 +167,6 @@ export default function CourseDetailPage({ params }: { params: Promise<{ id: str
     <main className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6">
       <div className="flex flex-col gap-6">
         <div className="min-w-0">
-          <Link
-            href="/courses"
-            className="inline-flex h-8 items-center gap-1.5 text-sm font-medium text-muted outline-none transition-colors hover:text-foreground"
-          >
-            <ArrowLeft size={16} aria-hidden="true" /> {t(lang, "course.backToLibrary")}
-          </Link>
           <h1 className="mt-1 break-words text-xl font-semibold text-foreground [text-wrap:pretty]">
             {course.title}
           </h1>

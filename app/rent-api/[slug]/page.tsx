@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, BookOpen, Check, ChevronRight, CircleCheck, Clock, KeyRound, ShoppingBag, Sparkles, Video, Zap } from "lucide-react";
+import { BookOpen, Check, CircleCheck, Clock, KeyRound, ShoppingBag, Sparkles, Video, Zap } from "lucide-react";
 import { API_PLATFORMS, formatVnd, type ApiPlatform } from "../../lib/catalog/apis";
 import { fetchCmsSettings, type CmsApiPlatform } from "@/app/lib/cms";
 import { PlatformLogo } from "../../components/PlatformLogo";
@@ -127,26 +127,6 @@ export default function ApiDetailPage({ params }: { params: Promise<{ slug: stri
 
   return (
     <main className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-5 sm:px-6">
-      <nav aria-label="Breadcrumb" className="flex min-w-0 items-center overflow-hidden">
-        <ol className="flex min-w-0 items-center">
-          <li className="hidden min-w-0 items-center sm:flex">
-            <Link href="/" className="max-w-[100px] shrink-0 truncate text-sm font-medium text-muted transition-colors hover:text-foreground sm:max-w-[160px]">{t(lang, "nav.home")}</Link>
-          </li>
-          <li className="hidden min-w-0 items-center sm:flex">
-            <ChevronRight size={14} className="mx-1 hidden h-3.5 w-3.5 shrink-0 text-muted sm:block" aria-hidden="true" />
-            <Link href="/rent-api" className="max-w-[100px] shrink-0 truncate text-sm font-medium text-muted transition-colors hover:text-foreground sm:max-w-[160px]">{t(lang, "nav.rentApi")}</Link>
-          </li>
-          <li className="flex min-w-0 items-center">
-            <ChevronRight size={14} className="mx-1 hidden h-3.5 w-3.5 shrink-0 text-muted sm:block" aria-hidden="true" />
-            <span className="min-w-0 truncate text-sm font-medium text-foreground">{platform.name}</span>
-          </li>
-        </ol>
-      </nav>
-      <Link href="/rent-api" className="group inline-flex w-fit items-center gap-1.5 text-sm text-muted outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-[var(--ring-focus)]">
-        <ArrowLeft size={16} className="transition-transform group-hover:-translate-x-0.5 motion-reduce:transition-none" aria-hidden="true" />
-        {t(lang, "rentapi.allApis")}
-      </Link>
-
       <section className={`${CARD_PLAIN} p-0`}>
         <div className="flex flex-col gap-5 p-5 sm:p-6 lg:flex-row lg:items-start lg:justify-between">
           <div className="flex min-w-0 gap-4">

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, Code2, Database, Download, Globe, Laptop, Play, ShieldAlert, ShieldCheck, Terminal, TriangleAlert, Wrench, X } from "lucide-react";
+import { Code2, Database, Download, Globe, Laptop, Play, ShieldAlert, ShieldCheck, Terminal, TriangleAlert, Wrench, X } from "lucide-react";
 import { TOOLS, toolSafetyLabel } from "../../lib/catalog/tools";
 import { T } from "../../components/language";
 
@@ -68,9 +68,6 @@ export default async function ToolDetailPage({ params }: { params: Promise<{ id:
     <main className="mx-auto w-full max-w-7xl px-4 py-4 sm:px-6 sm:py-6">
       <div className="flex flex-col gap-6">
         <div className="flex flex-col gap-4">
-          <Link href="/tools" className="inline-flex h-8 w-fit items-center gap-2 text-sm font-medium text-muted outline-none transition-colors hover:text-foreground">
-            <ArrowLeft size={16} aria-hidden="true" /> <T k="tools.backLibrary" />
-          </Link>
           <div className="flex items-start gap-4">
             <span className={`grid size-12 shrink-0 place-items-center rounded-xl bg-surface text-muted shadow-[var(--elevation-card)] ring-1 ring-card-ring`}>
               <ToolIcon name={tool.icon} />
