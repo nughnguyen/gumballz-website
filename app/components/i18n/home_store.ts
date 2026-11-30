@@ -11,11 +11,6 @@ import type { StrDict } from "../language";
 // trong app/lib/chocode/tools.ts), nội dung pháp lý.
 export const homeStoreStrings: StrDict = {
   // ---- Trang chủ: app/page.tsx ----
-  "home.rentApiLabel": { vi: "THUÊ API", en: "RENT API" },
-  "home.strip.claude": { vi: "Thuê Muse from Meta API", en: "Rent Muse from Meta API" },
-  "home.strip.shopeeAff": { vi: "Thuê Shopee Affiliate API", en: "Rent Shopee Affiliate API" },
-  "home.strip.shopee": { vi: "Thuê Shopee API", en: "Rent Shopee API" },
-  "home.strip.tiktok": { vi: "Thuê TikTok App API", en: "Rent TikTok App API" },
   "home.strip.from": { vi: "Từ {price}/tháng", en: "From {price}/month" },
   "home.mainCats": { vi: "Danh mục chính", en: "Main categories" },
   "home.contactTitle": { vi: "Kênh liên hệ & hỗ trợ kỹ thuật trực tiếp", en: "Contact channels & direct technical support" },
