@@ -88,13 +88,14 @@ export async function POST(request: Request) {
                                     metadata: { ...(pending.metadata as Record<string, unknown>), bank_desc: description, source: 'sepay' },
                                 }).eq('id', pending.id).eq('status', 'pending').select('id').maybeSingle();
                                 if (error) throw error;
-                                if (flipped && !late) {
+                                if (flipped) {
                                     await notifyAutoCompletedTransaction({
                                         userId: typeof pending.user_id === 'string' ? pending.user_id : null,
                                         amount,
                                         orderCode: typeof pending.description === 'string' ? pending.description : code,
                                         transactionId: bankTransactionId,
                                         metadata: (pending.metadata || {}) as Record<string, unknown>,
+                                        status: late ? 'late_payment' : 'success',
                                         via: 'sepay',
                                     });
                                 }
