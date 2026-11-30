@@ -2,7 +2,16 @@
 -- Cach chay: Supabase Dashboard -> SQL Editor -> dan toan bo file -> Run.
 -- 1) Trigger reserve_deliver_offer_account: don co metadata.fulfillment='manual'
 --    thi bo qua tru kho tu dong (don van tao duoc khi kho het acc).
--- 2) RPC buy_game_account_offer_with_wallet: them tham so p_fulfillment
+-- 2) Trigger: acc cong dong KHONG tru bang game_account_inventory nua — acc
+--    cong dong doc tu file private-data/league-accounts.txt (app tu giao bang
+--    accountsForTransaction, /api/account/purchases gan deliveries tu file),
+--    con API admin TU CHOI import acc cong dong vao bang (xem
+--    app/api/admin/game-accounts/inventory/route.ts) nen bang nay khong bao
+--    gio co acc cong dong de tru — trigger cu cu raise out_of_stock khien
+--    MOI don acc cong dong deu loi 409 "Kho khong du so luong acc ban chon"
+--    va khong tao duoc don nao (khong dialog, khong Discord, admin khong
+--    thay don). Sua ngay trong file nay vi migration chua chay lan nao.
+-- 3) RPC buy_game_account_offer_with_wallet: them tham so p_fulfillment
 --    (mac dinh 'auto', tuong thich nguoc — code cu goi 4 tham so van chay).
 BEGIN;
 CREATE OR REPLACE FUNCTION public.reserve_deliver_offer_account()
@@ -15,9 +24,6 @@ DECLARE
   requested_pack text;
   requested_id text;
   requested_quantity integer;
-  processed integer := 0;
-  reserved_ids jsonb := '[]'::jsonb;
-  deliveries jsonb := '[]'::jsonb;
 BEGIN
   IF NEW.metadata->>'type' IS DISTINCT FROM 'game_account_offer_purchase'
      OR NEW.status NOT IN ('pending','success')
@@ -32,26 +38,10 @@ BEGIN
   IF requested_quantity<1 OR requested_quantity>50 THEN RAISE EXCEPTION 'invalid_game_account_quantity'; END IF;
 
   IF offer_row.offer_type='community' THEN
-    IF TG_OP='UPDATE' AND jsonb_typeof(NEW.metadata->'reserved_game_account_ids')='array' THEN
-      FOR requested_id IN SELECT jsonb_array_elements_text(NEW.metadata->'reserved_game_account_ids') LOOP
-        SELECT * INTO account_row FROM public.game_account_inventory WHERE id=requested_id::uuid AND offer_id=offer_uuid AND status='reserved' AND transaction_id=NEW.id FOR UPDATE;
-        IF account_row.id IS NULL THEN RAISE EXCEPTION 'game_account_reservation_lost'; END IF;
-        UPDATE public.game_account_inventory SET status='sold',sold_to=NEW.user_id,reserved_at=NULL,sold_at=now() WHERE id=account_row.id RETURNING * INTO account_row;
-        deliveries:=deliveries||jsonb_build_array(jsonb_build_object('username',account_row.username,'password',account_row.password));
-        processed:=processed+1;
-      END LOOP;
-      IF processed<>requested_quantity THEN RAISE EXCEPTION 'game_account_reservation_lost'; END IF;
-    ELSE
-      FOR account_row IN SELECT * FROM public.game_account_inventory WHERE offer_id=offer_uuid AND status='available' ORDER BY random() LIMIT requested_quantity FOR UPDATE SKIP LOCKED LOOP
-        UPDATE public.game_account_inventory SET status=CASE WHEN NEW.status='success' THEN 'sold' ELSE 'reserved' END,transaction_id=NEW.id,sold_to=CASE WHEN NEW.status='success' THEN NEW.user_id ELSE NULL END,reserved_at=CASE WHEN NEW.status='pending' THEN now() ELSE NULL END,sold_at=CASE WHEN NEW.status='success' THEN now() ELSE NULL END WHERE id=account_row.id RETURNING * INTO account_row;
-        reserved_ids:=reserved_ids||jsonb_build_array(account_row.id);
-        IF NEW.status='success' THEN deliveries:=deliveries||jsonb_build_array(jsonb_build_object('username',account_row.username,'password',account_row.password)); END IF;
-        processed:=processed+1;
-      END LOOP;
-      IF processed<>requested_quantity THEN RAISE EXCEPTION 'game_account_inventory_out_of_stock'; END IF;
-      NEW.metadata:=NEW.metadata||jsonb_build_object('reserved_game_account_ids',reserved_ids,'quantity',requested_quantity);
-    END IF;
-    IF NEW.status='success' THEN NEW.metadata:=NEW.metadata||jsonb_build_object('game_account_deliveries',deliveries,'offer_title',offer_row.title,'offer_type','community'); END IF;
+    -- Acc cong dong giao tu file (accountsForTransaction), khong tru bang:
+    -- bang game_account_inventory khong bao gio co acc cong dong (API admin
+    -- tu choi import loai community) nen tru o day chi co the raise
+    -- out_of_stock. Kiem tra so luong 1..50 o tren van giu nguyen.
     RETURN NEW;
   END IF;
 
