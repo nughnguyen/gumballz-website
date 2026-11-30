@@ -148,9 +148,11 @@ export async function Footer(){
       </div>
     </div>
 
-    {/* Watermark khổ lớn, cắt nửa dưới — dấu ấn riêng, không có ở footer Chocode. */}
-    <div aria-hidden="true" className="pointer-events-none select-none overflow-hidden">
-      <p className="mb-[-0.28em] text-center text-[18vw] font-black leading-none tracking-tight text-[var(--foreground)] opacity-[0.05] lg:text-[11rem]">GUMBALLZ</p>
+    {/* Watermark khổ lớn — hiện đủ chữ GUMBALLZ trên mọi cỡ màn hình:
+        cỡ chữ theo vw để chữ luôn vừa khung (không tràn ngang), không còn
+        margin âm cắt nửa dưới như trước; thêm padding dưới cho thoáng. */}
+    <div aria-hidden="true" className="pointer-events-none select-none overflow-hidden px-2 pb-4">
+      <p className="text-center text-[12vw] font-black leading-none tracking-tight whitespace-nowrap text-[var(--foreground)] opacity-[0.05] md:text-[11vw] lg:text-[10rem]">GUMBALLZ</p>
     </div>
   </footer>;
 }
