@@ -142,12 +142,23 @@ export async function GET(request: Request) {
                 .eq('id', transaction.id);
         }
 
+        // Trang /payment dùng 2 field này để hiện đúng hộp thoại thành công:
+        // fulfillment=manual -> acc game đang chờ admin chuẩn bị; downloadable
+        // -> sản phẩm tool có file để tải (chỉ kiểm tra, KHÔNG tăng lượt tải).
+        let downloadable = false;
+        if (transactionMetadata?.type === 'product' && typeof transactionMetadata?.product_id === 'string') {
+            const { data: product } = await supabase.from('products').select('download_url').eq('id', transactionMetadata.product_id).maybeSingle();
+            downloadable = Boolean(product?.download_url);
+        }
+
         return NextResponse.json({ 
             success: true, 
             status: transactionStatus,
             key: vipKey,
             type: transactionMetadata?.type,
-            category: transactionMetadata?.category
+            category: transactionMetadata?.category,
+            fulfillment: transactionMetadata?.fulfillment ?? null,
+            downloadable,
         }, { headers: { 'Cache-Control': 'private, no-store' } });
     }
     

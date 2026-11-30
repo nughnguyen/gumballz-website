@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import Link from 'next/link';
 import { supabase } from "@/app/utils/supabaseClient";
+import PurchaseSuccessDialog from "@/app/components/PurchaseSuccessDialog";
 import { extractPayosQrContent } from "@/app/utils/payosQrContent";
 import { useLang, t } from "@/app/components/language";
 
@@ -67,6 +68,9 @@ function PaymentCard() {
   const [payosQrCode, setPayosQrCode] = useState("");
   const [payosLoading, setPayosLoading] = useState(false);
   const [payosError, setPayosError] = useState("");
+  const [showSuccessDialog, setShowSuccessDialog] = useState(false);
+  const [dialogDownloadable, setDialogDownloadable] = useState(false);
+  const [dialogFulfillment, setDialogFulfillment] = useState<string | null>(null);
 
   useEffect(() => {
     if (!txId) return;
@@ -127,7 +131,14 @@ function PaymentCard() {
             const data = await res.json();
             if (data.success) {
                 setStatus("success");
-                if (typeof data.type === "string") setTransactionType(data.type);
+                if (typeof data.type === "string") {
+                    setTransactionType(data.type);
+                    // Giong luong poll: don san pham / acc game thi mo hop thoai
+                    // thanh cong (Tai ngay / Xem don hang / O lai mua tiep).
+                    if (["product", "game_account", "game_account_offer_purchase"].includes(data.type)) setShowSuccessDialog(true);
+                }
+                if (typeof data.fulfillment === "string") setDialogFulfillment(data.fulfillment);
+                if (data.downloadable === true) setDialogDownloadable(true);
                 if (data.key) setGeneratedKey(data.key);
             } else if (data.status === 'expired') {
                 setIsExpired(true);
@@ -167,9 +178,22 @@ function PaymentCard() {
 
   useEffect(() => {
     if (status !== "success") return;
+    // Đơn sản phẩm / acc game thì hiện hộp thoại thành công để khách chọn
+    // Tải ngay / Xem đơn hàng / Ở lại mua tiếp — không tự nhảy trang nữa.
+    if (["product", "game_account", "game_account_offer_purchase"].includes(transactionType)) return;
     const redirect = window.setTimeout(() => router.replace("/account"), 1200);
     return () => window.clearTimeout(redirect);
   }, [router, status, transactionType]);
+
+  async function downloadFromPayment() {
+    if (!txId) return;
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const response = await fetch(`/api/product-download?transactionId=${encodeURIComponent(txId)}`, { headers: { Authorization: `Bearer ${sessionData.session?.access_token || ""}` }, cache: "no-store" });
+      const result = await response.json();
+      if (result.success && result.url) window.location.assign(result.url);
+    } catch { /* nút tải chỉ hiện khi có file nên lỗi ở đây rất hiếm */ }
+  }
 
   const handleCopy = (text: string, field: string) => {
     navigator.clipboard.writeText(text);
@@ -224,7 +248,12 @@ function PaymentCard() {
         const data = await res.json();
         if (data.success) {
           setStatus("success");
-          if (typeof data.type === "string") setTransactionType(data.type);
+          if (typeof data.type === "string") {
+            setTransactionType(data.type);
+            if (["product", "game_account", "game_account_offer_purchase"].includes(data.type)) setShowSuccessDialog(true);
+          }
+          if (typeof data.fulfillment === "string") setDialogFulfillment(data.fulfillment);
+          if (data.downloadable === true) setDialogDownloadable(true);
           if (data.key) setGeneratedKey(data.key);
           clearInterval(interval);
         } else if (data.manualReviewRequested) {
@@ -453,6 +482,7 @@ function PaymentCard() {
           </div>
         </div>
       </div>
+      {showSuccessDialog && <PurchaseSuccessDialog open={showSuccessDialog} onClose={() => { setShowSuccessDialog(false); router.push("/store"); }} orderCode={content !== "UNKNOWN" ? content : undefined} amount={Number(amount) || undefined} pendingManual={dialogFulfillment === "manual"} download={dialogDownloadable && txId ? { label: t(lang, "purchase.downloadNow"), onDownload: () => void downloadFromPayment() } : null} />}
     </div>
   );
 }

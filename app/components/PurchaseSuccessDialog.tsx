@@ -19,13 +19,13 @@ type Props = {
   pendingManual?: boolean;
   /** Nút tải: vd tải file .txt acc cộng đồng, hoặc file sản phẩm. */
   download?: { label: string; onDownload: () => void } | null;
-  /** Link "Về trang đã mua" — mặc định /history. */
-  historyHref?: string;
+  /** Link "Xem đơn hàng đã đặt" — mặc định /orders. */
+  ordersHref?: string;
 };
 
-/** Hộp thoại hiện sau khi mua xong: nút Tải ngay (nếu có), Về trang đã mua,
- *  Tiếp tục mua sắm để đóng. Dùng chung cho mua acc game và mua sản phẩm. */
-export default function PurchaseSuccessDialog({ open, onClose, orderCode, amount, deliveries, pendingManual, download, historyHref = "/history" }: Props) {
+/** Hộp thoại hiện sau khi mua xong: nút Tải ngay (nếu có), Xem đơn hàng đã
+ *  đặt, Ở lại mua tiếp để đóng. Dùng chung cho mua acc game và mua sản phẩm. */
+export default function PurchaseSuccessDialog({ open, onClose, orderCode, amount, deliveries, pendingManual, download, ordersHref = "/orders" }: Props) {
   const lang = useLang();
   const [copied, setCopied] = useState("");
   if (!open) return null;
@@ -70,7 +70,7 @@ export default function PurchaseSuccessDialog({ open, onClose, orderCode, amount
 
       <div className="mt-5 grid gap-2">
         {download && <button type="button" onClick={download.onDownload} className="neo-button w-full"><Download size={16} /> {download.label}</button>}
-        <Link href={historyHref} className="neo-button w-full"><ShoppingBag size={16} /> {t(lang, "purchase.goHistory")}</Link>
+        <Link href={ordersHref} className="neo-button w-full"><ShoppingBag size={16} /> {t(lang, "purchase.goOrders")}</Link>
         <button type="button" onClick={onClose} className="neo-button-secondary w-full"><X size={16} /> {t(lang, "purchase.continueShopping")}</button>
       </div>
     </section>
