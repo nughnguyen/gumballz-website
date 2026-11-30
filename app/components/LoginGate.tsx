@@ -35,7 +35,7 @@ export default function LoginGate({ icon: Icon, title, description, next, benefi
   if (variant === "inline") {
     return (
       <div className={`flex flex-col gap-3 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-4 shadow-[var(--elevation-card)] ${stacked ? "" : "sm:flex-row sm:items-center sm:gap-4"}`}>
-        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#2563eb] to-[#7c3aed] text-white shadow-[var(--elevation-card)]">
+        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#0077B6] to-[#00B4D8] text-white shadow-[var(--elevation-card)]">
           <Icon size={20} />
         </span>
         <div className="min-w-0 flex-1">
@@ -63,7 +63,7 @@ export default function LoginGate({ icon: Icon, title, description, next, benefi
           <span aria-hidden className="meteor" style={{ right: "55%", animationDelay: "2.2s" }} />
           <span aria-hidden className="fx-star" style={{ top: "22%", right: "16%", fontSize: 13, animationDelay: ".5s" }} />
           <span aria-hidden className="fx-star" style={{ top: "58%", left: "14%", fontSize: 9, animationDelay: "1.3s" }} />
-          <span className="grid size-16 place-items-center rounded-2xl bg-gradient-to-br from-[#2563eb] to-[#7c3aed] text-white shadow-[var(--elevation-card-hover)] ring-1 ring-white/30">
+          <span className="grid size-16 place-items-center rounded-2xl bg-gradient-to-br from-[#0077B6] to-[#00B4D8] text-white shadow-[var(--elevation-card-hover)] ring-1 ring-white/30">
             <Icon size={30} />
           </span>
           <span className="mt-4 rounded-full bg-[var(--surface)] px-3 py-1 text-[11px] font-black uppercase tracking-widest text-[var(--muted)] ring-1 ring-[var(--border-strong)]">

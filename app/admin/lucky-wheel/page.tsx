@@ -11,7 +11,7 @@ const money = (v: number) => `${new Intl.NumberFormat("vi-VN").format(v)} ₫`;
 const dateTime = (v: string) => new Intl.DateTimeFormat("vi-VN", { dateStyle: "short", timeStyle: "short" }).format(new Date(v));
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const field = "neo-field mt-1 w-full";
-const emptySegment = (): Segment => ({ label: "", type: "wallet", color: "#2563eb", weight: 1, amount: 0 });
+const emptySegment = (): Segment => ({ label: "", type: "wallet", color: "#0077B6", weight: 1, amount: 0 });
 
 export default function AdminLuckyWheel() {
   const [enabled, setEnabled] = useState(false);
@@ -36,7 +36,7 @@ export default function AdminLuckyWheel() {
     setCost(Number(d.config?.spin_cost_vnd) || 0);
     setSegments(Array.isArray(d.config?.segments) ? d.config.segments.map((s: Record<string, unknown>) => ({
       label: String(s.label || ""), type: s.type === "account" ? "account" as const : "wallet" as const,
-      color: typeof s.color === "string" ? s.color : "#2563eb", weight: Number(s.weight) || 1,
+      color: typeof s.color === "string" ? s.color : "#0077B6", weight: Number(s.weight) || 1,
       amount: s.type === "wallet" ? Number(s.amount) || 0 : undefined,
       offer_id: s.type === "account" ? String(s.offer_id || "") : undefined,
     })) : []);

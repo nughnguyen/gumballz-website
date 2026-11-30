@@ -57,7 +57,7 @@ function ClaimKeyContent() {
           <div className="bg-slate-800/50 border border-slate-700/50 rounded-2xl p-8 md:p-12 backdrop-blur-xl">
             {/* Success Icon */}
             <div className="flex justify-center mb-6">
-              <div className="w-20 h-20 rounded-full bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center shadow-lg shadow-blue-500/20">
+              <div className="w-20 h-20 rounded-full bg-gradient-to-br from-[#0077B6] to-[#00B4D8] flex items-center justify-center shadow-lg shadow-[#0077B6]/20">
                 <CheckCircle2 className="w-10 h-10 text-white" />
               </div>
             </div>
@@ -86,7 +86,7 @@ function ClaimKeyContent() {
               <div className="flex gap-3">
                 <button
                   onClick={copyToClipboard}
-                  className="flex-1 py-3 bg-blue-500 hover:bg-blue-600 text-white rounded-lg font-semibold transition-colors flex items-center justify-center gap-2"
+                  className="flex-1 py-3 bg-[#0077B6] hover:bg-[#0096C7] text-white rounded-lg font-semibold transition-colors flex items-center justify-center gap-2"
                 >
                   {copied ? (
                     <>
@@ -111,7 +111,7 @@ function ClaimKeyContent() {
             </div>
 
             {/* Instructions */}
-            <div className="bg-blue-500/10 border border-blue-500/20 rounded-xl p-6">
+            <div className="bg-[#0077B6]/10 border border-[#0077B6]/20 rounded-xl p-6">
               <h3 className="font-bold text-white mb-3 flex items-center gap-2">
                 <Key className="w-5 h-5 text-blue-400" />
                 {t(lang,"keys.howToUse")}
@@ -140,7 +140,7 @@ export default function ClaimKeyPage() {
   return (
     <Suspense fallback={
       <div className="min-h-screen bg-gradient-to-br from-[#03045E] via-[#023E8A] to-[#03045E] flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-4 border-blue-500/20 border-t-blue-500"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-4 border-[#0077B6]/20 border-t-[#0077B6]"></div>
       </div>
     }>
       <ClaimKeyContent />

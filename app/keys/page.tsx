@@ -52,7 +52,7 @@ export default function KeysPage(){
         </article>
 
         <article className="chocode-card flex flex-col overflow-hidden ring-1 ring-[var(--border-focus)]">
-          <div aria-hidden className="h-1 shrink-0 bg-gradient-to-r from-[#2563eb] via-[#7c3aed] to-[#2563eb]" />
+          <div aria-hidden className="h-1 shrink-0 bg-gradient-to-r from-[#0077B6] via-[#00B4D8] to-[#0077B6]" />
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-strong)] bg-[var(--surface-hover)] px-5 py-4 sm:px-6"><div className="flex min-w-0 items-center gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--primary)] text-white"><Crown size={20}/></span><div className="min-w-0"><h3 className="font-semibold">{t(lang,"keys.vip")}</h3><p className="text-xs text-[var(--muted)]">{t(lang,"keys.vipSub")}</p></div></div><span className="chocode-badge shrink-0">Premium</span></div>
           <div className="flex flex-1 flex-col p-5 sm:p-6">
             <p className="text-sm leading-6 text-[var(--muted)]">{t(lang,"keys.vipDesc")}</p>
