@@ -1,9 +1,10 @@
 // Editor quản lý khoá học cho /admin/content — controlled component.
-// GIỚI HẠN: chapters/lessons CHỈ hiển thị số lượng (read-only), không có editor
-// chương/bài; khi lưu, toàn bộ chapters gốc được giữ nguyên (spread {...c}).
+// Sửa được toàn bộ: thông tin khoá học + chương + bài học (tiêu đề, link video,
+// link tải tài liệu, trắc nghiệm). Lưu qua SaveBar của trang (key cms_courses).
 "use client";
 
 import type { CmsCourse } from "@/app/lib/cms";
+import type { CourseChapter, CourseLesson } from "@/app/lib/chocode/course";
 
 const field = "neo-field mt-1 w-full";
 const label = "text-sm font-bold";
@@ -53,6 +54,73 @@ export function CourseEditor({
     ]);
   }
 
+  function updateChapter(index: number, ci: number, patch: Partial<CourseChapter>) {
+    const course = value[index];
+    update(index, { chapters: course.chapters.map((ch, j) => (j === ci ? { ...ch, ...patch } : ch)) });
+  }
+
+  function addChapter(index: number) {
+    const course = value[index];
+    update(index, {
+      chapters: [...course.chapters, { title: `Chương ${course.chapters.length + 1}`, lessons: [{ title: "Bài học mới", videoUrl: null, hasQuiz: false }] }],
+    });
+  }
+
+  function removeChapter(index: number, ci: number) {
+    const course = value[index];
+    update(index, { chapters: course.chapters.filter((_, j) => j !== ci) });
+  }
+
+  function moveChapter(index: number, ci: number, dir: -1 | 1) {
+    const course = value[index];
+    const next = [...course.chapters];
+    const j = ci + dir;
+    if (j < 0 || j >= next.length) return;
+    [next[ci], next[j]] = [next[j], next[ci]];
+    update(index, { chapters: next });
+  }
+
+  function updateLesson(index: number, ci: number, li: number, patch: Partial<CourseLesson>) {
+    const course = value[index];
+    update(index, {
+      chapters: course.chapters.map((ch, j) =>
+        j === ci ? { ...ch, lessons: ch.lessons.map((l, k) => (k === li ? { ...l, ...patch } : l)) } : ch,
+      ),
+    });
+  }
+
+  function addLesson(index: number, ci: number) {
+    const course = value[index];
+    update(index, {
+      chapters: course.chapters.map((ch, j) =>
+        j === ci ? { ...ch, lessons: [...ch.lessons, { title: "Bài học mới", videoUrl: null, hasQuiz: false }] } : ch,
+      ),
+    });
+  }
+
+  function removeLesson(index: number, ci: number, li: number) {
+    const course = value[index];
+    update(index, {
+      chapters: course.chapters.map((ch, j) =>
+        j === ci ? { ...ch, lessons: ch.lessons.filter((_, k) => k !== li) } : ch,
+      ),
+    });
+  }
+
+  function moveLesson(index: number, ci: number, li: number, dir: -1 | 1) {
+    const course = value[index];
+    update(index, {
+      chapters: course.chapters.map((ch, j) => {
+        if (j !== ci) return ch;
+        const next = [...ch.lessons];
+        const k = li + dir;
+        if (k < 0 || k >= next.length) return ch;
+        [next[li], next[k]] = [next[k], next[li]];
+        return { ...ch, lessons: next };
+      }),
+    });
+  }
+
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -61,10 +129,6 @@ export function CourseEditor({
           + Thêm khoá học
         </button>
       </div>
-      <p className="text-xs font-semibold text-[var(--muted)]">
-        Chương/bài học chỉ hiển thị số lượng — sửa nội dung chương/bài chưa hỗ trợ, dữ liệu gốc được giữ
-        nguyên khi lưu.
-      </p>
       {value.length === 0 && (
         <p className="neo-callout text-sm font-bold">Chưa có khoá học nào. Trang công khai sẽ hiện trạng thái trống.</p>
       )}
@@ -83,7 +147,7 @@ export function CourseEditor({
               </div>
             </div>
             <p className="text-xs font-semibold text-[var(--muted)]">
-              ID: {c.id} · {c.chapters.length} chương · {lessonCount} bài (chỉ đọc)
+              ID: {c.id} · {c.chapters.length} chương · {lessonCount} bài
             </p>
             <div className="grid gap-3 sm:grid-cols-2">
               <label className={label}>
@@ -131,6 +195,84 @@ export function CourseEditor({
               />
               Ẩn khỏi trang công khai
             </label>
+
+            <div className="space-y-3 border-t border-[var(--border-strong)] pt-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-sm font-black">
+                  Chương &amp; bài học ({c.chapters.length} chương · {lessonCount} bài)
+                </p>
+                <button type="button" onClick={() => addChapter(i)} className="neo-button-secondary min-h-9 px-3 py-1 text-sm">
+                  + Thêm chương
+                </button>
+              </div>
+              {c.chapters.length === 0 && (
+                <p className="text-xs font-semibold text-[var(--muted)]">Chưa có chương nào — bấm Thêm chương để bắt đầu.</p>
+              )}
+              {c.chapters.map((ch, ci) => (
+                <div key={ci} className="space-y-2 rounded-xl border border-[var(--border-strong)] bg-[var(--background)] p-3">
+                  <div className="flex items-center gap-2">
+                    <input
+                      value={ch.title}
+                      onChange={(e) => updateChapter(i, ci, { title: e.target.value })}
+                      placeholder="Tên chương"
+                      aria-label="Tên chương"
+                      className="neo-field min-w-0 flex-1 font-bold"
+                    />
+                    <button type="button" onClick={() => moveChapter(i, ci, -1)} disabled={ci === 0} className="neo-button-secondary min-h-9 px-3 py-1 text-sm disabled:opacity-50" aria-label="Chương lên trên">↑</button>
+                    <button type="button" onClick={() => moveChapter(i, ci, 1)} disabled={ci === c.chapters.length - 1} className="neo-button-secondary min-h-9 px-3 py-1 text-sm disabled:opacity-50" aria-label="Chương xuống dưới">↓</button>
+                    <button type="button" onClick={() => removeChapter(i, ci)} className="neo-button-danger min-h-9 px-3 py-1 text-sm">Xoá chương</button>
+                  </div>
+                  {ch.lessons.map((lesson, li) => (
+                    <div key={li} className="space-y-2 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] p-3">
+                      <div className="flex items-center gap-2">
+                        <input
+                          value={lesson.title}
+                          onChange={(e) => updateLesson(i, ci, li, { title: e.target.value })}
+                          placeholder="Tên bài học"
+                          aria-label="Tên bài học"
+                          className="neo-field min-w-0 flex-1"
+                        />
+                        <button type="button" onClick={() => moveLesson(i, ci, li, -1)} disabled={li === 0} className="neo-button-secondary min-h-9 px-3 py-1 text-sm disabled:opacity-50" aria-label="Bài lên trên">↑</button>
+                        <button type="button" onClick={() => moveLesson(i, ci, li, 1)} disabled={li === ch.lessons.length - 1} className="neo-button-secondary min-h-9 px-3 py-1 text-sm disabled:opacity-50" aria-label="Bài xuống dưới">↓</button>
+                        <button type="button" onClick={() => removeLesson(i, ci, li)} className="neo-button-danger min-h-9 px-3 py-1 text-sm">Xoá bài</button>
+                      </div>
+                      <div className="grid gap-2 sm:grid-cols-2">
+                        <label className={label}>
+                          Link video (YouTube / Vimeo / Loom / mp4)
+                          <input
+                            value={lesson.videoUrl || ""}
+                            onChange={(e) => updateLesson(i, ci, li, { videoUrl: e.target.value.trim() || null })}
+                            placeholder="https://…"
+                            className={field}
+                          />
+                        </label>
+                        <label className={label}>
+                          Link tải tài liệu (PDF / ZIP / …)
+                          <input
+                            value={lesson.downloadUrl || ""}
+                            onChange={(e) => updateLesson(i, ci, li, { downloadUrl: e.target.value.trim() || null })}
+                            placeholder="https://…"
+                            className={field}
+                          />
+                        </label>
+                      </div>
+                      <label className="flex cursor-pointer items-center gap-2 text-sm font-bold">
+                        <input
+                          type="checkbox"
+                          checked={lesson.hasQuiz}
+                          onChange={(e) => updateLesson(i, ci, li, { hasQuiz: e.target.checked })}
+                          className="size-4 accent-[var(--primary)]"
+                        />
+                        Có trắc nghiệm
+                      </label>
+                    </div>
+                  ))}
+                  <button type="button" onClick={() => addLesson(i, ci)} className="neo-button-secondary min-h-9 px-3 py-1 text-sm">
+                    + Thêm bài học
+                  </button>
+                </div>
+              ))}
+            </div>
           </section>
         );
       })}
