@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { t, useLang } from "./language";
 
 type Stats = { online: number; visits: number };
 
 export function SiteStats() {
+  const lang = useLang();
   const [stats, setStats] = useState<Stats | null>(null);
 
   useEffect(() => {
@@ -34,7 +36,7 @@ export function SiteStats() {
   }, []);
 
   return <span className="inline-flex flex-wrap gap-x-4 gap-y-1" aria-live="polite">
-    <span><span className="mr-1 inline-block size-2 rounded-full bg-green-700"/>Đang online: {stats ? new Intl.NumberFormat("vi-VN").format(stats.online) : "—"}</span>
-    <span>Tổng lượt truy cập: {stats ? new Intl.NumberFormat("vi-VN").format(stats.visits) : "—"}</span>
+    <span><span className="mr-1 inline-block size-2 rounded-full bg-green-700" />{t(lang, "home.statsOnline")} {stats ? new Intl.NumberFormat("vi-VN").format(stats.online) : "—"}</span>
+    <span>{t(lang, "home.statsVisits")} {stats ? new Intl.NumberFormat("vi-VN").format(stats.visits) : "—"}</span>
   </span>;
 }

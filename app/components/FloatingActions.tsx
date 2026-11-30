@@ -4,8 +4,10 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ArrowUp, MessageCircle, X } from "lucide-react";
 import ChatPanel from "./ChatPanel";
+import { t, tf, useLang } from "./language";
 
 export default function FloatingActions() {
+  const lang = useLang();
   const [progress, setProgress] = useState(0);
   const [showTop, setShowTop] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
@@ -43,8 +45,8 @@ export default function FloatingActions() {
       <div className="fixed bottom-5 right-5 z-50 flex flex-col items-center gap-3">
       <button
         type="button"
-        aria-label={`Cuộn lên đầu trang, đã cuộn ${Math.round(progress)}%`}
-        title={`Tiến độ cuộn: ${Math.round(progress)}%`}
+        aria-label={tf(lang, "chrome.floating.scrollTop", { n: Math.round(progress) })}
+        title={tf(lang, "chrome.floating.scrollProgress", { n: Math.round(progress) })}
         onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
         className={`relative grid size-12 place-items-center rounded-full border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--foreground)] shadow-[var(--elevation-popover)] transition-all hover:-translate-y-0.5 active:scale-[0.98] ${showTop ? "opacity-100" : "pointer-events-none translate-y-2 opacity-0"}`}
         tabIndex={showTop ? 0 : -1}
@@ -57,14 +59,14 @@ export default function FloatingActions() {
       <button
         type="button"
         onClick={() => setChatOpen((v) => !v)}
-        aria-label={chatOpen ? "Đóng chat cộng đồng" : "Chat cộng đồng"}
+        aria-label={chatOpen ? t(lang, "chrome.floating.chatClose") : t(lang, "chrome.floating.chat")}
         aria-expanded={chatOpen}
-        title="Chat cộng đồng"
+        title={t(lang, "chrome.floating.chat")}
         className="group relative grid size-12 place-items-center rounded-full bg-[var(--primary)] text-white shadow-[var(--elevation-popover)] transition-transform hover:-translate-y-0.5 active:scale-[0.98]"
       >
         {!chatOpen && (
           <span className="pointer-events-none absolute right-full mr-3 whitespace-nowrap rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-1.5 text-xs font-bold text-[var(--foreground)] opacity-0 shadow-[var(--elevation-popover)] transition-opacity group-hover:opacity-100">
-            Chat cộng đồng
+            {t(lang, "chrome.floating.chat")}
           </span>
         )}
         {chatOpen ? <X size={21} strokeWidth={2.7} /> : <MessageCircle size={21} strokeWidth={2.7} />}

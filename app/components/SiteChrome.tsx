@@ -4,13 +4,16 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import Sidebar from "./Sidebar";
 import Topbar from "./Topbar";
-import { Footer } from "./Footer";
 import FloatingActions from "./FloatingActions";
 import WelcomeModal from "./WelcomeModal";
 import TelegramBanner from "./TelegramBanner";
 import AppBackground from "./AppBackground";
 
-export default function SiteChrome({children}:{children:React.ReactNode}){
+// Footer là Server Component async (đọc CMS) nên KHÔNG import trực tiếp ở đây:
+// SiteChrome là Client Component, import Footer async vào sẽ biến nó thành
+// async Client Component — React lỗi và hydration toàn trang chết (mọi nút
+// bấm không phản hồi). Footer được truyền từ layout (server) qua prop.
+export default function SiteChrome({children, footer}:{children:React.ReactNode; footer?:React.ReactNode}){
   const pathname = usePathname();
   const admin = pathname.startsWith("/admin");
   const [menuOpen, setMenuOpen] = useState(false);
@@ -27,7 +30,7 @@ export default function SiteChrome({children}:{children:React.ReactNode}){
             Không thêm p-4 sm:p-6 ở đây: các page GumballZ đã tự có px-4 py-4/5
             sm:px-6 (vd app/page.tsx, app/courses/page.tsx) — thêm nữa sẽ padding đôi. */}
         <div className="min-h-[calc(100vh-4rem)] pt-16">{children}</div>
-        <Footer />
+        {footer}
       </div>
       <FloatingActions />
       <WelcomeModal />

@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useRef, useState } from "react";
 import { CheckCircle2, Info, X, XCircle } from "lucide-react";
+import { t, useLang } from "./language";
 
 type ToastKind = "success" | "error" | "info";
 type ToastItem = { id: number; kind: ToastKind; title: string; message?: string };
@@ -19,6 +20,7 @@ const colors = {
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([]);
+  const lang = useLang();
   const idRef = useRef(0);
 
   const toast = useCallback((title: string, opts?: { kind?: ToastKind; message?: string }) => {
@@ -41,7 +43,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                 <p className="text-sm font-bold text-[var(--foreground)]">{item.title}</p>
                 {item.message && <p className="mt-0.5 text-xs leading-5 text-[var(--muted)]">{item.message}</p>}
               </div>
-              <button type="button" aria-label="Đóng thông báo" onClick={() => setItems((prev) => prev.filter((t) => t.id !== item.id))} className="shrink-0 rounded-lg p-1 text-[var(--muted)] hover:bg-[var(--item-hover)] hover:text-[var(--foreground)]">
+              <button type="button" aria-label={t(lang, "chrome.common.closeNotification")} onClick={() => setItems((prev) => prev.filter((t) => t.id !== item.id))} className="shrink-0 rounded-lg p-1 text-[var(--muted)] hover:bg-[var(--item-hover)] hover:text-[var(--foreground)]">
                 <X size={16} />
               </button>
             </div>

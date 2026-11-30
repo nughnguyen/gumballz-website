@@ -46,7 +46,7 @@ export function NotificationsBell({ open, onToggle, onClose }: { open: boolean; 
       </button>
       {open && (
         <>
-          <button type="button" aria-label="Đóng thông báo" tabIndex={-1} onClick={onClose} className="fixed inset-0 z-40 cursor-default" />
+          <button type="button" aria-label={t(lang, "chrome.account.closeNotifications")} tabIndex={-1} onClick={onClose} className="fixed inset-0 z-40 cursor-default" />
           <section id="header-notifications" aria-label={t(lang, "topbar.notifications")} className="fixed inset-x-3 top-[68px] z-40 animate-pop-in overflow-hidden rounded-2xl border border-border-strong bg-surface shadow-[var(--elevation-popover)] sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:w-96">
             <div className="flex h-12 items-center justify-between gap-3 border-b border-border-strong px-4">
               <h2 className="text-sm font-semibold text-foreground">{t(lang, "topbar.notifications")}</h2>
@@ -60,52 +60,53 @@ export function NotificationsBell({ open, onToggle, onClose }: { open: boolean; 
 }
 
 const COMMUNITY_LINKS = [
-  { label: "Nhóm Discord", desc: "Tham gia cộng đồng GumballZ trên Discord.", href: process.env.NEXT_PUBLIC_DISCORD_URL, icon: Users },
-  { label: "Nhóm Telegram", desc: "Theo dõi và trò chuyện cùng cộng đồng trên Telegram.", href: process.env.NEXT_PUBLIC_TELEGRAM_URL, icon: Send },
-  { label: "Zalo admin", desc: "Nhắn tin riêng với admin để được hỗ trợ.", href: process.env.NEXT_PUBLIC_ZALO_URL, icon: MessageCircle },
+  { labelKey: "chrome.account.discord", descKey: "chrome.account.discordDesc", href: process.env.NEXT_PUBLIC_DISCORD_URL, icon: Users },
+  { labelKey: "chrome.account.telegram", descKey: "chrome.account.telegramDesc", href: process.env.NEXT_PUBLIC_TELEGRAM_URL, icon: Send },
+  { labelKey: "chrome.account.zalo", descKey: "chrome.account.zaloDesc", href: process.env.NEXT_PUBLIC_ZALO_URL, icon: MessageCircle },
 ];
 
 const NOTICE_FEATURES = [
-  { title: "Sản phẩm mới", desc: "Tool, key và Coiz mới về cửa hàng." },
-  { title: "Hỗ trợ nhanh", desc: "Hỏi đáp và xử lý sự cố cùng đội ngũ." },
-  { title: "Ưu đãi & sự kiện", desc: "Mã giảm giá và vòng quay may mắn." },
-  { title: "Cộng đồng", desc: "Trao đổi kinh nghiệm cùng người dùng khác." },
+  { titleKey: "chrome.account.noticeNew", descKey: "chrome.account.noticeNewDesc" },
+  { titleKey: "chrome.account.noticeSupport", descKey: "chrome.account.noticeSupportDesc" },
+  { titleKey: "chrome.account.noticeDeals", descKey: "chrome.account.noticeDealsDesc" },
+  { titleKey: "chrome.account.noticeCommunity", descKey: "chrome.account.noticeCommunityDesc" },
 ];
 
 export function SystemNoticeDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [hideAgain, setHideAgain] = useState(false);
+  const lang = useLang();
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-[100] flex overflow-y-auto bg-black/60 p-4" role="dialog" aria-modal="true" aria-label="Thông báo hệ thống">
+    <div className="fixed inset-0 z-[100] flex overflow-y-auto bg-black/60 p-4" role="dialog" aria-modal="true" aria-label={t(lang, "menu.systemNotifications")}>
       <section className="neo-card m-auto w-full max-w-[540px] bg-[var(--surface)] p-6 sm:p-7">
         <div className="flex items-start justify-between gap-3">
           <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[var(--primary-light)] text-[var(--primary)]">
             <Megaphone size={21} />
           </span>
-          <button type="button" onClick={onClose} aria-label="Đóng lại" className="grid size-9 shrink-0 place-items-center rounded-xl border border-[var(--border-strong)] text-[var(--muted)] hover:bg-[var(--button-hover)] hover:text-[var(--foreground)]">
+          <button type="button" onClick={onClose} aria-label={t(lang, "chrome.common.dismiss")} className="grid size-9 shrink-0 place-items-center rounded-xl border border-[var(--border-strong)] text-[var(--muted)] hover:bg-[var(--button-hover)] hover:text-[var(--foreground)]">
             <X size={18} />
           </button>
         </div>
-        <h2 className="mt-4 text-xl font-black text-[var(--foreground)]">Thông báo hệ thống</h2>
+        <h2 className="mt-4 text-xl font-black text-[var(--foreground)]">{t(lang, "menu.systemNotifications")}</h2>
         <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
-          Theo dõi các kênh cộng đồng của GumballZ để nhận tin sản phẩm mới, ưu đãi và hỗ trợ nhanh nhất.
+          {t(lang, "chrome.account.noticeDesc")}
         </p>
         <div className="mt-5 grid grid-cols-2 gap-3">
           {NOTICE_FEATURES.map((f) => (
-            <div key={f.title} className="rounded-2xl border border-[var(--border-strong)] bg-[var(--background)] p-3.5">
-              <p className="text-sm font-black text-[var(--foreground)]">{f.title}</p>
-              <p className="mt-1 text-xs leading-5 text-[var(--muted)]">{f.desc}</p>
+            <div key={f.titleKey} className="rounded-2xl border border-[var(--border-strong)] bg-[var(--background)] p-3.5">
+              <p className="text-sm font-black text-[var(--foreground)]">{t(lang, f.titleKey)}</p>
+              <p className="mt-1 text-xs leading-5 text-[var(--muted)]">{t(lang, f.descKey)}</p>
             </div>
           ))}
         </div>
         <div className="mt-5 space-y-2.5">
-          {COMMUNITY_LINKS.map(({ label, desc, href, icon: Icon }) => (
+          {COMMUNITY_LINKS.map(({ labelKey, descKey, href, icon: Icon }) => (
             href ? (
-              <a key={label} href={href} target="_blank" rel="noreferrer" className="flex items-center gap-3 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-3.5 transition hover:border-[var(--primary)]">
+              <a key={labelKey} href={href} target="_blank" rel="noreferrer" className="flex items-center gap-3 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-3.5 transition hover:border-[var(--primary)]">
                 <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--primary-light)] text-[var(--primary)]"><Icon size={18} /></span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-black text-[var(--foreground)]">{label}</span>
-                  <span className="block truncate text-xs text-[var(--muted)]">{desc}</span>
+                  <span className="block text-sm font-black text-[var(--foreground)]">{t(lang, labelKey)}</span>
+                  <span className="block truncate text-xs text-[var(--muted)]">{t(lang, descKey)}</span>
                 </span>
               </a>
             ) : null
@@ -113,7 +114,7 @@ export function SystemNoticeDialog({ open, onClose }: { open: boolean; onClose: 
           <a href="mailto:contact.gumballz@gmail.com" className="flex items-center gap-3 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-3.5 transition hover:border-[var(--primary)]">
             <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--primary-light)] text-[var(--primary)]"><Mail size={18} /></span>
             <span className="min-w-0 flex-1">
-              <span className="block text-sm font-black text-[var(--foreground)]">Email hỗ trợ</span>
+              <span className="block text-sm font-black text-[var(--foreground)]">{t(lang, "chrome.account.supportEmail")}</span>
               <span className="block truncate text-xs text-[var(--muted)]">contact.gumballz@gmail.com</span>
             </span>
           </a>
@@ -128,9 +129,9 @@ export function SystemNoticeDialog({ open, onClose }: { open: boolean; onClose: 
             }}
             className="size-4 accent-[var(--primary)]"
           />
-          Không hiển thị lại
+          {t(lang, "chrome.common.dontShowAgain")}
         </label>
-        <button type="button" onClick={onClose} className="neo-button mt-5 w-full justify-center">Đóng lại</button>
+        <button type="button" onClick={onClose} className="neo-button mt-5 w-full justify-center">{t(lang, "chrome.common.dismiss")}</button>
       </section>
     </div>
   );
@@ -198,7 +199,7 @@ export default function AccountMenu({ email, open, onToggle, onClose, onOpenNoti
       </button>
       {open && (
         <>
-          <button type="button" aria-label="Đóng menu tài khoản" tabIndex={-1} onClick={onClose} className="fixed inset-0 z-40 cursor-default" />
+          <button type="button" aria-label={t(lang, "chrome.account.closeMenu")} tabIndex={-1} onClick={onClose} className="fixed inset-0 z-40 cursor-default" />
           <div id="header-account-menu" className="absolute right-0 top-12 z-40 w-64 animate-pop-in rounded-2xl border border-border-strong bg-surface p-1 shadow-[var(--elevation-popover)]">
             <div className="px-3 py-2">
               <p className="truncate text-sm font-medium text-foreground">{name}</p>
@@ -218,7 +219,7 @@ export default function AccountMenu({ email, open, onToggle, onClose, onOpenNoti
                 <span className="min-w-0 flex-1 truncate">{t(lang, "menu.theme")}</span>
                 <span className="shrink-0 text-xs text-muted">{mode === "light" ? t(lang, "menu.light") : mode === "dark" ? t(lang, "menu.dark") : t(lang, "menu.system")}</span>
               </button>
-              <button type="button" onClick={() => { const next = lang === "vi" ? "en" : "vi"; setLang(next); onClose(); toast(next === "en" ? "English UI is on the way" : "Đã chuyển sang Tiếng Việt", { kind: "info", message: next === "en" ? "Topbar and sidebar are now in English. Full English UI is coming soon — prices stay in VND." : "Giao diện đã chuyển sang Tiếng Việt." }); }} className={menuRow}>
+              <button type="button" onClick={() => { const next = lang === "vi" ? "en" : "vi"; setLang(next); onClose(); toast(t(next, "chrome.topbar.langSwitchedTitle"), { kind: "info", message: t(next, "chrome.topbar.langSwitchedMsg") }); }} className={menuRow}>
                 <Globe size={16} className="shrink-0" />
                 <span className="min-w-0 flex-1 truncate">{t(lang, "menu.language")}</span>
                 <span className="shrink-0 text-xs text-muted">{lang === "vi" ? "Tiếng Việt" : "English"}</span>

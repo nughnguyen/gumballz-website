@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, Flame, Gamepad2, Swords } from "lucide-react";
 import { fetchCmsSettings, type CmsGameType } from "@/app/lib/cms";
+import { t, tf, useLang } from "@/app/components/language";
 
 type Category={id:string;slug:string;title:string;description:string;cover_image_url:string|null;game:"free_fire"|"lien_quan"};
 type Offer={id:string;slug:string;title:string;description:string;banner_image_url:string|null;price_vnd:number;stock_count:number|null};
@@ -18,6 +19,7 @@ const GAME_ICONS: Record<string, typeof Gamepad2> = { free_fire: Flame, lien_qua
 const money = (n: number) => `${new Intl.NumberFormat("vi-VN").format(n)} ₫`;
 
 export default function IndividualAccountShop(){
+  const lang = useLang();
   const [items,setItems]=useState<Category[]>([]);const [offers,setOffers]=useState<Offer[]>([]);const [loading,setLoading]=useState(true);
   const [gameFilter,setGameFilter]=useState<string>("all");
   const [cmsGameTypes,setCmsGameTypes]=useState<CmsGameType[]>([]);
@@ -53,13 +55,13 @@ export default function IndividualAccountShop(){
           <span aria-hidden className="fx-star" style={{ top: "64%", right: "34%", fontSize: 10, animationDelay: "1.5s" }} />
           <div className="stagger relative grid gap-6 p-6 sm:p-8 lg:grid-cols-[1fr_auto] lg:items-center lg:gap-10">
             <div>
-              <p className="inline-flex items-center gap-2 rounded-full bg-[var(--primary)] px-3 py-1 text-xs font-black uppercase tracking-wide text-white shadow-[var(--elevation-card)]"><Gamepad2 size={13} /> Acc game riêng</p>
-              <h1 className="mt-3 text-4xl font-black tracking-tight sm:text-5xl"><span className="fx-shimmer">Tài khoản riêng</span></h1>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--muted)]">Chọn danh mục tài khoản để xem các acc đang được mở bán. Mỗi acc đều có ảnh và thông tin chi tiết trước khi mua.</p>
+              <p className="inline-flex items-center gap-2 rounded-full bg-[var(--primary)] px-3 py-1 text-xs font-black uppercase tracking-wide text-white shadow-[var(--elevation-card)]"><Gamepad2 size={13} /> {t(lang, "gameacc.individual.badge")}</p>
+              <h1 className="mt-3 text-4xl font-black tracking-tight sm:text-5xl"><span className="fx-shimmer">{t(lang, "gameacc.individual.title")}</span></h1>
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--muted)]">{t(lang, "gameacc.individual.sub")}</p>
               <dl className="mt-6 flex flex-wrap gap-3">
-                <div className="fx-lift rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-3 shadow-[var(--elevation-card)]"><dt className="text-xs font-bold text-[var(--muted)]">Danh mục</dt><dd className="mt-0.5 text-xl font-black tabular-nums text-[var(--primary)]">{loading ? "…" : items.length}</dd></div>
-                <div className="fx-lift rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-3 shadow-[var(--elevation-card)]"><dt className="text-xs font-bold text-[var(--muted)]">Acc đăng bán riêng</dt><dd className="mt-0.5 text-xl font-black tabular-nums text-[var(--primary)]">{loading ? "…" : offers.length}</dd></div>
-                <div className="fx-lift rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-3 shadow-[var(--elevation-card)]"><dt className="text-xs font-bold text-[var(--muted)]">Loại game</dt><dd className="mt-0.5 text-xl font-black tabular-nums text-[var(--primary)]">{loading ? "…" : visibleGames.length}</dd></div>
+                <div className="fx-lift rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-3 shadow-[var(--elevation-card)]"><dt className="text-xs font-bold text-[var(--muted)]">{t(lang, "gameacc.statCats")}</dt><dd className="mt-0.5 text-xl font-black tabular-nums text-[var(--primary)]">{loading ? "…" : items.length}</dd></div>
+                <div className="fx-lift rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-3 shadow-[var(--elevation-card)]"><dt className="text-xs font-bold text-[var(--muted)]">{t(lang, "gameacc.statIndividual")}</dt><dd className="mt-0.5 text-xl font-black tabular-nums text-[var(--primary)]">{loading ? "…" : offers.length}</dd></div>
+                <div className="fx-lift rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-3 shadow-[var(--elevation-card)]"><dt className="text-xs font-bold text-[var(--muted)]">{t(lang, "gameacc.statGames")}</dt><dd className="mt-0.5 text-xl font-black tabular-nums text-[var(--primary)]">{loading ? "…" : visibleGames.length}</dd></div>
               </dl>
             </div>
             <div aria-hidden className="relative hidden h-48 w-60 lg:block">
@@ -70,16 +72,16 @@ export default function IndividualAccountShop(){
           </div>
         </header>
         {loading ? (
-          <div className="mt-7 grid gap-3 sm:grid-cols-3" role="status" aria-label="Đang tải danh mục">
+          <div className="mt-7 grid gap-3 sm:grid-cols-3" role="status" aria-label={t(lang, "gameacc.loadingCats")}>
             {Array.from({ length: 3 }, (_, i) => <div key={i} className="h-24 animate-pulse rounded-2xl bg-[var(--skeleton)]" />)}
           </div>
         ) : (
           <>
             {/* Bộ chọn loại game: 3 ô lớn (Tất cả + từng game thật), kèm số danh mục thật. */}
             {visibleGames.length > 0 && (
-              <section aria-label="Chọn loại game" className="mt-7">
-                <h2 className="text-xs font-black uppercase tracking-widest text-[var(--muted)]">Chọn loại game</h2>
-                <div className="mt-3 grid gap-3 sm:grid-cols-3" role="group" aria-label="Chọn loại game">
+              <section aria-label={t(lang, "gameacc.pickGame")} className="mt-7">
+                <h2 className="text-xs font-black uppercase tracking-widest text-[var(--muted)]">{t(lang, "gameacc.pickGame")}</h2>
+                <div className="mt-3 grid gap-3 sm:grid-cols-3" role="group" aria-label={t(lang, "gameacc.pickGame")}>
                   <button
                     type="button"
                     onClick={() => setGameFilter("all")}
@@ -87,7 +89,7 @@ export default function IndividualAccountShop(){
                     className={`fx-press flex items-center gap-3 rounded-2xl border p-4 text-left transition-colors ${gameFilter === "all" ? "border-[var(--primary)] bg-[var(--primary)] text-white shadow-[var(--elevation-card-hover)]" : "border-[var(--border-strong)] bg-[var(--surface)] shadow-[var(--elevation-card)] hover:border-[var(--border-focus)]"}`}
                   >
                     <span className={`grid size-11 shrink-0 place-items-center rounded-xl ${gameFilter === "all" ? "bg-white/15 text-white" : "bg-[var(--primary-light)] text-[var(--primary)]"}`}><Gamepad2 size={22} /></span>
-                    <span className="min-w-0"><b className="block truncate text-base font-black">Tất cả game</b><span className={`block text-xs font-bold ${gameFilter === "all" ? "text-white/75" : "text-[var(--muted)]"}`}>{items.length} danh mục</span></span>
+                    <span className="min-w-0"><b className="block truncate text-base font-black">{t(lang, "gameacc.allGames")}</b><span className={`block text-xs font-bold ${gameFilter === "all" ? "text-white/75" : "text-[var(--muted)]"}`}>{tf(lang, "gameacc.catsCount", { n: items.length })}</span></span>
                   </button>
                   {visibleGames.map((g) => {
                     const Icon = GAME_ICONS[g] ?? Gamepad2;
@@ -101,7 +103,7 @@ export default function IndividualAccountShop(){
                         className={`fx-press flex items-center gap-3 rounded-2xl border p-4 text-left transition-colors ${active ? "border-[var(--primary)] bg-[var(--primary)] text-white shadow-[var(--elevation-card-hover)]" : "border-[var(--border-strong)] bg-[var(--surface)] shadow-[var(--elevation-card)] hover:border-[var(--border-focus)]"}`}
                       >
                         <span className={`grid size-11 shrink-0 place-items-center rounded-xl ${active ? "bg-white/15 text-white" : "bg-[var(--primary-light)] text-[var(--primary)]"}`}><Icon size={22} /></span>
-                        <span className="min-w-0"><b className="block truncate text-base font-black">{gameLabel(g, cmsGameTypes)}</b><span className={`block text-xs font-bold ${active ? "text-white/75" : "text-[var(--muted)]"}`}>{countFor(g)} danh mục</span></span>
+                        <span className="min-w-0"><b className="block truncate text-base font-black">{gameLabel(g, cmsGameTypes)}</b><span className={`block text-xs font-bold ${active ? "text-white/75" : "text-[var(--muted)]"}`}>{tf(lang, "gameacc.catsCount", { n: countFor(g) })}</span></span>
                       </button>
                     );
                   })}
@@ -112,8 +114,8 @@ export default function IndividualAccountShop(){
             {items.length > 0 && (
               <section className="mt-9">
                 <div className="flex flex-wrap items-end justify-between gap-2">
-                  <h2 className="text-2xl font-black text-[var(--foreground)]">Danh mục tài khoản</h2>
-                  <p className="text-sm font-bold text-[var(--muted)]">{shownItems.length} danh mục</p>
+                  <h2 className="text-2xl font-black text-[var(--foreground)]">{t(lang, "gameacc.catsTitle")}</h2>
+                  <p className="text-sm font-bold text-[var(--muted)]">{tf(lang, "gameacc.catsCount", { n: shownItems.length })}</p>
                 </div>
                 {shownItems.length > 0 ? (
                   <div className="stagger mt-4 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
@@ -130,20 +132,20 @@ export default function IndividualAccountShop(){
                           <span className="rounded-full bg-[var(--primary-light)] px-3 py-1 text-[10px] font-black uppercase tracking-wide text-[var(--primary)]">{gameLabel(item.game, cmsGameTypes)}</span>
                           <h3 className="mt-2 text-xl font-black text-[var(--foreground)]">{item.title}</h3>
                           <p className="mt-2 line-clamp-3 min-h-12 text-sm leading-6 text-[var(--muted)]">{item.description}</p>
-                          <span className="mt-4 inline-flex items-center gap-2 text-sm font-black text-[var(--primary)]">Xem tài khoản <ArrowRight size={16} /></span>
+                          <span className="mt-4 inline-flex items-center gap-2 text-sm font-black text-[var(--primary)]">{t(lang, "gameacc.viewAccounts")} <ArrowRight size={16} /></span>
                         </div>
                       </Link>
                     ))}
                   </div>
                 ) : (
-                  <p className="mt-4 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-6 text-center text-sm font-bold text-[var(--muted)]">Không có danh mục tài khoản cho loại game này.</p>
+                  <p className="mt-4 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-6 text-center text-sm font-bold text-[var(--muted)]">{t(lang, "gameacc.noCatForGame")}</p>
                 )}
               </section>
             )}
             {/* Acc đăng bán riêng: danh sách hàng ngang (khác lưới danh mục phía trên). */}
             {offers.length > 0 && (
               <section className="mt-9">
-                <h2 className="text-2xl font-black text-[var(--foreground)]">Tài khoản đăng bán riêng</h2>
+                <h2 className="text-2xl font-black text-[var(--foreground)]">{t(lang, "gameacc.individualOffers")}</h2>
                 <div className="stagger mt-4 flex flex-col gap-3">
                   {offers.map((item) => (
                     <article key={item.id} className="chocode-card flex flex-col gap-4 p-4 sm:flex-row sm:items-center">
@@ -157,11 +159,11 @@ export default function IndividualAccountShop(){
                       <div className="min-w-0 flex-1">
                         <h3 className="truncate text-lg font-black text-[var(--foreground)]">{item.title}</h3>
                         <p className="mt-1 line-clamp-2 text-sm leading-6 text-[var(--muted)]">{item.description}</p>
-                        {item.stock_count != null && <p className="mt-1 text-xs font-bold text-[var(--muted)]">Còn {item.stock_count} acc</p>}
+                        {item.stock_count != null && <p className="mt-1 text-xs font-bold text-[var(--muted)]">{tf(lang, "gameacc.leftN", { n: item.stock_count })}</p>}
                       </div>
                       <div className="flex shrink-0 items-center justify-between gap-3 sm:flex-col sm:items-end sm:justify-center">
                         <b className="text-xl font-black text-[var(--primary)]">{money(item.price_vnd)}</b>
-                        <Link className="chocode-btn-secondary fx-press" href={`/store/acc-game/${item.slug}`}>Xem chi tiết <ArrowRight size={15} /></Link>
+                        <Link className="chocode-btn-secondary fx-press" href={`/store/acc-game/${item.slug}`}>{t(lang, "gameacc.viewDetail")} <ArrowRight size={15} /></Link>
                       </div>
                     </article>
                   ))}
@@ -171,7 +173,7 @@ export default function IndividualAccountShop(){
             {!items.length && !offers.length && (
               <div className="mt-7 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-9 text-center shadow-[var(--elevation-card)]">
                 <Gamepad2 size={32} className="mx-auto text-[var(--primary)]" />
-                <p className="mt-3 font-bold">Chưa có danh mục tài khoản nào.</p>
+                <p className="mt-3 font-bold">{t(lang, "gameacc.noCats")}</p>
               </div>
             )}
           </>

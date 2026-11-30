@@ -6,8 +6,10 @@ import { AtSign, MessageCircle, Paperclip, Plus, Search, Send, Smile, Users, X }
 import { useSession } from "../components/useSession";
 import LoginGate from "../components/LoginGate";
 import { useToast } from "../components/Toast";
+import { t, useLang } from "../components/language";
 
 export default function MessagesPage() {
+  const lang = useLang();
   const { loggedIn } = useSession();
   const { toast } = useToast();
   const [draft, setDraft] = useState("");
@@ -17,7 +19,7 @@ export default function MessagesPage() {
   const send = () => {
     if (!draft.trim()) return;
     setDraft("");
-    toast("Tính năng chat đang được chuẩn bị", { kind: "info", message: "Kênh chat cộng đồng sẽ mở trong thời gian tới." });
+    toast(t(lang, "msg.chatSoonTitle"), { kind: "info", message: t(lang, "msg.chatSoonBody") });
   };
 
   const showAdmin = adminQuery.trim() === "" || "gumballz admin".includes(adminQuery.trim().toLowerCase()) || "contact.gumballz@gmail.com".includes(adminQuery.trim().toLowerCase());
@@ -25,8 +27,8 @@ export default function MessagesPage() {
   return (
     <main className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6">
       <div className="flex flex-col gap-4 lg:h-[calc(100dvh-11rem)] lg:min-h-[560px] lg:flex-row">
-        <aside aria-label="Danh sách kênh" className="chocode-card flex w-full shrink-0 flex-col p-4 lg:w-[380px]">
-          <h1 className="text-lg font-black text-[var(--foreground)]">Tin nhắn</h1>
+        <aside aria-label={t(lang, "msg.channelListLabel")} className="chocode-card flex w-full shrink-0 flex-col p-4 lg:w-[380px]">
+          <h1 className="text-lg font-black text-[var(--foreground)]">{t(lang, "msg.title")}</h1>
           <button
             type="button"
             onClick={() => setView("channel")}
@@ -38,44 +40,44 @@ export default function MessagesPage() {
             </span>
             <span className="min-w-0">
               <span className="flex items-center gap-2 text-sm font-black text-[var(--foreground)]">
-                Kênh chung cộng đồng
+                {t(lang, "msg.channelName")}
                 <span className="inline-flex items-center gap-1 rounded-full bg-red-500 px-2 py-0.5 text-[10px] font-black uppercase text-white">
                   <span className="size-1.5 rounded-full bg-white" /> Live
                 </span>
               </span>
-              <span className="mt-0.5 block truncate text-xs text-[var(--muted)]">Trò chuyện cùng cộng đồng GumballZ</span>
+              <span className="mt-0.5 block truncate text-xs text-[var(--muted)]">{t(lang, "msg.channelDesc")}</span>
             </span>
           </button>
 
           <div className="mt-6 flex items-center justify-between">
-            <h2 className="text-xs font-black uppercase tracking-wider text-[var(--muted)]">Tin nhắn riêng</h2>
+            <h2 className="text-xs font-black uppercase tracking-wider text-[var(--muted)]">{t(lang, "msg.dmTitle")}</h2>
             <button
               type="button"
               onClick={() => setView("admin")}
               className="inline-flex h-8 items-center gap-1 rounded-full border border-[var(--border-strong)] px-3 text-xs font-bold text-[var(--foreground)] hover:border-[var(--primary)]"
             >
-              <Plus size={14} /> Nhắn Admin
+              <Plus size={14} /> {t(lang, "msg.messageAdmin")}
             </button>
           </div>
-          <p className="mt-3 text-sm text-[var(--muted)]">Chưa có tin nhắn riêng nào.</p>
+          <p className="mt-3 text-sm text-[var(--muted)]">{t(lang, "msg.noDm")}</p>
           <div className="mt-auto pt-6">
             <Link href="/contact" className="inline-flex items-center gap-2 text-sm font-bold text-[var(--primary)] hover:underline">
-              <MessageCircle size={16} /> Liên hệ hỗ trợ
+              <MessageCircle size={16} /> {t(lang, "msg.contactSupport")}
             </Link>
           </div>
         </aside>
 
         {view === "admin" && (
-          <section aria-label="Nhắn tin riêng cho Ban Quản Trị" className="chocode-card flex min-h-[560px] flex-1 flex-col overflow-hidden lg:min-h-0">
+          <section aria-label={t(lang, "msg.dmAdminTitle")} className="chocode-card flex min-h-[560px] flex-1 flex-col overflow-hidden lg:min-h-0">
             <header className="flex items-center gap-3 border-b border-[var(--border-strong)] p-4">
               <div className="min-w-0 flex-1">
-                <h2 className="text-sm font-black text-[var(--foreground)]">Nhắn tin riêng cho Ban Quản Trị</h2>
-                <p className="truncate text-xs text-[var(--muted)]">Tìm admin theo tên hoặc email để bắt đầu trò chuyện riêng</p>
+                <h2 className="text-sm font-black text-[var(--foreground)]">{t(lang, "msg.dmAdminTitle")}</h2>
+                <p className="truncate text-xs text-[var(--muted)]">{t(lang, "msg.dmAdminSub")}</p>
               </div>
               <button
                 type="button"
                 onClick={() => setView("empty")}
-                aria-label="Đóng bảng nhắn Admin"
+                aria-label={t(lang, "msg.closeDmPanel")}
                 className="grid size-9 shrink-0 place-items-center rounded-xl border border-[var(--border-strong)] text-[var(--muted)] hover:bg-[var(--button-hover)] hover:text-[var(--foreground)]"
               >
                 <X size={17} />
@@ -83,13 +85,13 @@ export default function MessagesPage() {
             </header>
             <div className="p-4">
               <label className="relative block">
-                <span className="sr-only">Tìm theo tên hoặc email</span>
+                <span className="sr-only">{t(lang, "msg.searchAdminLabel")}</span>
                 <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--muted)]" />
                 <input
                   value={adminQuery}
                   onChange={(e) => setAdminQuery(e.target.value)}
                   type="search"
-                  placeholder="Tìm theo tên hoặc email…"
+                  placeholder={t(lang, "msg.searchAdminPlaceholder")}
                   className="h-11 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--background)] pl-10 pr-3 text-sm text-[var(--foreground)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--primary)]"
                 />
               </label>
@@ -102,50 +104,50 @@ export default function MessagesPage() {
                   </span>
                   <button
                     type="button"
-                    onClick={() => toast("Nhắn riêng sắp mở", { kind: "info", message: "Tính năng nhắn riêng cho admin đang được chuẩn bị." })}
+                    onClick={() => toast(t(lang, "msg.dmSoonTitle"), { kind: "info", message: t(lang, "msg.dmSoonBody") })}
                     className="neo-button h-9 shrink-0 !px-3 !text-xs"
                   >
-                    Nhắn riêng
+                    {t(lang, "msg.dmButton")}
                   </button>
                 </div>
               ) : (
-                <p className="mt-4 text-sm text-[var(--muted)]">Không tìm thấy admin phù hợp.</p>
+                <p className="mt-4 text-sm text-[var(--muted)]">{t(lang, "msg.noAdminFound")}</p>
               )}
             </div>
           </section>
         )}
 
         {view === "empty" && (
-          <section aria-label="Chưa chọn cuộc trò chuyện" className="chocode-card flex min-h-[560px] flex-1 flex-col items-center justify-center gap-2 p-6 text-center lg:min-h-0">
+          <section aria-label={t(lang, "msg.noChatLabel")} className="chocode-card flex min-h-[560px] flex-1 flex-col items-center justify-center gap-2 p-6 text-center lg:min-h-0">
             <span className="grid size-14 place-items-center rounded-2xl bg-[var(--primary-light)] text-[var(--primary)]">
               <MessageCircle size={26} />
             </span>
-            <p className="text-sm font-bold text-[var(--foreground)]">Chọn một cuộc trò chuyện ở cột bên trái.</p>
-            <p className="max-w-sm text-xs leading-5 text-[var(--muted)]">Chọn kênh chung cộng đồng hoặc nhắn riêng cho admin để bắt đầu trò chuyện.</p>
+            <p className="text-sm font-bold text-[var(--foreground)]">{t(lang, "msg.pickChat")}</p>
+            <p className="max-w-sm text-xs leading-5 text-[var(--muted)]">{t(lang, "msg.pickChatSub")}</p>
           </section>
         )}
 
         {view === "channel" && (
-        <section aria-label="Khung chat cộng đồng" className="chocode-card flex min-h-[560px] flex-1 flex-col overflow-hidden lg:min-h-0">
+        <section aria-label={t(lang, "msg.chatFrameLabel")} className="chocode-card flex min-h-[560px] flex-1 flex-col overflow-hidden lg:min-h-0">
           <header className="flex items-center gap-3 border-b border-[var(--border-strong)] p-4">
             <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--primary)] text-white">
               <Users size={19} />
             </span>
             <div className="min-w-0 flex-1">
               <h2 className="flex items-center gap-2 text-sm font-black text-[var(--foreground)]">
-                Kênh chung cộng đồng
+                {t(lang, "msg.channelName")}
                 <span className="inline-flex items-center gap-1 rounded-full bg-red-500 px-2 py-0.5 text-[10px] font-black uppercase text-white">
                   <span className="size-1.5 rounded-full bg-white" /> Live
                 </span>
               </h2>
-              <p className="truncate text-xs text-[var(--muted)]">Trò chuyện cùng cộng đồng GumballZ</p>
+              <p className="truncate text-xs text-[var(--muted)]">{t(lang, "msg.channelDesc")}</p>
             </div>
             <button
               type="button"
-              onClick={() => toast("Danh sách thành viên sắp mở", { kind: "info", message: "Chưa có thành viên nào đang trực tuyến." })}
+              onClick={() => toast(t(lang, "msg.membersSoonTitle"), { kind: "info", message: t(lang, "msg.membersSoonBody") })}
               className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-[var(--border-strong)] px-3 text-xs font-bold text-[var(--foreground)] hover:border-[var(--primary)]"
             >
-              <Users size={15} /> Xem thành viên
+              <Users size={15} /> {t(lang, "msg.viewMembers")}
             </button>
           </header>
 
@@ -153,9 +155,9 @@ export default function MessagesPage() {
             <span className="grid size-14 place-items-center rounded-2xl bg-[var(--primary-light)] text-[var(--primary)]">
               <MessageCircle size={26} />
             </span>
-            <p className="text-sm font-bold text-[var(--foreground)]">Chưa có tin nhắn nào trong kênh chung.</p>
+            <p className="text-sm font-bold text-[var(--foreground)]">{t(lang, "msg.noChannelMsgs")}</p>
             <p className="max-w-sm text-xs leading-5 text-[var(--muted)]">
-              Hãy là người đầu tiên chào cộng đồng GumballZ. Tin nhắn lịch sự, không spam, không chia sẻ thông tin nhạy cảm.
+              {t(lang, "msg.channelEmptyHint")}
             </p>
           </div>
 
@@ -164,16 +166,16 @@ export default function MessagesPage() {
               <LoginGate
                 variant="inline"
                 icon={MessageCircle}
-                title="Đăng nhập để chat"
-                description="Tham gia kênh chung, nhắn riêng với Admin và cộng đồng GumballZ."
+                title={t(lang, "msg.loginTitle")}
+                description={t(lang, "msg.loginDesc")}
                 next="/messages"
               />
             ) : (
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  aria-label="Đính kèm"
-                  onClick={() => toast("Đính kèm sắp mở", { kind: "info", message: "Tính năng đính kèm đang được chuẩn bị." })}
+                  aria-label={t(lang, "msg.attachLabel")}
+                  onClick={() => toast(t(lang, "msg.attachSoonTitle"), { kind: "info", message: t(lang, "msg.attachSoonBody") })}
                   className="grid size-10 shrink-0 place-items-center rounded-xl text-[var(--muted)] hover:bg-[var(--primary-light)] hover:text-[var(--primary)]"
                 >
                   <Paperclip size={18} />
@@ -183,22 +185,22 @@ export default function MessagesPage() {
                   onChange={(e) => setDraft(e.target.value)}
                   onKeyDown={(e) => { if (e.key === "Enter") send(); }}
                   type="text"
-                  placeholder="Nhắn tin…"
-                  aria-label="Nhắn tin"
+                  placeholder={t(lang, "msg.messagePlaceholder")}
+                  aria-label={t(lang, "msg.messageLabel")}
                   className="h-11 min-w-0 flex-1 rounded-xl border border-[var(--border-strong)] bg-[var(--background)] px-3.5 text-sm text-[var(--foreground)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--primary)]"
                 />
                 <button
                   type="button"
-                  aria-label="Nhắc đến ai đó"
-                  onClick={() => toast("Nhắc đến sắp mở", { kind: "info", message: "Tính năng nhắc đến đang được chuẩn bị." })}
+                  aria-label={t(lang, "msg.mentionLabel")}
+                  onClick={() => toast(t(lang, "msg.mentionSoonTitle"), { kind: "info", message: t(lang, "msg.mentionSoonBody") })}
                   className="grid size-10 shrink-0 place-items-center rounded-xl text-[var(--muted)] hover:bg-[var(--primary-light)] hover:text-[var(--primary)]"
                 >
                   <AtSign size={18} />
                 </button>
                 <button
                   type="button"
-                  aria-label="Biểu cảm"
-                  onClick={() => toast("Biểu cảm sắp mở", { kind: "info", message: "Tính năng biểu cảm đang được chuẩn bị." })}
+                  aria-label={t(lang, "msg.emojiLabel")}
+                  onClick={() => toast(t(lang, "msg.emojiSoonTitle"), { kind: "info", message: t(lang, "msg.emojiSoonBody") })}
                   className="grid size-10 shrink-0 place-items-center rounded-xl text-[var(--muted)] hover:bg-[var(--primary-light)] hover:text-[var(--primary)]"
                 >
                   <Smile size={18} />
@@ -207,7 +209,7 @@ export default function MessagesPage() {
                   type="button"
                   onClick={send}
                   disabled={!draft.trim()}
-                  aria-label="Gửi tin nhắn"
+                  aria-label={t(lang, "msg.sendLabel")}
                   className="neo-button h-11 w-11 shrink-0 justify-center !px-0 disabled:opacity-40"
                 >
                   <Send size={17} />

@@ -5,17 +5,12 @@ import { Bot, MessageSquarePlus, PanelLeft, Send, Trash2 } from "lucide-react";
 import { useSession } from "../components/useSession";
 import LoginGate from "../components/LoginGate";
 import { useToast } from "../components/Toast";
+import { t, useLang } from "../components/language";
 
-const SUGGESTIONS = [
-  "Mua tool như thế nào?",
-  "Key của tôi còn hạn không?",
-  "Nạp Coiz bằng cách nào?",
-  "Tài khoản game có những loại nào?",
-  "Kiểm tra đơn hàng ở đâu?",
-  "Liên hệ hỗ trợ",
-];
+const SUGGESTIONS = ["asst.sugBuy", "asst.sugKey", "asst.sugCoiz", "asst.sugAccounts", "asst.sugOrders", "asst.sugContact"];
 
 export default function AssistantPage() {
+  const lang = useLang();
   const { loggedIn } = useSession();
   const { toast } = useToast();
   const [input, setInput] = useState("");
@@ -24,17 +19,17 @@ export default function AssistantPage() {
   const send = () => {
     if (!loggedIn || !input.trim()) return;
     setInput("");
-    toast("Trợ lý AI sắp ra mắt", { kind: "info", message: "Trợ lý AI đang được chuẩn bị để trả lời câu hỏi của bạn." });
+    toast(t(lang, "asst.comingTitle"), { kind: "info", message: t(lang, "asst.comingBody") });
   };
 
   return (
     <main className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6">
-      <section aria-label="Trợ lý AI GumballZ" className="chocode-card flex h-[calc(100dvh-11rem)] min-h-[560px] flex-col overflow-hidden">
+      <section aria-label={t(lang, "asst.pageLabel")} className="chocode-card flex h-[calc(100dvh-11rem)] min-h-[560px] flex-col overflow-hidden">
         <header className="flex items-center gap-2 border-b border-[var(--border-strong)] p-3 sm:p-4">
           <button
             type="button"
             onClick={() => setShowHistory((v) => !v)}
-            aria-label="Hiện danh sách trò chuyện"
+            aria-label={t(lang, "asst.showHistoryLabel")}
             aria-pressed={showHistory}
             className="grid size-10 shrink-0 place-items-center rounded-xl text-[var(--muted)] hover:bg-[var(--primary-light)] hover:text-[var(--primary)]"
           >
@@ -44,29 +39,29 @@ export default function AssistantPage() {
             <Bot size={20} />
           </span>
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-sm font-black text-[var(--foreground)] sm:text-base">Trợ lý AI GumballZ</h1>
-            <p className="truncate text-xs text-[var(--muted)]">Hỏi về tool, key, Coiz và đơn hàng</p>
+            <h1 className="truncate text-sm font-black text-[var(--foreground)] sm:text-base">{t(lang, "asst.title")}</h1>
+            <p className="truncate text-xs text-[var(--muted)]">{t(lang, "asst.subtitle")}</p>
           </div>
           <button
             type="button"
             onClick={() => setInput("")}
             className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-[var(--border-strong)] px-3 text-xs font-bold text-[var(--foreground)] hover:border-[var(--primary)]"
           >
-            <Trash2 size={14} /> Xóa chat
+            <Trash2 size={14} /> {t(lang, "asst.clearChat")}
           </button>
         </header>
 
         <div className="flex min-h-0 flex-1">
           {showHistory && (
-            <aside aria-label="Danh sách trò chuyện" className="flex w-64 shrink-0 flex-col border-r border-[var(--border-strong)] p-3">
+            <aside aria-label={t(lang, "asst.historyLabel")} className="flex w-64 shrink-0 flex-col border-r border-[var(--border-strong)] p-3">
               <button
                 type="button"
-                onClick={() => { setInput(""); toast("Đoạn chat mới", { kind: "info", message: "Trợ lý AI sắp ra mắt." }); }}
+                onClick={() => { setInput(""); toast(t(lang, "asst.newChatTitle"), { kind: "info", message: t(lang, "asst.newChatBody") }); }}
                 className="neo-button h-10 justify-center !text-xs"
               >
-                <MessageSquarePlus size={16} /> Đoạn chat mới
+                <MessageSquarePlus size={16} /> {t(lang, "asst.newChat")}
               </button>
-              <p className="mt-4 text-sm text-[var(--muted)]">Chưa có cuộc trò chuyện nào.</p>
+              <p className="mt-4 text-sm text-[var(--muted)]">{t(lang, "asst.noChats")}</p>
             </aside>
           )}
 
@@ -74,19 +69,19 @@ export default function AssistantPage() {
             <span className="grid size-20 place-items-center rounded-3xl bg-[var(--primary)] text-white shadow-[var(--elevation-card)]">
               <Bot size={40} />
             </span>
-            <h2 className="text-xl font-black text-[var(--foreground)]">Xin chào! Mình là trợ lý GumballZ.</h2>
+            <h2 className="text-xl font-black text-[var(--foreground)]">{t(lang, "asst.greeting")}</h2>
             <p className="max-w-md text-sm leading-6 text-[var(--muted)]">
-              Hỏi mình về cách mua tool, kiểm tra key, nạp Coiz hay theo dõi đơn hàng — hoặc chọn một gợi ý bên dưới.
+              {t(lang, "asst.greetingSub")}
             </p>
             <div className="mt-2 flex max-w-2xl flex-wrap justify-center gap-2">
               {SUGGESTIONS.map((s) => (
                 <button
                   key={s}
                   type="button"
-                  onClick={() => setInput(s)}
+                  onClick={() => setInput(t(lang, s))}
                   className="rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 py-2 text-xs font-bold text-[var(--foreground)] hover:border-[var(--primary)] hover:text-[var(--primary)]"
                 >
-                  {s}
+                  {t(lang, s)}
                 </button>
               ))}
             </div>
@@ -98,8 +93,8 @@ export default function AssistantPage() {
             <LoginGate
               variant="inline"
               icon={Bot}
-              title="Trò chuyện với trợ lý AI"
-              description="Đăng nhập để hỏi đáp và nhận gợi ý từ trợ lý AI Cody."
+              title={t(lang, "asst.loginTitle")}
+              description={t(lang, "asst.loginDesc")}
               next="/assistant"
             />
           ) : (
@@ -109,15 +104,15 @@ export default function AssistantPage() {
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => { if (e.key === "Enter") send(); }}
                 type="text"
-                placeholder="Hỏi trợ lý AI…"
-                aria-label="Hỏi trợ lý AI"
+                placeholder={t(lang, "asst.askPlaceholder")}
+                aria-label={t(lang, "asst.askLabel")}
                 className="h-11 min-w-0 flex-1 rounded-xl border border-[var(--border-strong)] bg-[var(--background)] px-3.5 text-sm text-[var(--foreground)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--primary)]"
               />
               <button
                 type="button"
                 onClick={send}
                 disabled={!input.trim()}
-                aria-label="Gửi câu hỏi"
+                aria-label={t(lang, "asst.sendLabel")}
                 className="neo-button h-11 w-11 shrink-0 justify-center !px-0 disabled:opacity-40"
               >
                 <Send size={17} />

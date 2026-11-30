@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Download, HardDrive, Tag, Package, LockKeyhole } from "lucide-react";
+import { useLang, t } from "@/app/components/language";
 
 interface DownloadItem {
   id: number;
@@ -14,6 +15,7 @@ interface DownloadItem {
 }
 
 export default function DownloadsPage() {
+  const lang = useLang();
   const [items, setItems] = useState<DownloadItem[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -34,32 +36,32 @@ export default function DownloadsPage() {
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-orange-100 border-[3px] border-slate-900 rounded-full shadow-[3px_3px_0px_0px_#1E293B] font-bold text-sm"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-orange-100 border border-[var(--border-strong)] rounded-full shadow-[var(--elevation-card)] font-bold text-sm"
             >
               <Package className="w-4 h-4 text-orange-600" />
-              <span className="text-slate-900">Download Center</span>
+              <span className="text-[var(--foreground)]">Download Center</span>
             </motion.div>
 
-            <h1 className="text-4xl md:text-5xl font-black text-slate-900 mb-4">
-              Trung tâm <span className="text-cyan-500">Tải Xuống</span>
+            <h1 className="text-4xl md:text-5xl font-black text-[var(--foreground)] mb-4">
+              {t(lang,"downloads.titleA")} <span className="text-[var(--primary)]">{t(lang,"downloads.titleB")}</span>
             </h1>
             <p className="text-[var(--muted)] text-lg max-w-2xl mx-auto font-medium">
-              Cập nhật các phiên bản Mod Menu, Tools và Bot mới nhất.
+              {t(lang,"downloads.subtitle")}
             </p>
          </div>
 
          {loading ? (
            <div className="text-center">
               <div className="clay-card inline-flex items-center gap-3 px-8 py-4">
-                <div className="w-6 h-6 border-4 border-cyan-500 border-t-transparent rounded-full animate-spin"></div>
-                <span className="text-[var(--muted)] font-bold">Đang tải danh sách...</span>
+                <div className="w-6 h-6 border-4 border-[var(--primary)] border-t-transparent rounded-full animate-spin"></div>
+                <span className="text-[var(--muted)] font-bold">{t(lang,"downloads.loading")}</span>
               </div>
            </div>
          ) : items.length === 0 ? (
            <div className="text-center">
               <div className="clay-card inline-block px-12 py-8">
                 <Package className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-                <p className="text-slate-400 italic font-medium">Chưa có bản tải xuống nào.</p>
+                <p className="text-[var(--muted)] italic font-medium">{t(lang,"downloads.empty")}</p>
               </div>
            </div>
          ) : (
@@ -74,14 +76,14 @@ export default function DownloadsPage() {
                  className="clay-card p-6 flex flex-col"
                >
                  <div className="flex items-start gap-4 mb-4">
-                    <div className="w-16 h-16 rounded-2xl overflow-hidden border-[3px] border-slate-900 shadow-[3px_3px_0px_0px_#1E293B] bg-[var(--secondary)] shrink-0">
+                    <div className="w-16 h-16 rounded-2xl overflow-hidden border border-[var(--border-strong)] shadow-[var(--elevation-card)] bg-[var(--secondary)] shrink-0">
                       <img src={item.image_url} alt={item.title} className="w-full h-full object-cover" />
                     </div>
                     <div className="flex-1 min-w-0">
-                        <h3 className="text-xl font-bold text-slate-900 line-clamp-1">{item.title}</h3>
+                        <h3 className="text-xl font-bold text-[var(--foreground)] line-clamp-1">{item.title}</h3>
                         <div className="flex items-center gap-2 text-xs font-bold text-[var(--muted)] mt-1 flex-wrap">
                             {item.version && (
-                                <span className="flex items-center gap-1 bg-cyan-100 text-cyan-600 px-2 py-1 rounded-lg border-2 border-cyan-300">
+                                <span className="flex items-center gap-1 bg-cyan-100 text-[var(--primary)] px-2 py-1 rounded-lg border-2 border-cyan-300">
                                     <Tag className="w-3 h-3" /> {item.version}
                                 </span>
                             )}
@@ -102,9 +104,9 @@ export default function DownloadsPage() {
                     href="/tools"
                     target="_blank" 
                     rel="noopener noreferrer"
-                    className="w-full bg-cyan-500 text-white font-bold py-3 rounded-xl border-[3px] border-slate-900 shadow-[3px_3px_0px_0px_#1E293B] hover:shadow-[2px_2px_0px_0px_#1E293B] hover:translate-x-px hover:translate-y-px flex items-center justify-center gap-2 transition-all"
+                    className="w-full bg-[var(--primary)] text-white font-bold py-3 rounded-xl border border-[var(--border-strong)] shadow-[var(--elevation-card)] hover:shadow-[var(--elevation-card)] hover:translate-x-px hover:translate-y-px flex items-center justify-center gap-2 transition-all"
                  >
-                    <Download className="w-4 h-4" /> Tải Xuống
+                    <Download className="w-4 h-4" /> {t(lang,"downloads.download")}
                  </a>
                </motion.div>
              ))}

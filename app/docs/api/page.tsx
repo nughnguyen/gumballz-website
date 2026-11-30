@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { BookOpen, Check, Copy, KeyRound, Play, Search, Send } from "lucide-react";
+import { T, t, tf, useLang } from "@/app/components/language";
 
 type Endpoint = {
   id: string;
@@ -51,10 +52,11 @@ function sampleCode(ep: Endpoint, baseUrl: string, lang: Lang): string {
 }
 
 function methodClass(method: string) {
-  return method === "POST" ? "bg-blue-500/10 text-blue-600" : "bg-emerald-500/10 text-emerald-600";
+  return method === "POST" ? "bg-[var(--primary-light)] text-[var(--primary)]" : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400";
 }
 
 function DocsContent() {
+  const uiLang = useLang();
   const [endpoints, setEndpoints] = useState<Endpoint[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [q, setQ] = useState("");
@@ -144,7 +146,7 @@ function DocsContent() {
       const full = `${baseUrl || selected.baseUrl}${selected.url}`;
       let parsedBody: unknown = undefined;
       if (selected.method === "POST") {
-        try { parsedBody = JSON.parse(body || "{}"); } catch { setTryResult("Lỗi: Request body không phải JSON hợp lệ."); setTrying(false); return; }
+        try { parsedBody = JSON.parse(body || "{}"); } catch { setTryResult(t(uiLang, "docpage.apiBadJson")); setTrying(false); return; }
       }
       const res = await fetch(full, {
         method: selected.method,
@@ -154,7 +156,7 @@ function DocsContent() {
       const text = await res.text();
       setTryResult(`HTTP ${res.status} ${res.statusText}\n${text.slice(0, 4000)}`);
     } catch (err) {
-      setTryResult(`Không gọi được API: ${err instanceof Error ? err.message : "lỗi mạng"}. Kiểm tra lại Base URL và API key.`);
+      setTryResult(tf(uiLang, "docpage.apiCallFailed", { msg: err instanceof Error ? err.message : t(uiLang, "docpage.apiNetworkError") }));
     } finally {
       setTrying(false);
     }
@@ -164,30 +166,30 @@ function DocsContent() {
     <main className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <Link href="/docs" className="inline-flex items-center gap-2 text-sm font-black underline underline-offset-4">← Tất cả tài liệu</Link>
-          <h1 className="mt-4 text-3xl font-black text-[var(--foreground)] sm:text-4xl">Tài liệu API</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--muted)]">Tài liệu &amp; chạy thử API Shopee, TikTok, Lazada, Taobao, Muse — 1.268 endpoint, mẫu code đầy đủ, thử trực tiếp trên trình duyệt.</p>
-          <p className="mt-2 text-sm font-semibold text-[var(--muted)]">Tài liệu sản phẩm: <Link href="/docs/mc" className="font-bold text-[var(--primary)] underline">Minecraft</Link> · <Link href="/docs/roblox" className="font-bold text-[var(--primary)] underline">Roblox</Link></p>
+          <Link href="/docs" className="inline-flex items-center gap-2 text-sm font-black underline underline-offset-4">{t(uiLang, "docpage.apiBack")}</Link>
+          <h1 className="mt-4 text-3xl font-black text-[var(--foreground)] sm:text-4xl">{t(uiLang, "docpage.apiTitle")}</h1>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--muted)]">{t(uiLang, "docpage.apiIntro")}</p>
+          <p className="mt-2 text-sm font-semibold text-[var(--muted)]">{t(uiLang, "docpage.apiProductDocs")}{" "}<Link href="/docs/mc" className="font-bold text-[var(--primary)] underline">Minecraft</Link> · <Link href="/docs/roblox" className="font-bold text-[var(--primary)] underline">Roblox</Link></p>
         </div>
-        <Link href="/profile" className="chocode-btn shrink-0 text-sm"><KeyRound size={16} /> Lấy API key tại Profile</Link>
+        <Link href="/profile" className="chocode-btn shrink-0 text-sm"><KeyRound size={16} /> {t(uiLang, "docpage.apiGetKey")}</Link>
       </header>
 
       <div className="mt-6 grid items-start gap-5 lg:grid-cols-[480px_minmax(0,1fr)]">
-        <section aria-label="Danh sách endpoint" className="space-y-3 lg:sticky lg:top-24">
+        <section aria-label={t(uiLang, "docpage.apiListLabel")} className="space-y-3 lg:sticky lg:top-24">
           <label className="relative block w-full">
-            <span className="sr-only">Tìm endpoint</span>
+            <span className="sr-only">{t(uiLang, "docpage.apiSearchLabel")}</span>
             <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} type="search" placeholder="Tìm endpoint..." className="chocode-field !w-full !pl-9" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} type="search" placeholder={t(uiLang, "docpage.apiSearchPlaceholder")} className="chocode-field !w-full !pl-9" />
           </label>
           <div className="grid grid-cols-2 gap-2">
-            <select value={platform} onChange={(e) => setPlatform(e.target.value)} aria-label="Nền tảng" className="chocode-field !w-full">
-              <option value="all">Tất cả nền tảng ({endpoints.length.toLocaleString("vi-VN")})</option>
+            <select value={platform} onChange={(e) => setPlatform(e.target.value)} aria-label={t(uiLang, "docpage.apiPlatformLabel")} className="chocode-field !w-full">
+              <option value="all">{tf(uiLang, "docpage.apiAllPlatforms", { n: endpoints.length.toLocaleString("vi-VN") })}</option>
               {platforms.map(([key, count]) => (
                 <option key={key} value={key}>{PLATFORM_NAMES[key] || key} ({count})</option>
               ))}
             </select>
-            <select value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Danh mục" className="chocode-field !w-full">
-              <option value="all">Tất cả danh mục</option>
+            <select value={category} onChange={(e) => setCategory(e.target.value)} aria-label={t(uiLang, "docpage.apiCategoryLabel")} className="chocode-field !w-full">
+              <option value="all">{t(uiLang, "docpage.apiAllCategories")}</option>
               {categories.map((c) => (
                 <option key={c} value={c}>{c}</option>
               ))}
@@ -195,9 +197,9 @@ function DocsContent() {
           </div>
           <div className="max-h-[62vh] overflow-y-auto rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] shadow-[var(--elevation-card)]">
             {!loaded ? (
-              <p className="animate-pulse p-4 text-sm font-semibold text-[var(--muted)]">Đang tải danh sách endpoint…</p>
+              <p className="animate-pulse p-4 text-sm font-semibold text-[var(--muted)]">{t(uiLang, "docpage.apiLoadingList")}</p>
             ) : shown.length === 0 ? (
-              <p className="p-4 text-sm font-semibold text-[var(--muted)]">Không tìm thấy endpoint nào.</p>
+              <p className="p-4 text-sm font-semibold text-[var(--muted)]">{t(uiLang, "docpage.apiNoResults")}</p>
             ) : (
               <ol className="divide-y divide-[var(--border-strong)]">
                 {shown.map((e, i) => (
@@ -217,12 +219,12 @@ function DocsContent() {
               </ol>
             )}
           </div>
-          {filtered.length > shown.length && <p className="text-xs font-semibold text-[var(--muted)]">Hiển thị {shown.length} / {filtered.length} endpoint — thu hẹp tìm kiếm để xem thêm.</p>}
+          {filtered.length > shown.length && <p className="text-xs font-semibold text-[var(--muted)]">{tf(uiLang, "docpage.apiShowing", { shown: shown.length, filtered: filtered.length })}</p>}
         </section>
 
-        <section aria-label="Chi tiết endpoint" className="min-w-0 space-y-4">
+        <section aria-label={t(uiLang, "docpage.apiDetailLabel")} className="min-w-0 space-y-4">
           {!selected ? (
-            <div className="chocode-card p-10 text-center text-sm font-semibold text-[var(--muted)]">{loaded ? "Chọn một endpoint ở danh sách bên trái." : "Đang tải…"}</div>
+            <div className="chocode-card p-10 text-center text-sm font-semibold text-[var(--muted)]">{loaded ? t(uiLang, "docpage.apiSelectPrompt") : t(uiLang, "docpage.apiLoading")}</div>
           ) : (
             <>
               <div className="chocode-card p-5 sm:p-6">
@@ -231,10 +233,10 @@ function DocsContent() {
                   <h2 className="text-xl font-black text-[var(--foreground)]">{selected.title}</h2>
                 </div>
                 <code className="mt-3 block break-all rounded-lg bg-[var(--secondary)] px-3 py-2 font-mono text-sm font-bold">{selected.url}</code>
-                <p className="mt-3 text-sm leading-6 text-[var(--muted)]">{selected.description || "Chưa có mô tả."}</p>
+                <p className="mt-3 text-sm leading-6 text-[var(--muted)]">{selected.description || t(uiLang, "docpage.apiNoDesc")}</p>
                 <p className="mt-3"><span className="rounded-full bg-[var(--primary-light)] px-2.5 py-1 text-[11px] font-black text-[var(--primary)]">{selected.category}</span> <span className="rounded-full bg-[var(--secondary)] px-2.5 py-1 text-[11px] font-black text-[var(--muted)]">{PLATFORM_NAMES[selected.platform] || selected.platform}</span></p>
                 <div className="mt-4">
-                  <label htmlFor="docs-base-url" className="text-xs font-black uppercase tracking-wide text-[var(--muted)]">Cấu hình Base URL</label>
+                  <label htmlFor="docs-base-url" className="text-xs font-black uppercase tracking-wide text-[var(--muted)]">{t(uiLang, "docpage.apiBaseUrl")}</label>
                   <input id="docs-base-url" value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} className="chocode-field mt-1.5 !w-full font-mono !text-sm" />
                   <p className="mt-2 break-all font-mono text-xs text-[var(--muted)]">{baseUrl}{selected.url}</p>
                 </div>
@@ -242,23 +244,23 @@ function DocsContent() {
 
               <div className="chocode-card overflow-hidden">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-strong)] p-4">
-                  <h3 className="flex items-center gap-2 text-sm font-black uppercase tracking-wide text-[var(--foreground)]"><BookOpen size={16} /> Mã mẫu</h3>
-                  <div className="flex flex-wrap gap-1" role="tablist" aria-label="Ngôn ngữ mẫu code">
+                  <h3 className="flex items-center gap-2 text-sm font-black uppercase tracking-wide text-[var(--foreground)]"><BookOpen size={16} /> {t(uiLang, "docpage.apiSampleCode")}</h3>
+                  <div className="flex flex-wrap gap-1" role="tablist" aria-label={t(uiLang, "docpage.apiSampleLangLabel")}>
                     {LANGS.map((l) => (
                       <button key={l} type="button" role="tab" aria-selected={lang === l} onClick={() => setLang(l)} className={`rounded-lg px-2.5 py-1.5 text-xs font-black ${lang === l ? "bg-[var(--primary)] text-white" : "bg-[var(--secondary)] text-[var(--foreground)] hover:bg-[var(--background)]"}`}>{l}</button>
                     ))}
-                    <button type="button" onClick={copy} className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-strong)] px-2.5 py-1.5 text-xs font-black hover:bg-[var(--background)]">{copied ? <Check size={13} /> : <Copy size={13} />} {copied ? "Đã chép" : "Sao chép"}</button>
+                    <button type="button" onClick={copy} className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-strong)] px-2.5 py-1.5 text-xs font-black hover:bg-[var(--background)]">{copied ? <Check size={13} /> : <Copy size={13} />} {copied ? t(uiLang, "docpage.apiCopied") : t(uiLang, "docpage.apiCopy")}</button>
                   </div>
                 </div>
-                <pre className="overflow-x-auto bg-[#0b1220] p-4 font-mono text-[13px] leading-6 text-emerald-100"><code>{code}</code></pre>
+                <pre className="overflow-x-auto bg-[#081826] p-4 font-mono text-[13px] leading-6 text-emerald-100"><code>{code}</code></pre>
               </div>
 
               <div className="chocode-card p-5 sm:p-6">
-                <h3 className="flex items-center gap-2 text-sm font-black uppercase tracking-wide text-[var(--foreground)]"><Play size={16} /> Thử nghiệm API (Try it out)</h3>
+                <h3 className="flex items-center gap-2 text-sm font-black uppercase tracking-wide text-[var(--foreground)]"><Play size={16} /> {t(uiLang, "docpage.apiTryTitle")}</h3>
                 <div className="mt-4 space-y-3">
                   <label className="block">
                     <span className="text-xs font-black uppercase tracking-wide text-[var(--muted)]">Headers — X-API-Key</span>
-                    <input value={apiKey} onChange={(e) => setApiKey(e.target.value)} placeholder="Dán API key của bạn" className="chocode-field mt-1.5 !w-full font-mono !text-sm" />
+                    <input value={apiKey} onChange={(e) => setApiKey(e.target.value)} placeholder={t(uiLang, "docpage.apiApiKeyPlaceholder")} className="chocode-field mt-1.5 !w-full font-mono !text-sm" />
                   </label>
                   {selected.method === "POST" && (
                     <label className="block">
@@ -266,8 +268,8 @@ function DocsContent() {
                       <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={4} spellCheck={false} className="chocode-field mt-1.5 !w-full font-mono !text-sm" />
                     </label>
                   )}
-                  <button type="button" onClick={tryIt} disabled={trying} className="chocode-btn text-sm disabled:opacity-50"><Send size={16} /> {trying ? "Đang gửi…" : "Gửi request"}</button>
-                  {tryResult && <pre className="max-h-80 overflow-auto whitespace-pre-wrap break-all rounded-xl bg-[#0b1220] p-4 font-mono text-xs leading-5 text-emerald-100">{tryResult}</pre>}
+                  <button type="button" onClick={tryIt} disabled={trying} className="chocode-btn text-sm disabled:opacity-50"><Send size={16} /> {trying ? t(uiLang, "docpage.apiSending") : t(uiLang, "docpage.apiSend")}</button>
+                  {tryResult && <pre className="max-h-80 overflow-auto whitespace-pre-wrap break-all rounded-xl bg-[#081826] p-4 font-mono text-xs leading-5 text-emerald-100">{tryResult}</pre>}
                 </div>
               </div>
             </>
@@ -280,7 +282,7 @@ function DocsContent() {
 
 export default function DocsPage() {
   return (
-    <Suspense fallback={<main className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6"><div className="chocode-card animate-pulse p-10">Đang tải tài liệu API…</div></main>}>
+    <Suspense fallback={<main className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6"><div className="chocode-card animate-pulse p-10"><T k="docpage.apiLoadingFallback" /></div></main>}>
       <DocsContent />
     </Suspense>
   );

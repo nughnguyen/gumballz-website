@@ -5,8 +5,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Mail } from "lucide-react";
 import { supabase } from "@/app/utils/supabaseClient";
+import { t, useLang } from "../components/language";
 
 export default function LoginPage() {
+  const lang = useLang();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -16,7 +18,7 @@ export default function LoginPage() {
     event.preventDefault(); setBusy(true); setMessage("");
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     setBusy(false);
-    if (error) { setMessage("Không thể đăng nhập. Hãy kiểm tra email và mật khẩu rồi thử lại."); return; }
+    if (error) { setMessage(t(lang, "auth.loginFailed")); return; }
     const next = new URLSearchParams(location.search).get("next");
     const destination = next ? new URL(next, location.origin) : null;
     const validNext = destination?.origin === location.origin ? destination.pathname + destination.search + destination.hash : null;
@@ -31,8 +33,8 @@ export default function LoginPage() {
         <div className="p-6">
           <div className="flex flex-col items-center text-center">
             <Image src="/logo.png" alt="GumballZ Hub" width={48} height={48} priority className="size-12 select-none" />
-            <h1 className="mt-4 text-lg font-semibold text-foreground">Đăng nhập GumballZ</h1>
-            <p className="mt-1 text-sm text-muted [text-wrap:pretty]">Đăng nhập để đặt đơn và theo dõi đơn hàng của bạn.</p>
+            <h1 className="mt-4 text-lg font-semibold text-foreground">{t(lang, "auth.loginTitle")}</h1>
+            <p className="mt-1 text-sm text-muted [text-wrap:pretty]">{t(lang, "auth.loginSub")}</p>
             {message && <p role="alert" className="mt-4 w-full rounded-xl bg-[#fef2f2] p-3 text-left text-sm text-[#c10007] dark:bg-[rgba(251,44,54,.1)] dark:text-[#ff6467]">{message}</p>}
             <form onSubmit={submit} className="mt-6 w-full space-y-4 text-left">
               <label className="block text-sm font-semibold">Email
@@ -41,16 +43,16 @@ export default function LoginPage() {
                   <input required type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[var(--muted)]" placeholder="you@example.com" />
                 </div>
               </label>
-              <label className="block text-sm font-semibold">Mật khẩu
-                <input required type="password" autoComplete="current-password" value={password} onChange={event => setPassword(event.target.value)} className="neo-field mt-2 h-12" placeholder="Nhập mật khẩu" />
+              <label className="block text-sm font-semibold">{t(lang, "auth.password")}
+                <input required type="password" autoComplete="current-password" value={password} onChange={event => setPassword(event.target.value)} className="neo-field mt-2 h-12" placeholder={t(lang, "auth.passwordPlaceholder")} />
               </label>
               <button disabled={busy} className="inline-flex h-12 w-full shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground outline-none transition-[background-color,color,transform] duration-150 hover:bg-primary-hover active:scale-[0.98] motion-reduce:transform-none disabled:pointer-events-none disabled:opacity-50">
-                {busy ? "Đang đăng nhập…" : <>Đăng nhập <ArrowRight size={17} /></>}
+                {busy ? t(lang, "auth.loggingIn") : <>{t(lang, "topbar.login")} <ArrowRight size={17} /></>}
               </button>
             </form>
             <div className="mt-6 w-full border-t border-border-strong pt-5 text-center">
-              <p className="text-sm text-muted">Bạn chưa có tài khoản?</p>
-              <Link href="/register" onClick={(event) => { const next = new URLSearchParams(window.location.search).get("next"); if (next) event.currentTarget.href = `/register?next=${encodeURIComponent(next)}`; }} className="mt-3 inline-flex h-10 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-border-strong bg-surface px-4 text-sm font-medium text-foreground outline-none transition-colors hover:bg-[var(--button-hover)]">Tạo tài khoản mới</Link>
+              <p className="text-sm text-muted">{t(lang, "auth.noAccount")}</p>
+              <Link href="/register" onClick={(event) => { const next = new URLSearchParams(window.location.search).get("next"); if (next) event.currentTarget.href = `/register?next=${encodeURIComponent(next)}`; }} className="mt-3 inline-flex h-10 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-border-strong bg-surface px-4 text-sm font-medium text-foreground outline-none transition-colors hover:bg-[var(--button-hover)]">{t(lang, "auth.createAccount")}</Link>
             </div>
           </div>
         </div>

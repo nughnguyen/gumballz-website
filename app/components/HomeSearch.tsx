@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Bot, Box, Globe, Search, Search as SearchIcon, Wrench, Zap } from "lucide-react";
 import { fetchCmsSettings, type CmsHomeAction } from "@/app/lib/cms";
-import { useLang } from "./language";
+import { useLang, t } from "./language";
 
 export type { CmsHomeAction } from "@/app/lib/cms";
 export type CmsHomeActions = { title: string; titleEn?: string; actions: CmsHomeAction[] };
@@ -111,11 +111,11 @@ export default function HomeSearch() {
         <h2 className="text-shine w-fit text-balance text-lg font-semibold">{title}</h2>
         <form role="search" onSubmit={submit} className="mt-3 flex flex-col gap-2 sm:flex-row">
           <label className="relative block min-w-0 flex-1">
-            <span className="sr-only">Tìm sản phẩm, tool, khoá học</span>
+            <span className="sr-only">{t(lang, "home.searchSr")}</span>
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" size={16} />
-            <input value={q} onChange={(e) => setQ(e.target.value)} type="search" placeholder="Tìm sản phẩm, tool, khoá học" className="h-11 w-full rounded-xl border border-border-strong bg-surface pl-10 pr-3 text-base text-foreground outline-none transition-shadow placeholder:text-muted focus:border-focus focus:ring-2 focus:ring-focus md:h-10 md:text-sm" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} type="search" placeholder={t(lang, "home.searchSr")} className="h-11 w-full rounded-xl border border-border-strong bg-surface pl-10 pr-3 text-base text-foreground outline-none transition-shadow placeholder:text-muted focus:border-focus focus:ring-2 focus:ring-focus md:h-10 md:text-sm" />
           </label>
-          <button type="submit" className="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-border-strong bg-surface px-4 text-sm font-medium text-foreground outline-none transition-colors hover:bg-button-hover md:h-10">Tìm</button>
+          <button type="submit" className="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-border-strong bg-surface px-4 text-sm font-medium text-foreground outline-none transition-colors hover:bg-button-hover md:h-10">{t(lang, "home.searchBtn")}</button>
         </form>
         {/* QUIRK CỐ TÌNH SAO CHÉP TỪ CHOCODE (quan sát thật 29/11, đã đăng nhập):
             khối "Bạn cần làm gì hôm nay?" bên họ vẫn hiện dòng mời đăng nhập +
@@ -124,8 +124,8 @@ export default function HomeSearch() {
             đăng nhập (lúc đó là quirk). Giữ y hệt cho tới khi coordinator/parent
             quyết bỏ quirk — khi đó thay bằng dòng trạng thái đơn theo phiên. */}
         <p className="mt-3 text-sm text-muted">
-          Đăng nhập để đặt đơn và theo dõi đơn hàng của bạn.{" "}
-          <Link href="/login" className="font-bold text-primary underline underline-offset-2">Đăng nhập</Link>
+          {t(lang, "home.searchLogin")}{" "}
+          <Link href="/login" className="font-bold text-primary underline underline-offset-2">{t(lang, "home.searchLoginLink")}</Link>
         </p>
         <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
           {actions.map((a, i) => {

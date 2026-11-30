@@ -3,12 +3,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Check, X } from "lucide-react";
-import { useLang } from "./language";
+import { readLang, t, useLang, type Lang } from "./language";
 
 // Port 1:1 của SystemAnnouncementModal bên Chocode (chunk 4658, module 34658),
-// chỉ đổi thương hiệu sang GumballZ. Ảnh /banners/noti_banner.webp là bản
-// GumballZ vẽ lại đúng layout ảnh gốc của Chocode (768x1024). Link cộng đồng
-// trỏ /contact (chưa có URL Telegram/Facebook thật của GumballZ) — không bịa link.
+// chỉ đổi thương hiệu sang GumballZ. Ảnh promotion: 3 ảnh mỗi ngôn ngữ
+// (/banners/promo-vi-*.webp, promo-en-*.webp, 768x1024), xoay vòng mỗi lần
+// modal hiện (key GUMBALLZ_promo_idx); ảnh cũ noti_banner.webp làm fallback.
+// Link cộng đồng trỏ /contact (chưa có URL Telegram/Facebook thật của
+// GumballZ) — không bịa link.
 // Hành vi đúng Chocode: hiện sau 1.2s, đóng thì "snooze" 120s rồi hiện lại,
 // tick "Không hiển thị lại" thì ẩn hẳn cho tới khi có thông báo mới.
 const HIDE_KEY = "GUMBALLZ_announcement_hide_forever";
@@ -16,6 +18,16 @@ const SNOOZE_KEY = "GUMBALLZ_announcement_snooze_until";
 const VERSION = "default";
 const SNOOZE_MS = 120000;
 const SHOW_DELAY_MS = 1200;
+
+// 3 ảnh promotion mỗi ngôn ngữ, xoay vòng mỗi lần modal hiện (key lưu vị trí
+// kế tiếp). Ảnh cũ noti_banner.webp giữ làm fallback khi ảnh mới lỗi tải,
+// rồi mới tới khối gradient (bản EN cũ).
+const PROMO_IMAGES: Record<Lang, string[]> = {
+  vi: ["/banners/promo-vi-1.webp", "/banners/promo-vi-2.webp", "/banners/promo-vi-3.webp"],
+  en: ["/banners/promo-en-1.webp", "/banners/promo-en-2.webp", "/banners/promo-en-3.webp"],
+};
+const LEGACY_BANNER = "/banners/noti_banner.webp";
+const PROMO_IDX_KEY = "GUMBALLZ_promo_idx";
 
 const TELEGRAM_GROUP_URL = process.env.NEXT_PUBLIC_TELEGRAM_URL || "/contact";
 const TELEGRAM_CHANNEL_URL = "/contact";
@@ -78,10 +90,10 @@ function CommunityLink({ href, icon, small, label, gradient }: { href: string; i
 
 export default function TelegramBanner() {
   const lang = useLang();
-  const isVi = lang === "vi";
   const [open, setOpen] = useState(false);
   const [dontShow, setDontShow] = useState(false);
-  const [imgFailed, setImgFailed] = useState(false);
+  const [promoIdx, setPromoIdx] = useState(0);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -90,7 +102,20 @@ export default function TelegramBanner() {
     const now = Date.now();
     const snooze = getSnoozeUntil();
     const delay = snooze && snooze > now ? snooze - now : SHOW_DELAY_MS;
-    const timer = window.setTimeout(() => setOpen(true), delay);
+    const timer = window.setTimeout(() => {
+      // Xoay vòng: lấy vị trí đã lưu, hiện ảnh đó rồi lưu vị trí kế tiếp.
+      const list = PROMO_IMAGES[readLang()];
+      let idx = 0;
+      try {
+        const raw = localStorage.getItem(PROMO_IDX_KEY);
+        const n = raw === null ? 0 : parseInt(raw, 10);
+        idx = Number.isFinite(n) ? ((n % list.length) + list.length) % list.length : 0;
+        localStorage.setItem(PROMO_IDX_KEY, String(idx + 1));
+      } catch { /* ignore */ }
+      setPromoIdx(idx);
+      setFailedSrc(null);
+      setOpen(true);
+    }, delay);
     return () => window.clearTimeout(timer);
   }, [open]);
 
@@ -136,19 +161,24 @@ export default function TelegramBanner() {
   }, [open, close]);
 
   if (!open) return null;
-  const title = isVi ? "Tham gia group và channel Telegram của GumballZ" : "Join the GumballZ Telegram group and channel";
+  const title = t(lang, "chrome.telegram.title");
+  // Ảnh đang hiện: promo theo ngôn ngữ + vị trí xoay; nếu promo lỗi tải thì
+  // dùng ảnh cũ, nếu ảnh cũ cũng lỗi thì hiện khối gradient bên dưới.
+  const promoSrc = PROMO_IMAGES[lang][promoIdx];
+  const imgSrc = failedSrc === promoSrc ? LEGACY_BANNER : promoSrc;
+  const imgFailedAll = failedSrc === LEGACY_BANNER;
   return (
     <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/60 p-3 backdrop-blur-sm sm:p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
       <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className="animate-pop-in flex max-h-[92dvh] w-full max-w-[min(92vw,450px,calc((90dvh-64px)*0.75))] flex-col overflow-hidden rounded-2xl border border-border-strong bg-surface p-2.5 shadow-modal outline-none sm:p-3">
         <div className="relative w-full flex-1 overflow-hidden rounded-xl border border-blue-500/30 bg-[#06338d] shadow-md ring-1 ring-inset ring-white/20 dark:border-sky-400/30">
-          {isVi && !imgFailed ? (
-            <img src="/banners/noti_banner.webp" alt={title} decoding="async" onError={() => setImgFailed(true)} className="block h-full w-full select-none object-cover" />
+          {!imgFailedAll ? (
+            <img key={imgSrc} src={imgSrc} alt={title} decoding="async" onError={() => setFailedSrc(imgSrc)} className="block h-full w-full select-none object-cover" />
           ) : (
             <div className="flex min-h-[340px] flex-col justify-between bg-gradient-to-br from-[#062a78] via-[#0a3ca8] to-[#04194d] p-6 pb-20 text-white">
               <div>
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-300/30 bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-sky-200">Official Community • 24/7 Support</span>
-                <h3 className="mt-4 text-xl font-bold leading-snug text-white">{isVi ? "Tham gia cộng đồng chính thức của GumballZ" : "Join the Official GumballZ Community"}</h3>
-                <p className="mt-2.5 text-sm leading-relaxed text-sky-100/85">{isVi ? "Theo dõi API mới, khuyến mãi và hỗ trợ kỹ thuật trực tiếp qua Telegram & Facebook." : "Follow API releases, uptime updates, marketplace deals, and get direct engineering support via Telegram & Facebook."}</p>
+                <h3 className="mt-4 text-xl font-bold leading-snug text-white">{t(lang, "chrome.telegram.joinCommunity")}</h3>
+                <p className="mt-2.5 text-sm leading-relaxed text-sky-100/85">{t(lang, "chrome.telegram.follow")}</p>
               </div>
               <div className="mt-5 grid grid-cols-2 gap-2 text-xs text-sky-100/90">
                 <div className="rounded-xl border border-white/15 bg-white/10 px-3 py-2"><b className="block text-white">Instant API &amp; Vault</b><span>Auto activation 24/7</span></div>
@@ -157,14 +187,14 @@ export default function TelegramBanner() {
             </div>
           )}
           <div className="pointer-events-none absolute inset-0 rounded-xl ring-1 ring-inset ring-white/20" />
-          <button type="button" onClick={(e) => { e.stopPropagation(); close(); }} aria-label={isVi ? "Đóng thông báo" : "Close notification"} className="absolute right-2.5 top-2.5 z-20 grid size-8 cursor-pointer place-items-center rounded-full border border-white/25 bg-[#07112b]/75 text-white/90 shadow-lg backdrop-blur-md outline-none transition-all hover:scale-105 hover:border-white/50 hover:bg-[#07112b] hover:text-white">
+          <button type="button" onClick={(e) => { e.stopPropagation(); close(); }} aria-label={t(lang, "chrome.common.closeNotification")} className="absolute right-2.5 top-2.5 z-20 grid size-8 cursor-pointer place-items-center rounded-full border border-white/25 bg-[#07112b]/75 text-white/90 shadow-lg backdrop-blur-md outline-none transition-all hover:scale-105 hover:border-white/50 hover:bg-[#07112b] hover:text-white">
             <X className="size-4" aria-hidden="true" />
           </button>
           <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-[#03091f]/80 via-[#03091f]/35 to-transparent p-2 pt-8 sm:p-3 sm:pt-10">
             <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
               <CommunityLink href={TELEGRAM_GROUP_URL} icon={<TelegramIcon />} small="Telegram" label="Group" gradient="from-[#38bdf8] to-[#0284c7]" />
               <CommunityLink href={TELEGRAM_CHANNEL_URL} icon={<MegaphoneIcon />} small="Telegram" label="Channel" gradient="from-[#60a5fa] to-[#2563eb]" />
-              <CommunityLink href={FACEBOOK_GROUP_URL} icon={<FacebookIcon />} small="Facebook" label={isVi ? "Group FB" : "FB Group"} gradient="from-[#3b82f6] to-[#1877F2]" />
+              <CommunityLink href={FACEBOOK_GROUP_URL} icon={<FacebookIcon />} small="Facebook" label={t(lang, "chrome.telegram.fbGroup")} gradient="from-[#3b82f6] to-[#1877F2]" />
             </div>
           </div>
         </div>
@@ -175,10 +205,10 @@ export default function TelegramBanner() {
               <span className="size-4.5 rounded-md border border-border-strong bg-background transition-colors group-hover:border-primary/60 peer-checked:border-primary peer-checked:bg-primary peer-focus-visible:ring-2 peer-focus-visible:ring-focus" />
               <Check className="pointer-events-none absolute size-3 text-white opacity-0 transition-opacity peer-checked:opacity-100" strokeWidth={3} aria-hidden="true" />
             </span>
-            <span className="truncate">{isVi ? "Không hiển thị lại" : "Don’t show again"}</span>
+            <span className="truncate">{t(lang, "chrome.common.dontShowAgain")}</span>
           </label>
           <button type="button" onClick={close} className="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-border-strong bg-surface px-4 text-xs font-medium text-foreground outline-none transition-[background-color,color,transform] duration-150 hover:bg-button-hover active:scale-[0.98] motion-reduce:transform-none sm:text-sm">
-            {isVi ? "Đóng lại" : "Dismiss"}
+            {t(lang, "chrome.common.dismiss")}
           </button>
         </div>
       </div>

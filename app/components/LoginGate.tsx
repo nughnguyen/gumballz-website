@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import { Check, LogIn, UserPlus, type LucideIcon } from "lucide-react";
+import { t, useLang } from "./language";
 
 export type LoginGateProps = {
   /** Icon minh họa cho trang (vd Wallet, Package, MessageCircle). */
@@ -25,6 +28,7 @@ export type LoginGateProps = {
  * Giữ nguyên ?next= redirect sang /login và /register.
  */
 export default function LoginGate({ icon: Icon, title, description, next, benefits, variant = "page", stacked = false }: LoginGateProps) {
+  const lang = useLang();
   const loginHref = `/login?next=${encodeURIComponent(next)}`;
   const registerHref = `/register?next=${encodeURIComponent(next)}`;
 
@@ -40,10 +44,10 @@ export default function LoginGate({ icon: Icon, title, description, next, benefi
         </div>
         <div className="flex shrink-0 flex-wrap gap-2">
           <Link href={loginHref} className="chocode-btn fx-press">
-            <LogIn size={15} /> Đăng nhập
+            <LogIn size={15} /> {t(lang, "chrome.loginGate.login")}
           </Link>
           <Link href={registerHref} className="chocode-btn-secondary fx-press">
-            <UserPlus size={15} /> Đăng ký
+            <UserPlus size={15} /> {t(lang, "chrome.loginGate.register")}
           </Link>
         </div>
       </div>
@@ -51,7 +55,7 @@ export default function LoginGate({ icon: Icon, title, description, next, benefi
   }
 
   return (
-    <section aria-label="Cần đăng nhập" className="hero-slide-in mx-auto w-full max-w-xl">
+    <section aria-label={t(lang, "chrome.loginGate.needLogin")} className="hero-slide-in mx-auto w-full max-w-xl">
       <div className="relative overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] shadow-[var(--elevation-card)]">
         {/* Art đầu thẻ: nền trời sao + sao băng, icon gradient nổi giữa. */}
         <div className="night-sky fx-bg-stars relative flex flex-col items-center px-6 pb-10 pt-9 text-center">
@@ -63,7 +67,7 @@ export default function LoginGate({ icon: Icon, title, description, next, benefi
             <Icon size={30} />
           </span>
           <span className="mt-4 rounded-full bg-[var(--surface)] px-3 py-1 text-[11px] font-black uppercase tracking-widest text-[var(--muted)] ring-1 ring-[var(--border-strong)]">
-            Cần đăng nhập
+            {t(lang, "chrome.loginGate.needLogin")}
           </span>
         </div>
         <div className="px-6 pb-7 pt-6 text-center sm:px-8">
@@ -83,10 +87,10 @@ export default function LoginGate({ icon: Icon, title, description, next, benefi
           )}
           <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
             <Link href={loginHref} className="chocode-btn fx-press fx-shine justify-center">
-              <LogIn size={16} /> Đăng nhập ngay
+              <LogIn size={16} /> {t(lang, "chrome.loginGate.loginNow")}
             </Link>
             <Link href={registerHref} className="chocode-btn-secondary fx-press justify-center">
-              <UserPlus size={16} /> Đăng ký tài khoản
+              <UserPlus size={16} /> {t(lang, "chrome.loginGate.registerAccount")}
             </Link>
           </div>
         </div>

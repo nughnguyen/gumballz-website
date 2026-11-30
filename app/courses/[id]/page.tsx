@@ -12,6 +12,7 @@ import {
   Play,
 } from "lucide-react";
 import { COURSES } from "../../lib/chocode/course";
+import { t, tf, useLang } from "../../components/language";
 
 // Thẻ gốc Chocode (/courses/[id], chunk page-ed6e4be452aeb05c):
 // rounded-2xl bg-surface shadow-card ring-1 ring-card.
@@ -73,6 +74,7 @@ function LessonVideo({ videoUrl, title }: { videoUrl: string; title: string }) {
 }
 
 export default function CourseDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const lang = useLang();
   const [courseId, setCourseId] = useState<string | null>(null);
   const [lessonIndex, setLessonIndex] = useState(0);
   const [done, setDone] = useState<Record<number, boolean>>({});
@@ -104,7 +106,7 @@ export default function CourseDetailPage({ params }: { params: Promise<{ id: str
   if (courseId === null) {
     return (
       <main className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6">
-        <div className="flex flex-col gap-6" role="status" aria-label="Đang tải">
+        <div className="flex flex-col gap-6" role="status" aria-label={t(lang, "course.loadingLabel")}>
           <div>
             <div className="h-4 w-36 animate-pulse rounded-lg bg-skeleton" />
             <div className="mt-3 h-6 w-2/3 animate-pulse rounded-lg bg-skeleton" />
@@ -135,9 +137,9 @@ export default function CourseDetailPage({ params }: { params: Promise<{ id: str
     return (
       <main className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6">
         <div className={`${CARD} mx-auto flex w-full max-w-md flex-col items-center gap-3 p-6 text-center`}>
-          <p className="text-sm text-muted">Không tìm thấy khoá học.</p>
+          <p className="text-sm text-muted">{t(lang, "course.notFound")}</p>
           <Link href="/courses" className="chocode-btn-secondary">
-            Quay lại Thư viện
+            {t(lang, "course.backToLibrary")}
           </Link>
         </div>
       </main>
@@ -152,13 +154,13 @@ export default function CourseDetailPage({ params }: { params: Promise<{ id: str
             href="/courses"
             className="inline-flex h-8 items-center gap-1.5 text-sm font-medium text-muted outline-none transition-colors hover:text-foreground"
           >
-            <ArrowLeft size={16} aria-hidden="true" /> Quay lại Thư viện
+            <ArrowLeft size={16} aria-hidden="true" /> {t(lang, "course.backToLibrary")}
           </Link>
           <h1 className="mt-1 break-words text-xl font-semibold text-foreground [text-wrap:pretty]">
             {course.title}
           </h1>
           <p className="mt-1 text-sm tabular-nums text-muted">
-            {flat.length || course.sessionsCount} bài học · {course.estimatedDuration}
+            {tf(lang, "course.meta", { n: flat.length || course.sessionsCount, duration: course.estimatedDuration })}
           </p>
         </div>
 
@@ -176,7 +178,7 @@ export default function CourseDetailPage({ params }: { params: Promise<{ id: str
                   ) : (
                     <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-4 text-center text-muted">
                       <Play className="size-6" aria-hidden="true" />
-                      <p className="text-sm">Bài học này không có video hướng dẫn</p>
+                      <p className="text-sm">{t(lang, "course.noVideo")}</p>
                     </div>
                   )}
                 </div>
@@ -189,7 +191,7 @@ export default function CourseDetailPage({ params }: { params: Promise<{ id: str
                       {current.title}
                     </h2>
                     <div className="mt-1 flex flex-wrap items-center gap-2 empty:hidden">
-                      <span className={CHIP_SUCCESS}>Xem thử</span>
+                      <span className={CHIP_SUCCESS}>{t(lang, "course.preview")}</span>
                     </div>
                   </div>
                   <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
@@ -199,7 +201,7 @@ export default function CourseDetailPage({ params }: { params: Promise<{ id: str
                         onClick={() => setLessonIndex(lessonIndex + 1)}
                         className="inline-flex h-11 w-full shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground outline-none transition-colors hover:bg-primary-hover active:scale-[0.98] sm:w-auto md:h-10"
                       >
-                        Bài tiếp theo
+                        {t(lang, "course.nextLesson")}
                       </button>
                     )}
                     <button
@@ -214,11 +216,10 @@ export default function CourseDetailPage({ params }: { params: Promise<{ id: str
                     >
                       {isDone ? (
                         <>
-                          <Check className="size-4 text-success" aria-hidden="true" /> Đã hoàn
-                          thành
+                          <Check className="size-4 text-success" aria-hidden="true" /> {t(lang, "course.completed")}
                         </>
                       ) : (
-                        "Đánh dấu hoàn thành"
+                        t(lang, "course.markComplete")
                       )}
                     </button>
                   </div>
@@ -229,27 +230,27 @@ export default function CourseDetailPage({ params }: { params: Promise<{ id: str
                     <div className={`${CARD} min-w-0 p-4 sm:p-5`}>
                       <h3 className="flex items-center gap-2 text-base font-semibold text-foreground">
                         <ListChecks className="size-5 shrink-0 text-muted" aria-hidden="true" />
-                        Bài tập tự luyện
+                        {t(lang, "course.exercises")}
                       </h3>
                       <p className="mt-3 text-sm text-muted">
-                        Không có bài tập cho bài học này.
+                        {t(lang, "course.noExercises")}
                       </p>
                     </div>
                     <div className={`${CARD} min-w-0 p-4 sm:p-5`}>
                       <h3 className="flex items-center gap-2 text-base font-semibold text-foreground">
                         <Paperclip className="size-5 shrink-0 text-muted" aria-hidden="true" />
-                        Tài liệu đính kèm
+                        {t(lang, "course.attachments")}
                       </h3>
-                      <p className="mt-3 text-sm text-muted">Không có tài liệu đính kèm.</p>
+                      <p className="mt-3 text-sm text-muted">{t(lang, "course.noAttachments")}</p>
                     </div>
                   </div>
                   <div className={`${CARD} min-w-0 p-4 sm:p-5`}>
                     <h3 className="flex items-center gap-2 text-base font-semibold text-foreground">
                       <ClipboardList className="size-5 shrink-0 text-muted" aria-hidden="true" />
-                      Trắc nghiệm nhanh (Quiz)
+                      {t(lang, "course.quiz")}
                     </h3>
                     <p className="mt-3 text-sm text-muted">
-                      Không có câu hỏi trắc nghiệm cho bài học này.
+                      {t(lang, "course.noQuiz")}
                     </p>
                   </div>
                 </div>
@@ -262,11 +263,10 @@ export default function CourseDetailPage({ params }: { params: Promise<{ id: str
                   <GraduationCap className="size-6" aria-hidden="true" />
                 </span>
                 <h2 className="mt-4 text-base font-semibold text-foreground">
-                  Chào mừng bạn đến với Lớp học
+                  {t(lang, "course.welcomeTitle")}
                 </h2>
                 <p className="mt-1 max-w-sm text-sm text-muted">
-                  Chọn bài học đầu tiên từ danh sách bài học để bắt đầu tiếp thu kiến thức
-                  MMO.
+                  {t(lang, "course.welcomeDesc")}
                 </p>
               </div>
             )}
@@ -277,7 +277,7 @@ export default function CourseDetailPage({ params }: { params: Promise<{ id: str
           >
             <div className="p-4 sm:p-5">
               <div className="flex items-center justify-between gap-3 text-sm">
-                <span className="font-medium text-foreground">Tiến trình học</span>
+                <span className="font-medium text-foreground">{t(lang, "course.progress")}</span>
                 <span className="tabular-nums text-muted">{progress}%</span>
               </div>
               <div
@@ -286,7 +286,7 @@ export default function CourseDetailPage({ params }: { params: Promise<{ id: str
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={progress}
-                aria-label="Tiến trình học"
+                aria-label={t(lang, "course.progress")}
               >
                 <div
                   className="h-full rounded-full bg-primary transition-all duration-500 ease-out"
@@ -297,7 +297,7 @@ export default function CourseDetailPage({ params }: { params: Promise<{ id: str
             <div className="flex min-h-0 flex-col gap-4 border-t border-border-strong p-2 lg:overflow-y-auto">
               {flat.length === 0 && (
                 <p className="px-3 py-4 text-sm text-muted">
-                  Khoá học này chưa có bài học nào.
+                  {t(lang, "course.noLessons")}
                 </p>
               )}
               {course.chapters.map((ch, ci) => {
@@ -330,7 +330,7 @@ export default function CourseDetailPage({ params }: { params: Promise<{ id: str
                               {completed ? (
                                 <Check
                                   className="size-4 shrink-0 text-success"
-                                  aria-label="Đã hoàn thành"
+                                  aria-label={t(lang, "course.completed")}
                                 />
                               ) : (
                                 <Play
