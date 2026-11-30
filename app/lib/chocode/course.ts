@@ -3,7 +3,7 @@
 // CHƯA LẤY ĐƯỢC danh sách bài học: API bài học của Chocode yêu cầu đăng nhập.
 // Mục lục chương/bài dưới đây là khung giữ chỗ theo đúng cấu trúc đã đo
 // (9 chương, 28 bài) — user thay bằng khoá học của mình sau, kèm video + quiz thật.
-export type CourseLesson = { title: string; videoUrl: string | null; hasQuiz: boolean };
+export type CourseLesson = { title: string; videoUrl: string | null; hasQuiz: boolean; downloadUrl?: string | null };
 export type CourseChapter = { title: string; lessons: CourseLesson[] };
 export type ChocodeCourse = {
   id: string;

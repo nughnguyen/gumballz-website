@@ -6,12 +6,13 @@ import {
   ArrowLeft,
   Check,
   ClipboardList,
+  Download,
   GraduationCap,
   ListChecks,
   Paperclip,
   Play,
 } from "lucide-react";
-import { COURSES } from "../../lib/chocode/course";
+import { COURSES, type ChocodeCourse } from "../../lib/chocode/course";
 import { t, tf, useLang } from "../../components/language";
 
 // Thẻ gốc Chocode (/courses/[id], chunk page-ed6e4be452aeb05c):
@@ -78,6 +79,20 @@ export default function CourseDetailPage({ params }: { params: Promise<{ id: str
   const [courseId, setCourseId] = useState<string | null>(null);
   const [lessonIndex, setLessonIndex] = useState(0);
   const [done, setDone] = useState<Record<number, boolean>>({});
+  // Đọc khoá học từ CMS (admin thêm/sửa ở /admin/content); lỗi/trống thì
+  // fallback dữ liệu cứng — nếu không, khoá học mới thêm ở admin sẽ 404 ở đây.
+  const [cmsCourses, setCmsCourses] = useState<ChocodeCourse[] | null>(null);
+  useEffect(() => {
+    let alive = true;
+    void fetch("/api/cms?keys=cms_courses", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => {
+        const list = (d?.settings?.cms_courses as { courses?: unknown } | undefined)?.courses;
+        if (alive && Array.isArray(list) && list.length > 0) setCmsCourses(list as ChocodeCourse[]);
+      })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -89,11 +104,14 @@ export default function CourseDetailPage({ params }: { params: Promise<{ id: str
     };
   }, [params]);
 
-  const course = COURSES.find((c) => c.id === courseId);
+  const course = (cmsCourses ?? COURSES).find((c) => c.id === courseId);
   const flat = course ? course.chapters.flatMap((ch) => ch.lessons) : [];
   const current = flat[lessonIndex];
   const nextLesson = flat[lessonIndex + 1];
   const isDone = !!done[lessonIndex];
+  const downloadName = current?.downloadUrl
+    ? decodeURIComponent(current.downloadUrl.split("/").pop()?.split("?")[0] || "") || t(lang, "course.downloadFile")
+    : "";
   const doneCount = Object.values(done).filter(Boolean).length;
   const progress = flat.length === 0 ? 0 : Math.round((doneCount / flat.length) * 100);
 
@@ -195,6 +213,26 @@ export default function CourseDetailPage({ params }: { params: Promise<{ id: str
                     </div>
                   </div>
                   <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+                    {current.downloadUrl ? (
+                      <a
+                        href={current.downloadUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex h-11 w-full shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-border-strong bg-surface px-4 text-sm font-medium text-foreground outline-none transition-colors hover:bg-button-hover active:scale-[0.98] sm:w-auto md:h-10"
+                      >
+                        <Download className="size-4" aria-hidden="true" /> {t(lang, "course.downloadFile")}
+                      </a>
+                    ) : current.videoUrl && !/youtube|youtu\.be|vimeo\.com|loom\.com/i.test(current.videoUrl) ? (
+                      <a
+                        href={current.videoUrl}
+                        download
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex h-11 w-full shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-border-strong bg-surface px-4 text-sm font-medium text-foreground outline-none transition-colors hover:bg-button-hover active:scale-[0.98] sm:w-auto md:h-10"
+                      >
+                        <Download className="size-4" aria-hidden="true" /> {t(lang, "course.downloadVideo")}
+                      </a>
+                    ) : null}
                     {isDone && nextLesson && (
                       <button
                         type="button"
@@ -241,7 +279,15 @@ export default function CourseDetailPage({ params }: { params: Promise<{ id: str
                         <Paperclip className="size-5 shrink-0 text-muted" aria-hidden="true" />
                         {t(lang, "course.attachments")}
                       </h3>
-                      <p className="mt-3 text-sm text-muted">{t(lang, "course.noAttachments")}</p>
+                      {current?.downloadUrl ? (
+                        <a href={current.downloadUrl} target="_blank" rel="noreferrer" className="mt-3 flex items-center gap-2 rounded-xl border border-border-strong bg-background p-3 text-sm font-medium text-foreground outline-none transition-colors hover:bg-item-hover">
+                          <Download className="size-4 shrink-0 text-primary" aria-hidden="true" />
+                          <span className="min-w-0 flex-1 truncate">{downloadName}</span>
+                          <span className="shrink-0 text-xs font-bold text-primary">{t(lang, "course.downloadLesson")}</span>
+                        </a>
+                      ) : (
+                        <p className="mt-3 text-sm text-muted">{t(lang, "course.noAttachments")}</p>
+                      )}
                     </div>
                   </div>
                   <div className={`${CARD} min-w-0 p-4 sm:p-5`}>
