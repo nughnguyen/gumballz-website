@@ -113,3 +113,102 @@ export function discordWebhookUrlWithComponents(rawUrl: string, messageId?: stri
   }
   return url;
 }
+
+export type GameAccountPurchaseNotice = {
+  userId: string | null;
+  userEmail?: string | null;
+  amount: number;
+  /** Mã đơn GZ... (transaction.description). */
+  orderCode: string;
+  transactionId: string;
+  offerTitle: string;
+  /** Loại acc: individual | community | mystery. */
+  offerType: string;
+  quantity: number;
+  /** Mã túi mù (nếu có). */
+  packCode?: string | null;
+  /** Ví | Chuyển khoản | PayOS. */
+  paidVia: string;
+  /** 'auto' (giao ngay) hay 'manual' (chờ admin chuẩn bị acc). */
+  fulfillment: "auto" | "manual";
+  timestamp: string;
+};
+
+const GAME_ACCOUNT_TYPE_LABELS: Record<string, string> = {
+  individual: "Acc lẻ",
+  community: "Acc cộng đồng",
+  mystery: "Túi mù",
+};
+
+/** Discord cho admin khi có người vừa mua acc game: mã đơn, loại acc,
+ *  mã giao dịch để đối chiếu. Dùng chung webhook review thanh toán. */
+export function buildDiscordGameAccountPurchasePayload(notice: GameAccountPurchaseNotice) {
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "");
+  const bannerUrl = process.env.DISCORD_PAYMENT_REVIEW_BANNER_URL;
+  const time = displayTime(notice.timestamp);
+  const details = alignedRows([
+    ["Người mua", notice.userEmail || (notice.userId ? `Tài khoản ${notice.userId}` : "Khách")],
+    ["Tài khoản", notice.offerTitle],
+    ["Loại acc", GAME_ACCOUNT_TYPE_LABELS[notice.offerType] || notice.offerType],
+    ["Số lượng", String(notice.quantity)],
+    ["Số tiền", `${Number(notice.amount).toLocaleString("vi-VN")}đ`],
+    ["Thanh toán", notice.paidVia],
+    ["Giao acc", notice.fulfillment === "manual" ? "Chờ admin chuẩn bị" : "Tự động"],
+    ["Thời gian", time],
+  ]);
+  const components: Array<Record<string, unknown>> = [
+    {
+      type: 10,
+      content: `<@${ADMIN_DISCORD_ID}> Có người vừa mua acc game${notice.fulfillment === "manual" ? " — cần bạn chuẩn bị acc để giao." : "."}`,
+    },
+    {
+      type: 17,
+      accent_color: 0x35c9a5,
+      components: [
+        {
+          type: 9,
+          components: [{ type: 10, content: "**GumballZ Hub**" }],
+          ...(appUrl ? { accessory: { type: 11, media: { url: `${appUrl}/logo.png` }, description: "GumballZ Hub" } } : {}),
+        },
+        { type: 10, content: "```\nĐơn mua tài khoản game\n```" },
+        {
+          type: 10,
+          content: notice.fulfillment === "manual"
+            ? `Khách đã thanh toán xong, kho tự động hết acc. Vào trang admin để nhập TK/MK và giao acc cho khách.${appUrl ? `\n[Mở trang Quản trị](${appUrl}/admin/orders)` : ""}`
+            : `Acc đã được giao tự động cho khách.${appUrl ? `\n[Mở trang Quản trị](${appUrl}/admin/orders)` : ""}`,
+        },
+        { type: 14, divider: true, spacing: 1 },
+        { type: 10, content: `\`\`\`\n${details}\n\`\`\`` },
+        { type: 10, content: `**Mã đơn**\n\`\`\`\n${cleanCell(notice.orderCode, 200)}\n\`\`\`` },
+        ...(notice.packCode ? [{ type: 10, content: `**Mã túi**\n\`\`\`\n${cleanCell(notice.packCode, 80)}\n\`\`\`` }] : []),
+        { type: 10, content: `**Mã giao dịch**\n\`\`\`\n${cleanCell(notice.transactionId, 80)}\n\`\`\`` },
+        { type: 14, divider: true, spacing: 1 },
+        ...(bannerUrl ? [{ type: 12, items: [{ media: { url: bannerUrl }, description: "GumballZ Hub" }] }] : []),
+        { type: 10, content: `-# GumballZ Hub · Mua acc game · ${time}` },
+      ],
+    },
+  ];
+  return {
+    flags: COMPONENTS_V2_FLAG,
+    components,
+    allowed_mentions: { parse: [], users: [ADMIN_DISCORD_ID] },
+  };
+}
+
+/** Gửi thông báo mua acc game về Discord. Best-effort: không bao giờ throw,
+ *  không được làm hỏng luồng mua hàng. */
+export async function notifyGameAccountPurchase(notice: GameAccountPurchaseNotice): Promise<void> {
+  const discordWebhookUrl = process.env.DISCORD_PAYMENT_REVIEW_WEBHOOK_URL;
+  if (!discordWebhookUrl) return;
+  try {
+    const response = await fetch(discordWebhookUrlWithComponents(discordWebhookUrl), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(buildDiscordGameAccountPurchasePayload(notice)),
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) console.error("Game account purchase Discord notification failed:", response.status);
+  } catch (error) {
+    console.error("Game account purchase Discord notification failed:", error);
+  }
+}

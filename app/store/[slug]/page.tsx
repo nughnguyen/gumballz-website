@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowUpRight, Check, ChevronLeft, ChevronRight, Eye, ExternalLink, FileText, LoaderCircle, MessageCircle, PackageSearch, RotateCcw, ShieldCheck, ShoppingBag, Star, Store, Truck, Wallet, X } from "lucide-react";
 import { supabase } from "@/app/utils/supabaseClient";
+import PurchaseSuccessDialog from "@/app/components/PurchaseSuccessDialog";
 import { useToast } from "../../components/Toast";
 import { t, tf, useLang, type Lang } from "../../components/language";
 
@@ -34,6 +35,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
   const [product, setProduct] = useState<Product | null>(null); const [loading, setLoading] = useState(true); const [loadError, setLoadError] = useState(false);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [showPaymentOptions, setShowPaymentOptions] = useState(false); const [walletBalance, setWalletBalance] = useState<number | null>(null); const [busy, setBusy] = useState(false); const [notice, setNotice] = useState(""); const [voucherCode, setVoucherCode] = useState("");
+  const [purchaseSuccess, setPurchaseSuccess] = useState<null | { transactionId: string; amount: number; category: Product["category"] }>(null);
   const [tab, setTab] = useState<"desc" | "warranty">("desc");
   const [related, setRelated] = useState<Product[]>([]);
   const [reviewStars, setReviewStars] = useState(5);
@@ -80,12 +82,23 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
           const issued = await check.json();
           if (issued.success && issued.key) { router.push(`/keys/claim?key=${encodeURIComponent(issued.key)}`); return; }
         }
-        router.push("/account"); return;
+        setPurchaseSuccess({ transactionId: order.id, amount: typeof order.amount === "number" ? order.amount : 0, category: order.category || p.category }); return;
       }
       const expiry = Math.floor(Date.now() / 1000) + 600;
       router.push(`/payment?amount=${order.amount}&content=${encodeURIComponent(order.content)}&method=Banking&expiry=${expiry}&txId=${order.id}`);
     } catch { setNotice(t(lang, "store.serverNoReply")); } finally { setBusy(false); }
   }, [lang, router, voucherCode]);
+
+  const downloadPurchased = useCallback(async () => {
+    if (!purchaseSuccess) return;
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const response = await fetch(`/api/product-download?transactionId=${encodeURIComponent(purchaseSuccess.transactionId)}`, { headers: { Authorization: `Bearer ${sessionData.session?.access_token || ""}` }, cache: "no-store" });
+      const result = await response.json();
+      if (result.success && result.url) window.location.assign(result.url);
+      else setNotice(result.error || t(lang, "wallet.errDownload"));
+    } catch { setNotice(t(lang, "wallet.errDownload")); }
+  }, [purchaseSuccess, lang]);
 
   const openPaymentOptions = useCallback(async (p: Product) => {
     setNotice("");
@@ -388,6 +401,8 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
           </section>
         </div>
       )}
+
+      {purchaseSuccess && <PurchaseSuccessDialog open={!!purchaseSuccess} onClose={() => setPurchaseSuccess(null)} amount={purchaseSuccess.amount} download={purchaseSuccess.category === "tool" ? { label: t(lang, "purchase.downloadNow"), onDownload: () => void downloadPurchased() } : null} />}
     </main>
   );
 }

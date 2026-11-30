@@ -21,6 +21,8 @@ export type AutoCompletedNotice = {
   orderCode: string;
   transactionId: string;
   status: 'success' | 'late_payment';
+  /** Metadata của đơn (để phân biệt loại đơn, vd mua acc game). */
+  metadata?: Record<string, unknown> | null;
 };
 
 /**
@@ -111,6 +113,7 @@ export async function processIphoneNotification(
         orderCode: code,
         transactionId: pending.id,
         status,
+        metadata: pending.metadata,
       });
       return { outcome: 'completed', status };
     }

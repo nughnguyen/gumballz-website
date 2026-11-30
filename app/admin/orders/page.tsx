@@ -25,6 +25,42 @@ const orderTitle = (o: Order) =>
   : orderType(o) === "wallet_topup" ? "Nạp ví"
   : o.description || "Giao dịch";
 
+/** Admin giao acc thủ công cho đơn mua acc game đã thanh toán: nhập TK/MK
+ *  (+ tin nhắn cho khách) vào đúng mã đơn, khách nhận acc ngay ở trang Đã mua. */
+function DeliverAccountForm({ order, onDone }: { order: Order; onDone: () => void }) {
+  const existing = (order.metadata?.game_account_delivery as { username?: string; password?: string } | undefined)
+    || (Array.isArray(order.metadata?.game_account_deliveries) ? (order.metadata.game_account_deliveries as { username?: string; password?: string }[])[0] : undefined);
+  const [username, setUsername] = useState(typeof existing?.username === "string" ? existing.username : "");
+  const [password, setPassword] = useState(typeof existing?.password === "string" ? existing.password : "");
+  const [message, setMessage] = useState(typeof order.metadata?.admin_message === "string" ? (order.metadata.admin_message as string) : "");
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState("");
+  const delivered = !!existing?.username;
+  async function submit() {
+    setBusy(true); setNote("");
+    try {
+      const { data } = await supabase.auth.getSession();
+      const r = await fetch("/api/admin/game-accounts/deliver", { method: "POST", headers: { Authorization: `Bearer ${data.session?.access_token || ""}`, "Content-Type": "application/json" }, body: JSON.stringify({ transactionId: order.id, username, password, message }) });
+      const d = await r.json();
+      if (!r.ok || !d.success) throw new Error(d.error || "Không giao được acc.");
+      setNote("Đã giao acc cho khách — khách thấy TK/MK ngay ở trang Đã mua.");
+      onDone();
+    } catch (e) { setNote(e instanceof Error ? e.message : "Không giao được acc."); }
+    finally { setBusy(false); }
+  }
+  return <div className="mt-5 rounded-2xl border border-[var(--border-strong)] bg-[var(--background)] p-4">
+    <h3 className="text-sm font-black">Giao tài khoản cho khách {delivered && <span className="ml-1 rounded-full bg-[var(--success-bg)] px-2 py-0.5 text-xs text-[var(--success)]">Đã giao</span>}</h3>
+    <p className="mt-1 text-xs leading-5 text-[var(--muted)]">Nhập TK/MK vào đúng mã đơn này rồi bấm Giao acc — khách nhận acc ngay ở trang Đã mua, kèm tin nhắn bên dưới (nếu có).</p>
+    <div className="mt-3 grid gap-3 sm:grid-cols-2">
+      <label className="block text-sm font-bold">Tài khoản (TK)<input value={username} onChange={(e) => setUsername(e.target.value)} className="neo-field mt-1 w-full" autoComplete="off" /></label>
+      <label className="block text-sm font-bold">Mật khẩu (MK)<input value={password} onChange={(e) => setPassword(e.target.value)} className="neo-field mt-1 w-full" autoComplete="off" /></label>
+    </div>
+    <label className="mt-3 block text-sm font-bold">Tin nhắn đi kèm (không bắt buộc)<textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={2} className="neo-field mt-1 w-full" placeholder="VD: Acc đã đổi mail, nhớ đổi MK sau khi đăng nhập…" /></label>
+    {note && <p role="status" className="mt-3 text-sm font-bold">{note}</p>}
+    <button type="button" onClick={() => void submit()} disabled={busy} className="neo-button mt-3 min-h-9 px-4 py-2 text-xs disabled:opacity-50">{busy ? "Đang giao…" : delivered ? "Cập nhật acc đã giao" : "Giao acc cho khách"}</button>
+  </div>;
+}
+
 export default function AdminOrders() {
   const [items, setItems] = useState<Order[]>([]);
   const [total, setTotal] = useState(0);
@@ -133,6 +169,7 @@ export default function AdminOrders() {
         <div><dt className="font-bold text-[var(--muted)]">Thời gian</dt><dd className="font-bold">{dateTime(selected.created_at)}</dd></div>
       </dl>
       <details className="mt-4"><summary className="cursor-pointer text-sm font-black">Dữ liệu kèm theo (metadata)</summary><pre className="neo-code mt-2 max-h-72 overflow-auto text-xs">{JSON.stringify(selected.metadata || {}, null, 2)}</pre></details>
+      {orderType(selected) === "game_account_offer_purchase" && selected.status === "success" && <DeliverAccountForm order={selected} onDone={() => void load(page, q, status, type)} />}
       {selected.status !== "success" && <button type="button" onClick={() => void remove(selected)} disabled={!!deletingId} className="neo-button-secondary mt-4 min-h-9 px-3 py-2 text-xs disabled:opacity-50"><Trash2 size={14}/> Xóa đơn này</button>}
     </section>}
   </div>;

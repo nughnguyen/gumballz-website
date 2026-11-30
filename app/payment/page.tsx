@@ -313,6 +313,12 @@ function PaymentCard() {
                     <Link href="/" className="clay-button w-full flex items-center justify-center gap-2">
                       {t(lang, "keys.home")} <ExternalLink className="w-5 h-5" />
                     </Link>
+                    <Link href="/history" className="clay-button w-full flex items-center justify-center gap-2">
+                      {t(lang, "purchase.goHistory")} <ExternalLink className="w-5 h-5" />
+                    </Link>
+                    <Link href="/store" className="clay-button w-full flex items-center justify-center gap-2">
+                      {t(lang, "purchase.continueShopping")} <ExternalLink className="w-5 h-5" />
+                    </Link>
                   </motion.div>
                 ) : (
                   <div className="space-y-4">
