@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 /**
  * Nền toàn trang kiểu Chocode: 4 lớp cố định nằm dưới nội dung (z-0).
  * - .app-pattern: lưới chấm mờ, nhạt dần xuống dưới.
- * - .app-glow: 2 quầng sáng (xanh + tím) trôi chậm.
+ * - .app-glow: 2 quầng sáng xanh dương trôi chậm.
  * - .app-spotlight: lưới đốm xanh chỉ lộ rõ trong vòng tròn 240px quanh chuột
  *   (theo --spot-x/--spot-y, mờ dần khi chuột rời trang).
  * - Đốm phát sáng: vài chấm nhỏ có quầng sáng, nhấp nháy chậm.
@@ -13,12 +13,12 @@ import { useEffect, useRef } from "react";
  */
 const GLOW_DOTS = [
   { left: "6%", top: "18%", size: 5, color: "#38bdf8", delay: "0s", dur: "5s" },
-  { left: "88%", top: "12%", size: 4, color: "#2dd4bf", delay: "1.2s", dur: "6s" },
-  { left: "72%", top: "42%", size: 6, color: "#22d3ee", delay: "2.1s", dur: "5.5s" },
-  { left: "14%", top: "58%", size: 4, color: "#5eead4", delay: "0.6s", dur: "6.5s" },
+  { left: "88%", top: "12%", size: 4, color: "#48CAE4", delay: "1.2s", dur: "6s" },
+  { left: "72%", top: "42%", size: 6, color: "#00B4D8", delay: "2.1s", dur: "5.5s" },
+  { left: "14%", top: "58%", size: 4, color: "#90E0EF", delay: "0.6s", dur: "6.5s" },
   { left: "92%", top: "68%", size: 5, color: "#38bdf8", delay: "1.8s", dur: "5s" },
-  { left: "38%", top: "82%", size: 4, color: "#2dd4bf", delay: "2.8s", dur: "7s" },
-  { left: "58%", top: "8%", size: 3, color: "#22d3ee", delay: "3.4s", dur: "6s" },
+  { left: "38%", top: "82%", size: 4, color: "#48CAE4", delay: "2.8s", dur: "7s" },
+  { left: "58%", top: "8%", size: 3, color: "#00B4D8", delay: "3.4s", dur: "6s" },
   { left: "26%", top: "34%", size: 3, color: "#60a5fa", delay: "4s", dur: "5.5s" },
 ];
 
