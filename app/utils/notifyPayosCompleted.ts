@@ -7,7 +7,8 @@
  *
  * Uses the same auto-completed style as the iPhone webhook
  * (status 'approved' + autoCompleted: true): the message says the order
- * completed automatically and needs no manual approval.
+ * completed automatically. Like every Discord notification now, it uses
+ * the gold luxury embed and tags the admin.
  */
 import { buildDiscordPaymentReviewPayload, discordWebhookUrlWithComponents } from "./discordPaymentReview";
 
@@ -34,7 +35,6 @@ export async function notifyPayosCompleted(notice: PayosCompletedNotice): Promis
           status: "approved",
           autoCompleted: true,
           autoCompletedVia: "payos",
-          pingAdmin: false,
           timestamp: new Date().toISOString(),
         }),
       ),

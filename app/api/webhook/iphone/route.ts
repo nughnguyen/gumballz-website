@@ -151,7 +151,6 @@ async function notifyAutoCompleted(notice: AutoCompletedNotice): Promise<void> {
                 transactionId: notice.transactionId,
                 status: 'approved',
                 autoCompleted: true,
-                pingAdmin: false,
                 timestamp: new Date().toISOString(),
             })),
             signal: AbortSignal.timeout(5000),

@@ -1,6 +1,5 @@
 const ADMIN_DISCORD_ID = "561443914062757908";
 const COMPONENTS_V2_FLAG = 32768;
-const CONTAINER_ACCENT = 0xfacd33;
 
 type ReviewNotice = {
   userId: string | null;
@@ -9,7 +8,6 @@ type ReviewNotice = {
   transactionId: string;
   status: "pending" | "approved" | "rejected" | "late";
   timestamp: string;
-  pingAdmin?: boolean;
   /** Set for payments auto-completed by the iPhone webhook: the message must
    *  NOT say the order is waiting for approval — there is nothing to approve. */
   autoCompleted?: boolean;
@@ -26,9 +24,9 @@ const AUTO_COMPLETED_VIA_LABEL: Record<NonNullable<ReviewNotice["autoCompletedVi
   momo: "MoMo",
 };
 
-/** Vang gold — mau sang trong cho moi thong bao CAN ADMIN XU LY (mua acc
- *  game, don cho duyet, giao dich den muon). Khac mau vang thuong cua duyet
- *  don (0xfacd33) va mau xanh la cua mua hang thanh cong (0x35c9a5). */
+/** Vang gold — mau sang trong CHUNG cho moi thong bao Discord (mua acc
+ *  game, mua san pham, don cho duyet, don den muon, don tu dong hoan tat):
+ *  tat ca deu tag admin. Rieng don bi tu choi dung mau do 0xed5967. */
 const GOLD_ACCENT = 0xD4AF37;
 
 function cleanCell(value: string, maxLength = 120): string {
@@ -60,13 +58,22 @@ export function buildDiscordPaymentReviewPayload(notice: ReviewNotice) {
     pending: { title: "👑 Đơn giao dịch đang chờ duyệt", footer: "Chờ duyệt", color: GOLD_ACCENT },
     late: { title: "👑 Giao dịch đến muộn — cần kiểm tra", footer: "Đến muộn", color: GOLD_ACCENT },
     approved: {
-      title: notice.autoCompleted ? "Đơn giao dịch đã tự động hoàn tất" : "Đơn giao dịch đã được duyệt",
+      title: notice.autoCompleted ? "👑 Đơn giao dịch đã tự động hoàn tất" : "👑 Đơn giao dịch đã được duyệt",
       footer: notice.autoCompleted ? "Tự động hoàn tất" : "Đã duyệt",
-      color: 0x35c9a5,
+      color: GOLD_ACCENT,
     },
     rejected: { title: "Đơn giao dịch đã bị từ chối", footer: "Đã từ chối", color: 0xed5967 },
   } as const;
   const state = states[notice.status];
+  const pingText = notice.autoCompleted
+    ? `<@${ADMIN_DISCORD_ID}> 👑 Đơn đã tự động hoàn tất qua ${AUTO_COMPLETED_VIA_LABEL[notice.autoCompletedVia ?? "iphone"]}.`
+    : notice.status === "late"
+      ? `<@${ADMIN_DISCORD_ID}> Có giao dịch đến muộn cần bạn kiểm tra.`
+      : notice.status === "pending"
+        ? `<@${ADMIN_DISCORD_ID}> Có đơn giao dịch đang chờ bạn duyệt.`
+        : notice.status === "approved"
+          ? `<@${ADMIN_DISCORD_ID}> Đơn giao dịch đã được duyệt.`
+          : `<@${ADMIN_DISCORD_ID}> Đơn giao dịch đã bị từ chối.`;
   const details = alignedRows([
     ["Người gửi", notice.userId ? `Tài khoản ${notice.userId}` : "Khách"],
     ["Số tiền", `${Number(notice.amount).toLocaleString("vi-VN")}đ`],
@@ -74,21 +81,14 @@ export function buildDiscordPaymentReviewPayload(notice: ReviewNotice) {
     ["Trạng thái", state.footer],
   ]);
   const components: Array<Record<string, unknown>> = [
-    ...(notice.pingAdmin === false ? [] : [{
-      type: 10,
-      content: notice.autoCompleted
-        ? `<@${ADMIN_DISCORD_ID}> Đơn đã tự động hoàn tất qua ${AUTO_COMPLETED_VIA_LABEL[notice.autoCompletedVia ?? "iphone"]} — không cần duyệt.`
-        : notice.status === "late"
-          ? `<@${ADMIN_DISCORD_ID}> Có giao dịch đến muộn cần bạn kiểm tra.`
-          : `<@${ADMIN_DISCORD_ID}> Có đơn giao dịch đang chờ bạn duyệt.`,
-    }]),
+    { type: 10, content: pingText },
     {
       type: 17,
       accent_color: state.color,
       components: [
         {
           type: 9,
-          components: [{ type: 10, content: "**GumballZ Hub**" }],
+          components: [{ type: 10, content: "**👑 GumballZ Hub**" }],
           ...(appUrl ? { accessory: { type: 11, media: { url: `${appUrl}/logo.png` }, description: "GumballZ Hub" } } : {}),
         },
         { type: 10, content: `\`\`\`\n${state.title}\n\`\`\`` },
@@ -108,7 +108,7 @@ export function buildDiscordPaymentReviewPayload(notice: ReviewNotice) {
         { type: 10, content: `**Mã giao dịch**\n\`\`\`\n${cleanCell(notice.transactionId, 80)}\n\`\`\`` },
         { type: 14, divider: true, spacing: 1 },
         ...(bannerUrl ? [{ type: 12, items: [{ media: { url: bannerUrl }, description: "GumballZ Hub" }] }] : []),
-        { type: 10, content: `-# GumballZ Hub · ${state.footer} · ${time}` },
+        { type: 10, content: `-# 👑 GumballZ Hub · ${state.footer} · ${time}` },
       ],
     },
   ];
@@ -116,7 +116,7 @@ export function buildDiscordPaymentReviewPayload(notice: ReviewNotice) {
   return {
     flags: COMPONENTS_V2_FLAG,
     components,
-    allowed_mentions: { parse: [], users: notice.pingAdmin === false ? [] : [ADMIN_DISCORD_ID] },
+    allowed_mentions: { parse: [], users: [ADMIN_DISCORD_ID] },
   };
 }
 
@@ -259,9 +259,8 @@ const PRODUCT_CATEGORY_LABELS: Record<string, string> = {
 };
 
 /** Discord cho admin khi có người vừa mua sản phẩm thành công (trả ví,
- *  sản phẩm miễn phí). Mẫu chuẩn viền xanh lá — khác mẫu acc game viền
- *  vàng gold sang trọng. CHỈ GHI LOG, KHÔNG TAG ADMIN (sản phẩm giao tự
- *  động, admin không cần xử lý gì). Dùng chung webhook review thanh toán. */
+ *  sản phẩm miễn phí). Mẫu sang trọng viền vàng gold + vương miện, giống
+ *  mẫu mua acc game — LUÔN TAG ADMIN. Dùng chung webhook review thanh toán. */
 export function buildDiscordProductPurchasePayload(notice: ProductPurchaseNotice) {
   const appUrl = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "");
   const bannerUrl = process.env.DISCORD_PAYMENT_REVIEW_BANNER_URL;
@@ -277,15 +276,19 @@ export function buildDiscordProductPurchasePayload(notice: ProductPurchaseNotice
   ]);
   const components: Array<Record<string, unknown>> = [
     {
+      type: 10,
+      content: `<@${ADMIN_DISCORD_ID}> 👑 Có người vừa mua hàng thành công.`,
+    },
+    {
       type: 17,
-      accent_color: 0x35c9a5,
+      accent_color: GOLD_ACCENT,
       components: [
         {
           type: 9,
-          components: [{ type: 10, content: "**GumballZ Hub**" }],
+          components: [{ type: 10, content: "**👑 GumballZ Hub**" }],
           ...(appUrl ? { accessory: { type: 11, media: { url: `${appUrl}/logo.png` }, description: "GumballZ Hub" } } : {}),
         },
-        { type: 10, content: "```\nĐơn mua hàng thành công\n```" },
+        { type: 10, content: "```\n👑 ĐƠN MUA HÀNG THÀNH CÔNG\n```" },
         {
           type: 10,
           content: `Khách đã thanh toán thành công và nhận sản phẩm ngay.${appUrl ? `\n[Mở trang Quản trị](${appUrl}/admin/orders)` : ""}`,
@@ -296,14 +299,14 @@ export function buildDiscordProductPurchasePayload(notice: ProductPurchaseNotice
         { type: 10, content: `**Mã giao dịch**\n\`\`\`\n${cleanCell(notice.transactionId, 80)}\n\`\`\`` },
         { type: 14, divider: true, spacing: 1 },
         ...(bannerUrl ? [{ type: 12, items: [{ media: { url: bannerUrl }, description: "GumballZ Hub" }] }] : []),
-        { type: 10, content: `-# GumballZ Hub · Mua hàng thành công · ${time}` },
+        { type: 10, content: `-# 👑 GumballZ Hub · Mua hàng thành công · ${time}` },
       ],
     },
   ];
   return {
     flags: COMPONENTS_V2_FLAG,
     components,
-    allowed_mentions: { parse: [] },
+    allowed_mentions: { parse: [], users: [ADMIN_DISCORD_ID] },
   };
 }
 
@@ -338,9 +341,9 @@ export type AutoCompletedTransactionNotice = {
 };
 
 /** Discord cho don chuyen khoan vua duoc SePay/VNPay/MoMo xac nhan — giong webhook iPhone:
- *  don den muon (late_payment) CAN ADMIN KIEM TRA nen tag admin + embed vang gold
- *  sang trong; don hoan tat dung han chi ghi log (khong tag); don mua acc game
- *  gui mau vang gold rieng. Chi goi SAU khi UPDATE da doi status pending ->
+ *  tat ca deu embed vang gold sang trong + TAG ADMIN (don den muon, don hoan
+ *  tat dung han, don mua acc game deu bao admin); don mua acc game gui mau
+ *  vang gold rieng. Chi goi SAU khi UPDATE da doi status pending ->
  *  success/late_payment (coi nhu dedupe, tranh thong bao trung khi webhook gui
  *  lap). Best-effort, khong bao gio throw. */
 export async function notifyAutoCompletedTransaction(notice: AutoCompletedTransactionNotice): Promise<void> {
@@ -394,7 +397,6 @@ export async function notifyAutoCompletedTransaction(notice: AutoCompletedTransa
           status: "approved",
           autoCompleted: true,
           autoCompletedVia: notice.via,
-          pingAdmin: false,
           timestamp: new Date().toISOString(),
         }),
       ),
