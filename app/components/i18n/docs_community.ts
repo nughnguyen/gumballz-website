@@ -354,6 +354,12 @@ export const docsCommunityStrings: StrDict = {
   "contact.helpPrivacyLink": { vi: "chính sách quyền riêng tư", en: "privacy policy" },
   "contact.helpAnd": { vi: "và", en: "and" },
   "contact.helpTermsLink": { vi: "điều khoản dịch vụ", en: "terms of service" },
+  "contact.heroBadge": { vi: "Liên hệ / Hỗ trợ", en: "Contact / Support" },
+  "contact.communityLabel": { vi: "Cộng đồng", en: "Community" },
+  "contact.topicsLabel": { vi: "Chọn chủ đề", en: "Pick a topic" },
+  "contact.topicsTitle": { vi: "Bạn cần hỗ trợ về vấn đề gì?", en: "What do you need help with?" },
+  "contact.copyEmail": { vi: "Sao chép email", en: "Copy email" },
+  "contact.copiedEmail": { vi: "Đã sao chép", en: "Copied" },
 
   // ---- Thuê API ----
   "rentapi.groupAll": { vi: "Tất cả", en: "All" },
