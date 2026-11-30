@@ -7,7 +7,7 @@ import { supabase } from "@/app/utils/supabaseClient";
 import LoginGate from "@/app/components/LoginGate";
 import { extractPayosQrContent } from "@/app/utils/payosQrContent";
 import { useLang, t, tf, type Lang } from "@/app/components/language";
-import { ArrowDownToLine, ArrowUpRight, Banknote, Check, CheckCircle2, Clock, Copy, CreditCard, Download, ExternalLink, Gamepad2, Info, Landmark, LifeBuoy, Loader2, LogOut, MessageSquare, Plus, RefreshCw, RotateCcw, Search, ShieldCheck, Trash2, User, Wallet } from "lucide-react";
+import { ArrowDownToLine, ArrowUpRight, Banknote, Check, CheckCircle2, Clock, Copy, CreditCard, Download, ExternalLink, Gamepad2, Info, Landmark, LifeBuoy, Loader2, MessageSquare, Plus, RefreshCw, RotateCcw, Search, Trash2, User, Wallet } from "lucide-react";
 
 type Purchase = { id: string; amount: number; status: string; metadata: { type?: string; category?: string; duration_days?: number; product_title?: string; offer_title?: string; prize_type?: string; prize_amount?: number; prize_label?: string; quantity?:number; offer_type?:string; manual_review_requested?: boolean; manual_review_status?: string; game_account_delivery?: { username: string; password: string }; game_account_deliveries?:{username:string;password:string}[] }; created_at: string };
 type LedgerEntry = { id: string; amount: number; entry_type: string; description: string | null; created_at: string };
@@ -55,7 +55,6 @@ export default function AccountPage() {
   const lang = useLang();
   const router = useRouter();
   const [authState, setAuthState] = useState<"loading" | "guest" | "user">("loading");
-  const [isAdmin, setIsAdmin] = useState(false);
   const [purchases, setPurchases] = useState<Purchase[]>([]);
   const [balance, setBalance] = useState(0);
   const [ledger, setLedger] = useState<LedgerEntry[]>([]);
@@ -159,16 +158,14 @@ export default function AccountPage() {
       const token = sessionData.session?.access_token;
       if (!token) { if (active) setAuthState("guest"); return; }
       const headers = { Authorization: `Bearer ${token}` };
-      const [purchasesResponse, walletResponse, adminResponse] = await Promise.all([
+      const [purchasesResponse, walletResponse] = await Promise.all([
         fetch("/api/account/purchases", { headers, cache: "no-store" }),
         fetch("/api/wallet", { headers, cache: "no-store" }),
-        fetch("/api/admin/session", { headers, cache: "no-store" }),
       ]);
       const [purchaseData, walletData] = await Promise.all([purchasesResponse.json(), walletResponse.json()]);
       if (active) {
         if (purchaseData.success) setPurchases(purchaseData.data || []);
         if (walletData.success) { setBalance(Number(walletData.balance) || 0); setLedger(walletData.ledger || []); }
-        setIsAdmin(adminResponse.ok);
         setAuthState("user");
       }
     })();
@@ -211,8 +208,6 @@ export default function AccountPage() {
     }, 4000);
     return () => clearInterval(interval);
   }, [mcOrder, mcStep, mcPollStatus]);
-
-  async function signOut() { await supabase.auth.signOut(); location.assign("/"); }
 
   // Xóa 1 mục lịch sử ví (sổ cái: mua/nạp/rút). Sản phẩm đã mua sống ở /history,
   // không còn mục giao dịch mua hàng nào trong ví để xóa nữa.
@@ -399,14 +394,8 @@ export default function AccountPage() {
   return (
   <main className="mx-auto w-full max-w-7xl px-4 py-4 sm:px-6 sm:py-6">
   <div className="page-in flex flex-col gap-6">
-    <div className="flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <h1 className="text-2xl font-bold">{t(lang, "wallet.title")}</h1>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        {isAdmin && <Link href="/admin" className="neo-button"><ShieldCheck size={17} /> {t(lang, "wallet.openAdmin")} <ArrowUpRight size={16} /></Link>}
-        <button type="button" onClick={signOut} className="neo-button-secondary"><LogOut size={16} /> {t(lang, "menu.logout")}</button>
-      </div>
+    <div>
+      <h1 className="text-2xl font-bold">{t(lang, "wallet.title")}</h1>
     </div>
 
 
