@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Bell, KeyRound, Mail, Save } from "lucide-react";
+import { ArrowUpRight, Bell, KeyRound, Mail, Save, ShieldCheck } from "lucide-react";
 import { supabase } from "@/app/utils/supabaseClient";
 import { useToast } from "../components/Toast";
+import { useSession } from "../components/useSession";
 import { t, tf, useLang } from "../components/language";
 
 type Purchase = { id: string; status: string; amount?: number };
@@ -24,6 +25,7 @@ function loadDraft() {
 export default function ProfilePage() {
   const lang = useLang();
   const { toast } = useToast();
+  const { isAdmin } = useSession();
   const [ready, setReady] = useState(false);
   const [email, setEmail] = useState("");
   const [memberSince, setMemberSince] = useState("");
@@ -176,9 +178,12 @@ export default function ProfilePage() {
                 <dd className="mt-1 truncate text-xl font-black text-[var(--primary)]">{money(balance)}</dd>
               </div>
             </dl>
-            <Link href="/account" className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-[var(--primary)] hover:underline">
-              {t(lang, "profile.topUp")}
-            </Link>
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <Link href="/account" className="inline-flex items-center gap-1 text-sm font-bold text-[var(--primary)] hover:underline">
+                {t(lang, "profile.topUp")}
+              </Link>
+              {isAdmin && <Link href="/admin" className="neo-button"><ShieldCheck size={17} /> {t(lang, "wallet.openAdmin")} <ArrowUpRight size={16} /></Link>}
+            </div>
           </section>
 
           <section aria-label={t(lang, "profile.infoLabel")} className="chocode-card p-6 sm:p-7">
