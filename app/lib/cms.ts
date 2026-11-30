@@ -191,7 +191,6 @@ export const CMS_DEFAULTS = {
   cms_purchases_mode: { mode: "list" },
   cms_docs: {
     sections: [
-      { id: "api", title: "Tài liệu API", description: "Tài liệu & chạy thử API Shopee, TikTok, Lazada, Taobao, Muse", href: "/docs/api", icon: "Plug", visible: true },
       { id: "mc", title: "Tài liệu mod Minecraft", description: "Hướng dẫn cài đặt plugin GumballZPay cho máy chủ PaperMC, thiết lập kết nối thanh toán, dùng lệnh và xử lý các vấn đề thường gặp.", href: "/docs/mc", icon: "Boxes", visible: true },
       { id: "roblox", title: "Tài liệu thư viện Roblox", description: "GumballZ Library v1.0.0 — thư viện UI cho Roblox Scripters: tạo Window với Key System, Tab & Section, và các UI Element (Toggle, Slider, Dropdown, Keybind…).", href: "/docs/roblox", icon: "Gamepad2", visible: true },
     ],

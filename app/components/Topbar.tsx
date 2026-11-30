@@ -15,7 +15,6 @@ const crumbKeys: Record<string, string> = {
   "/store": "chrome.crumb.store",
   "/keys": "chrome.crumb.keys",
   "/docs": "chrome.crumb.docs",
-  "/docs/api": "chrome.crumb.docsApi",
   "/docs/mc": "chrome.crumb.docsMc",
   "/docs/roblox": "chrome.crumb.docsRoblox",
   "/account": "chrome.crumb.account",
