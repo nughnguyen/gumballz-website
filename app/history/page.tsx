@@ -32,6 +32,8 @@ type Purchase = {
     manual_review_status?: string;
     game_account_delivery?: { username: string; password: string };
     game_account_deliveries?: { username: string; password: string }[];
+    fulfillment?: string;
+    admin_message?: string | null;
   };
   created_at: string;
 };
@@ -482,6 +484,12 @@ export default function HistoryPage() {
                                 <p className="text-sm text-muted">
                                   {money(p.amount)} · {purchaseStatus(p)}
                                 </p>
+                                {p.metadata?.type === "game_account_offer_purchase" && p.status === "success" && p.metadata?.fulfillment === "manual" && !p.metadata?.game_account_delivery && !p.metadata?.game_account_deliveries && (
+                                  <p className="mt-3 rounded-xl bg-[var(--warning-bg)] p-3 text-sm font-semibold leading-6 text-[var(--warning)]">{t(lang, "wallet.waitingAdminDelivery")}</p>
+                                )}
+                                {p.status === "success" && typeof p.metadata?.admin_message === "string" && p.metadata.admin_message && (
+                                  <p className="mt-3 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] p-3 text-sm leading-6"><b>{t(lang, "wallet.adminMessage")}</b> {p.metadata.admin_message}</p>
+                                )}
                                 {p.status === "success" && p.metadata?.game_account_delivery && (
                                   <div className="mt-3 w-fit max-w-full rounded-xl border border-[var(--border-strong)] bg-surface p-3 text-sm">
                                     <p>

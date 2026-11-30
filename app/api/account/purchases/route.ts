@@ -15,6 +15,8 @@ export async function GET(request: Request) {
       const accounts = await readCommunityAccounts();
       for (const purchase of purchases) {
         if (purchase.status !== "success" || purchase.metadata?.type !== "game_account_offer_purchase" || purchase.metadata?.offer_type !== "community" || typeof purchase.metadata.offer_id !== "string") continue;
+        // Đơn giao thủ công: giữ acc admin đã nhập, không đè bằng acc trong file kho.
+        if (purchase.metadata?.fulfillment === "manual") continue;
         purchase.metadata.game_account_deliveries = accountsForTransaction(accounts, purchase.id, Number(purchase.metadata.quantity) || 1);
       }
     } catch {

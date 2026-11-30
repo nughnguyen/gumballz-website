@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { timingSafeEqual } from 'node:crypto';
 import { serverSupabase as supabase } from '@/app/utils/supabaseServer';
-import { buildDiscordPaymentReviewPayload, discordWebhookUrlWithComponents } from '@/app/utils/discordPaymentReview';
+import { buildDiscordPaymentReviewPayload, discordWebhookUrlWithComponents, notifyGameAccountPurchase } from '@/app/utils/discordPaymentReview';
 import { processIphoneNotification, type AutoCompletedNotice, type IphoneStore } from './process';
 
 export const dynamic = 'force-dynamic';
@@ -100,11 +100,28 @@ const store: IphoneStore = {
 };
 
 /** Discord notification for an auto-completed payment. Best-effort: a
- *  failure here must never fail the webhook itself. */
+ *  failure here must never fail the webhook itself. Đơn mua acc game gửi
+ *  thông báo riêng (mã đơn, loại acc, mã giao dịch) thay cho mẫu chung. */
 async function notifyAutoCompleted(notice: AutoCompletedNotice): Promise<void> {
     const discordWebhookUrl = process.env.DISCORD_PAYMENT_REVIEW_WEBHOOK_URL;
     if (!discordWebhookUrl) return;
     try {
+        if (notice.metadata?.type === 'game_account_offer_purchase') {
+            await notifyGameAccountPurchase({
+                userId: notice.userId,
+                amount: notice.amount,
+                orderCode: notice.orderCode,
+                transactionId: notice.transactionId,
+                offerTitle: typeof notice.metadata?.offer_title === 'string' ? notice.metadata.offer_title : 'Tài khoản game',
+                offerType: typeof notice.metadata?.offer_type === 'string' ? notice.metadata.offer_type : 'individual',
+                quantity: typeof notice.metadata?.quantity === 'number' ? notice.metadata.quantity : 1,
+                packCode: typeof notice.metadata?.pack_code === 'string' ? notice.metadata.pack_code : null,
+                paidVia: 'Chuyển khoản',
+                fulfillment: notice.metadata?.fulfillment === 'manual' ? 'manual' : 'auto',
+                timestamp: new Date().toISOString(),
+            });
+            return;
+        }
         const response = await fetch(discordWebhookUrlWithComponents(discordWebhookUrl), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
