@@ -53,7 +53,7 @@ export default function CommunityAccounts(){
    </dl>
    </div>
    <div aria-hidden className="relative hidden h-44 w-52 lg:block">
-     <div className="fx-lift absolute right-2 top-0 grid size-28 place-items-center rounded-3xl bg-gradient-to-br from-[#059669] to-[#0d9488] text-white shadow-[var(--elevation-card-hover)] ring-1 ring-white/30"><Warehouse size={52} /></div>
+     <div className="fx-lift absolute right-2 top-0 grid size-28 place-items-center rounded-3xl bg-gradient-to-br from-[#00B4D8] to-[#0077B6] text-white shadow-[var(--elevation-card-hover)] ring-1 ring-white/30"><Warehouse size={52} /></div>
      <div className="absolute bottom-4 left-0 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2 shadow-[var(--elevation-card)]" style={{ animation: "hero-fade .6s .2s ease both" }}><p className="text-[11px] font-bold text-[var(--muted)]">{t(lang, "gameacc.community.stockLeft")}</p><p className="text-base font-black tabular-nums text-[var(--primary)]">{loading ? "…" : tf(lang, "gameacc.community.accsN", { n: stockOnPage })}</p></div>
    </div>
    </div>

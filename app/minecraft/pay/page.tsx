@@ -398,7 +398,7 @@ function PayContent() {
               </div>
 
               {/* Amount Banner - Full width */}
-              <div className="clay-card p-6 bg-linear-to-br from-[#5eead4] to-[#0e7490] relative overflow-hidden max-w-[732px] mx-auto">
+              <div className="clay-card p-6 bg-linear-to-br from-[#48CAE4] to-[#0077B6] relative overflow-hidden max-w-[732px] mx-auto">
                 <div className="relative z-10 flex items-center justify-center gap-8">
                   <div className="text-center">
                     <div className="text-[var(--foreground)]/60 text-xs font-black uppercase tracking-wider mb-1">{t(lang, "pay.amountToPay")}</div>

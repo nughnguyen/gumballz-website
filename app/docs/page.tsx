@@ -72,7 +72,7 @@ function DocSectionCard({
   if (section.id === "api") {
     return (
       <article className="chocode-card flex flex-col p-5 sm:p-6">
-        <span className="grid size-11 place-items-center rounded-xl bg-[#0e7490] text-white shadow-[var(--elevation-card)]">
+        <span className="grid size-11 place-items-center rounded-xl bg-[#0077B6] text-white shadow-[var(--elevation-card)]">
           <Plug size={20} />
         </span>
         <h2 className="mt-4 text-xl font-black text-[var(--foreground)]">{section.title}</h2>

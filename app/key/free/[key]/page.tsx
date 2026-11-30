@@ -44,7 +44,7 @@ export default function FreeKeyClaimPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#071c2e] via-[#0c2a42] to-[#071c2e] flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-[#03045E] via-[#023E8A] to-[#03045E] flex items-center justify-center p-4">
       <motion.div
         initial={{ opacity: 0, scale: 0.9, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}

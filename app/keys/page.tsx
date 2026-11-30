@@ -41,7 +41,7 @@ export default function KeysPage(){
 
       <div className="mt-5 grid gap-4 lg:grid-cols-2">
         <article className="chocode-card flex flex-col overflow-hidden">
-          <div aria-hidden className="h-1 shrink-0 bg-gradient-to-r from-[#059669] to-[#0d9488]" />
+          <div aria-hidden className="h-1 shrink-0 bg-gradient-to-r from-[#00B4D8] to-[#0077B6]" />
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-strong)] bg-[var(--surface-hover)] px-5 py-4 sm:px-6"><div className="flex min-w-0 items-center gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--success-bg)] text-[var(--success)]"><Gift size={20}/></span><div className="min-w-0"><h3 className="font-semibold">{t(lang,"keys.trial")}</h3><p className="text-xs text-[var(--muted)]">{t(lang,"keys.trialSub")}</p></div></div><span className="chocode-badge shrink-0">Free / 24h</span></div>
           <div className="flex flex-1 flex-col p-5 sm:p-6">
             <p className="text-2xl font-bold">0 ₫</p>
