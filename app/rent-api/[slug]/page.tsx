@@ -344,8 +344,15 @@ export default function ApiDetailPage({ params }: { params: Promise<{ slug: stri
         <section aria-label={tf(lang, "rentapi.howToCall", { name: platform.name })} className={CARD}>
           <h2 className="text-lg font-semibold text-foreground">{tf(lang, "rentapi.howToCall", { name: platform.name })}</h2>
           <p className="mt-2 text-sm text-muted [text-wrap:pretty]">
-            {t(lang, "rentapi.howA")} <code className="font-mono text-foreground">X-API-Key</code> {t(lang, "rentapi.howB")}{" "}
-            <code className="break-all font-mono text-foreground">{platform.baseUrl}</code>{t(lang, "rentapi.howC")}{" "}
+            {t(lang, "rentapi.howA")} <code className="font-mono text-foreground">X-API-Key</code>
+            {platform.baseUrl ? (
+              <>
+                {" "}
+                {t(lang, "rentapi.howB")}{" "}
+                <code className="break-all font-mono text-foreground">{platform.baseUrl}</code>
+              </>
+            ) : null}
+            {t(lang, "rentapi.howC")}{" "}
             <Link href="/docs" className="font-medium text-primary underline">{t(lang, "rentapi.howDocsLink")}</Link>.
           </p>
         </section>

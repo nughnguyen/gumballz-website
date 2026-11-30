@@ -47,7 +47,7 @@ export const API_PLATFORMS: ApiPlatform[] = [
     slug: "muse",
     name: "Muse from Meta API",
     group: "AI Suite",
-    baseUrl: "https://muse-api.chocode.com.vn",
+    baseUrl: "",
     description:
       "Cổng AI Agent, Cloud VM Sandbox, Spaces V2 & Voice TTS của Muse from Meta (v18.0.0.8.161)",
     highlights: [
@@ -77,7 +77,7 @@ export const API_PLATFORMS: ApiPlatform[] = [
     slug: "shopee-affiliate",
     name: "Shopee Affiliate API",
     group: "E-commerce API",
-    baseUrl: "https://shopee-affiliate.chocode.com.vn",
+    baseUrl: "",
     description: "Cổng tiếp thị liên kết Shopee Affiliate & Open API GraphQL",
     highlights: [
       "112 endpoint Shopee Affiliate",
@@ -106,7 +106,7 @@ export const API_PLATFORMS: ApiPlatform[] = [
     slug: "shopee",
     name: "Shopee API",
     group: "E-commerce API",
-    baseUrl: "https://shopee-api.chocode.com.vn",
+    baseUrl: "",
     description:
       "338 API Shopee: Quản lý Cookie theo API Key, Tạo link Affiliate, Sản phẩm, Cửa hàng, Đơn hàng, Giỏ hàng, Đặt hàng, Chat & Upload Video",
     highlights: [
@@ -136,7 +136,7 @@ export const API_PLATFORMS: ApiPlatform[] = [
     slug: "tiktok-app",
     name: "TikTok App API",
     group: "Social API",
-    baseUrl: "https://tiktok-app.chocode.com.vn",
+    baseUrl: "",
     description:
       "132 API TikTok App: Quản lý Cookie & Đăng nhập Email theo API Key, Nhắn tin IM, Tim/Follow/Comment, Tải Video không logo, Đăng Video, TikTok Shop & Livestream",
     highlights: [
