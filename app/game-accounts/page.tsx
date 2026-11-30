@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, BookOpen, Dices, Gamepad2, ShoppingBag, Users } from "lucide-react";
+import { T } from "@/app/components/language";
 import {
   DEFAULT_GAME_ACCOUNT_SECTIONS,
   getCmsSettings,
@@ -42,7 +43,7 @@ function GameAccountCard({ section }: { section: CmsGameAccountSection }) {
       <h2 className="mt-4 text-xl font-black text-[var(--foreground)]">{section.title}</h2>
       <p className="mt-2 flex-1 text-sm leading-6 text-[var(--muted)]">{section.description}</p>
       <Link href={section.href} className="chocode-btn mt-5 justify-center text-sm">
-        Mở {section.title} <ArrowRight size={16} />
+        <T k="gameacc.openSection" v={{ title: section.title }} /> <ArrowRight size={16} />
       </Link>
     </article>
   );
@@ -54,15 +55,15 @@ export default async function GameAccountsHubPage() {
   return (
     <main className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6">
       <header className="mt-4">
-        <h1 className="text-3xl font-black text-[var(--foreground)] sm:text-4xl">Tài khoản game</h1>
+        <h1 className="text-3xl font-black text-[var(--foreground)] sm:text-4xl"><T k="gameacc.hubTitle" /></h1>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--muted)]">
-          Acc game riêng, túi mù tài khoản và acc cộng đồng của GumballZ Hub — chọn một mục bên dưới để xem.
+          <T k="gameacc.hubSub" />
         </p>
       </header>
 
       {sections.length === 0 ? (
         <p className="chocode-card mt-6 p-5 text-sm font-semibold text-[var(--muted)]">
-          Chưa có mục tài khoản game nào. Vui lòng quay lại sau.
+          <T k="gameacc.hubEmpty" />
         </p>
       ) : (
         <div className="mt-6 grid items-stretch gap-5 md:grid-cols-3">
@@ -73,11 +74,11 @@ export default async function GameAccountsHubPage() {
       )}
 
       <p className="mt-6 flex flex-wrap items-center gap-2 text-sm font-semibold text-[var(--muted)]">
-        <BookOpen size={16} /> Cần hỗ trợ thêm? Liên hệ qua{" "}
+        <BookOpen size={16} /> <T k="gameacc.hubHelp" />{" "}
         <Link href="/contact" className="font-bold text-[var(--primary)] underline">
-          trang liên hệ <ArrowUpRight size={14} className="inline" />
+          <T k="gameacc.hubContact" /> <ArrowUpRight size={14} className="inline" />
         </Link>{" "}
-        hoặc email contact.gumballz@gmail.com.
+        <T k="gameacc.hubEmail" />
       </p>
     </main>
   );

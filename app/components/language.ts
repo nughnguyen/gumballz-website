@@ -1,8 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { ReactNode } from "react";
+import { chromeStrings } from "./i18n/chrome";
+import { homeStoreStrings } from "./i18n/home_store";
+import { shopStrings } from "./i18n/shop";
+import { docsCommunityStrings } from "./i18n/docs_community";
 
 export type Lang = "vi" | "en";
+export type StrEntry = { vi: string; en: string };
+export type StrDict = Record<string, StrEntry>;
 
 const KEY = "gz-lang";
 const EVENT = "gz-lang-change";
@@ -25,8 +32,12 @@ export function setLang(lang: Lang) {
 }
 
 export function useLang(): Lang {
-  const [lang, setLangState] = useState<Lang>(() => readLang());
+  // Luôn khởi tạo "vi" (giống server) rồi đồng bộ sau mount: tránh hydration
+  // mismatch khi localStorage đã lưu "en" (server luôn render tiếng Việt).
+  // Lần vẽ đầu sau mount vẫn là VI, effect đổi sang EN ngay sau đó.
+  const [lang, setLangState] = useState<Lang>("vi");
   useEffect(() => {
+    setLangState(readLang());
     const onChange = (e: Event) => setLangState((e as CustomEvent<Lang>).detail ?? readLang());
     const onStorage = (e: StorageEvent) => { if (e.key === KEY) setLangState(readLang()); };
     window.addEventListener(EVENT, onChange);
@@ -39,7 +50,7 @@ export function useLang(): Lang {
   return lang;
 }
 
-const STRINGS: Record<string, { vi: string; en: string }> = {
+const STRINGS: StrDict = {
   "nav.account": { vi: "Tài khoản", en: "Account" },
   "nav.home": { vi: "Trang chủ", en: "Home" },
   "nav.orders": { vi: "Đơn dịch vụ", en: "Service orders" },
@@ -87,10 +98,40 @@ const STRINGS: Record<string, { vi: string; en: string }> = {
   "menu.logout": { vi: "Đăng xuất", en: "Log out" },
   "notif.empty": { vi: "Chưa có thông báo nào.", en: "No notifications yet." },
   "notif.emptySub": { vi: "Thông báo về đơn hàng và ví sẽ xuất hiện tại đây.", en: "Order and wallet notifications will appear here." },
+  ...chromeStrings,
+  ...homeStoreStrings,
+  ...shopStrings,
+  ...docsCommunityStrings,
 };
 
 export function t(lang: Lang, key: string): string {
   const entry = STRINGS[key];
   if (!entry) return key;
   return entry[lang];
+}
+
+// Dịch có chèn biến: dict ghi "Còn {n} tài khoản" / "{n} accounts left".
+export function tf(lang: Lang, key: string, vars?: Record<string, string | number>): string {
+  let s = t(lang, key);
+  if (vars) for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, String(v));
+  return s;
+}
+
+// Dịch có fallback: dùng cho nội dung dữ liệu (vd mô tả API/tool theo id) —
+// key chưa có thì giữ nguyên chuỗi gốc thay vì hiện key thô.
+export function tOr(lang: Lang, key: string, fallback: string): string {
+  return STRINGS[key] ? t(lang, key) : fallback;
+}
+
+export function useT(): (key: string, vars?: Record<string, string | number>) => string {
+  const lang = useLang();
+  return (key, vars) => tf(lang, key, vars);
+}
+
+// Component dịch dùng trong Server Component: lần render đầu (SSR + hydration)
+// luôn là tiếng Việt nên khớp server, sau mount useLang đổi sang ngôn ngữ đã
+// lưu mà không gây lỗi hydration.
+export function T({ k, v }: { k: string; v?: Record<string, string | number> }): ReactNode {
+  const lang = useLang();
+  return tf(lang, k, v);
 }

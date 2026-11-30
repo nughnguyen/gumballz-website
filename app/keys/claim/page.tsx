@@ -4,8 +4,10 @@ import { useEffect, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { Key, CheckCircle2, Copy, Download, AlertCircle } from "lucide-react";
+import { useLang, t } from "@/app/components/language";
 
 function ClaimKeyContent() {
+  const lang = useLang();
   const searchParams = useSearchParams();
   const [key, setKey] = useState<string>("");
   const [copied, setCopied] = useState(false);
@@ -16,7 +18,7 @@ function ClaimKeyContent() {
     if (keyParam) {
       setKey(keyParam);
     } else {
-      setError("Không tìm thấy key trong URL");
+      setError(t(lang,"keys.claimNoKey"));
     }
   }, [searchParams]);
 
@@ -39,16 +41,16 @@ function ClaimKeyContent() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-[#071c2e] via-[#0c2a42] to-[#071c2e] flex items-center justify-center p-4">
       <motion.div
         initial={{ opacity: 0, scale: 0.9, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         className="max-w-2xl w-full"
       >
         {error ? (
-          <div className="bg-red-500/10 border border-red-500/20 rounded-2xl p-8 text-center">
+          <div className="bg-[var(--error-bg)] border border-red-500/20 rounded-2xl p-8 text-center">
             <AlertCircle className="w-16 h-16 text-red-500 mx-auto mb-4" />
-            <h1 className="text-2xl font-bold text-white mb-2">Lỗi</h1>
+            <h1 className="text-2xl font-bold text-white mb-2">{t(lang,"keys.claimErrorTitle")}</h1>
             <p className="text-red-200">{error}</p>
           </div>
         ) : (
@@ -62,14 +64,14 @@ function ClaimKeyContent() {
 
             {/* Title */}
             <h1 className="text-3xl md:text-4xl font-black text-white text-center mb-3">
-              Key Premium Của Bạn
+              {t(lang,"keys.claimPremiumTitle")}
             </h1>
-            <p className="text-slate-400 text-center mb-8">
-              Cảm ơn bạn đã mua key premium! Sao chép key bên dưới để sử dụng.
+            <p className="text-[var(--muted)] text-center mb-8">
+              {t(lang,"keys.claimPremiumDesc")}
             </p>
 
             {/* Key Display */}
-            <div className="bg-slate-900/50 rounded-xl p-6 border border-slate-700/50 mb-6">
+            <div className="bg-[#0a2540]/50 rounded-xl p-6 border border-slate-700/50 mb-6">
               <div className="flex items-center gap-2 mb-3">
                 <Key className="w-5 h-5 text-blue-400" />
                 <span className="text-sm font-semibold text-slate-300 uppercase tracking-wide">
@@ -89,12 +91,12 @@ function ClaimKeyContent() {
                   {copied ? (
                     <>
                       <CheckCircle2 className="w-5 h-5" />
-                      Đã sao chép!
+                      {t(lang,"keys.copied")}
                     </>
                   ) : (
                     <>
                       <Copy className="w-5 h-5" />
-                      Sao chép Key
+                      {t(lang,"keys.copyKey")}
                     </>
                   )}
                 </button>
@@ -103,7 +105,7 @@ function ClaimKeyContent() {
                   className="py-3 px-6 bg-slate-700 hover:bg-slate-600 text-white rounded-lg font-semibold transition-colors flex items-center gap-2"
                 >
                   <Download className="w-5 h-5" />
-                  Tải xuống
+                  {t(lang,"keys.download")}
                 </button>
               </div>
             </div>
@@ -112,19 +114,19 @@ function ClaimKeyContent() {
             <div className="bg-blue-500/10 border border-blue-500/20 rounded-xl p-6">
               <h3 className="font-bold text-white mb-3 flex items-center gap-2">
                 <Key className="w-5 h-5 text-blue-400" />
-                Hướng dẫn sử dụng
+                {t(lang,"keys.howToUse")}
               </h3>
               <ol className="space-y-2 text-sm text-slate-300 list-decimal list-inside">
-                <li>Mở game và khởi động Mod Menu</li>
-                <li>Nhập key vừa sao chép vào form login</li>
-                <li>Tận hưởng các tính năng premium</li>
+                <li>{t(lang,"keys.claimStep1")}</li>
+                <li>{t(lang,"keys.claimStep2")}</li>
+                <li>{t(lang,"keys.claimStep3")}</li>
               </ol>
             </div>
 
             {/* Warning */}
             <div className="mt-6 bg-[var(--primary)]/10 border border-[#3BA7F2]/20 rounded-xl p-4">
               <p className="text-xs text-[var(--primary)]/80 leading-relaxed">
-                ⚠️ <strong>Lưu ý:</strong> Vui lòng lưu key này cẩn thận. Nếu mất key, bạn sẽ không thể khôi phục.
+                ⚠️ <strong>{t(lang,"keys.claimNote")}</strong> {t(lang,"keys.claimWarn")}
               </p>
             </div>
           </div>
@@ -137,7 +139,7 @@ function ClaimKeyContent() {
 export default function ClaimKeyPage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-[#071c2e] via-[#0c2a42] to-[#071c2e] flex items-center justify-center">
         <div className="animate-spin rounded-full h-12 w-12 border-4 border-blue-500/20 border-t-blue-500"></div>
       </div>
     }>

@@ -2,48 +2,51 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Ocean Breeze — tông xanh navy pastel dịu mắt, cả sáng và tối.
+   Sáng: nền biển nhạt, chữ navy đậm. Tối: nền navy biển sâu, chữ pastel nhạt.
+   Chữ phải rõ: foreground/muted đều đạt tương phản ≥ 4.5:1 trên nền của nó. */
 :root {
   color-scheme:light;
-  --primary:#2563eb; --primary-solid:#2563eb; --primary-hover:#3b76ee; --primary-foreground:#fff;
-  --primary-light:rgba(37,99,235,.08);
-  --sky-accent:#7c3aed;
-  --background:#f4f4f6; --surface:#fff; --surface-hover:#f8f8fa; --popover:#fff;
-  --foreground:#2c2c2c; --muted:#707070;
-  --border:#f7f7f8; --border-strong:#eaeaea; --item-hover:#f4f4f6;
-  --secondary:#e7e8ec; --secondary-hover:#dbdce2; --button-hover:#f1f1f3;
-  --ring-focus:rgba(37,99,235,.12); --border-focus:#2563eb;
-  --skeleton:#e7e7ea; --card-ring:rgba(0,0,0,.03);
-  --elevation-card:0 1px 2px 0 rgba(0,0,0,.04),0 2px 8px -2px rgba(0,0,0,.06);
-  --elevation-card-hover:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1);
-  --elevation-popover:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);
-  --elevation-modal:0 20px 25px -5px rgba(0,0,0,.1),0 8px 10px -6px rgba(0,0,0,.1);
-  --danger:#c70036; --danger-bg:rgba(255,32,86,.1);
-  --error:#c10007; --error-bg:#fef2f2;
-  --success:#007a55; --success-bg:#ecfdf5;
-  --warning:#bb4d00; --warning-bg:#fffbeb;
-  --neutral:#52525c; --neutral-bg:#f4f4f5;
+  --primary:#0e7490; --primary-solid:#0e7490; --primary-hover:#0a5f76; --primary-foreground:#fff;
+  --primary-light:rgba(14,116,144,.10);
+  --sky-accent:#0891b2;
+  --background:#e9f3f7; --surface:#ffffff; --surface-hover:#eef7fa; --popover:#ffffff;
+  --foreground:#0b2e4a; --muted:#476b84;
+  --border:#dcebf2; --border-strong:#c3d9e4; --item-hover:#e2f0f6;
+  --secondary:#d9ecf3; --secondary-hover:#c8e2ec; --button-hover:#e2f0f6;
+  --ring-focus:rgba(14,116,144,.15); --border-focus:#0e7490;
+  --skeleton:#d8e6ec; --card-ring:rgba(11,46,74,.05);
+  --elevation-card:0 1px 2px 0 rgba(11,46,74,.05),0 2px 8px -2px rgba(11,46,74,.07);
+  --elevation-card-hover:0 4px 6px -1px rgba(11,46,74,.10),0 2px 4px -2px rgba(11,46,74,.10);
+  --elevation-popover:0 10px 15px -3px rgba(11,46,74,.10),0 4px 6px -4px rgba(11,46,74,.08);
+  --elevation-modal:0 20px 25px -5px rgba(11,46,74,.14),0 8px 10px -6px rgba(11,46,74,.10);
+  --danger:#be123c; --danger-bg:rgba(190,18,60,.08);
+  --error:#b91c1c; --error-bg:#fef2f2;
+  --success:#047857; --success-bg:#d9f2e7;
+  --warning:#9a3412; --warning-bg:#ffedd5;
+  --neutral:#475569; --neutral-bg:#eef4f7;
   --font-sans:var(--font-space-grotesk),ui-sans-serif,system-ui,sans-serif;
   --font-mono:var(--font-jetbrains-mono),ui-monospace,SFMono-Regular,monospace;
 }
 .dark {
   color-scheme:dark;
-  --primary:#60a5fa; --primary-solid:#2563eb; --primary-hover:#3b76ee; --primary-foreground:#fff;
-  --primary-light:rgba(96,165,250,.15);
-  --background:#05060f; --surface:#0f111a; --surface-hover:#141722; --popover:#171a26;
-  --foreground:#e9edf5; --muted:#8b93a7;
-  --border:rgba(160,180,220,.12); --border-strong:rgba(160,180,220,.16); --item-hover:hsla(0,0%,100%,.05);
-  --secondary:hsla(0,0%,100%,.08); --secondary-hover:hsla(0,0%,100%,.13); --button-hover:hsla(0,0%,100%,.08);
-  --ring-focus:rgba(96,165,250,.15); --border-focus:rgba(96,165,250,.6);
-  --skeleton:hsla(0,0%,100%,.08); --card-ring:hsla(0,0%,100%,.1);
+  --primary:#0d9488; --primary-solid:#0d9488; --primary-hover:#14b8a6; --primary-foreground:#fff;
+  --primary-light:rgba(45,212,191,.14);
+  --background:#071c2e; --surface:#0c2a42; --surface-hover:#103350; --popover:#0e2f4a;
+  --foreground:#d9edf7; --muted:#9db9cc;
+  --border:rgba(160,200,225,.12); --border-strong:rgba(160,200,225,.20); --item-hover:hsla(200,60%,70%,.08);
+  --secondary:hsla(200,55%,60%,.12); --secondary-hover:hsla(200,55%,60%,.18); --button-hover:hsla(200,55%,60%,.10);
+  --ring-focus:rgba(45,212,191,.18); --border-focus:rgba(45,212,191,.55);
+  --skeleton:hsla(200,60%,70%,.10); --card-ring:hsla(200,60%,70%,.12);
   --elevation-card:0 1px 2px 0 rgba(0,0,0,.4);
   --elevation-card-hover:0 4px 6px -1px rgba(0,0,0,.5);
   --elevation-popover:0 10px 15px -3px rgba(0,0,0,.5),0 4px 6px -4px rgba(0,0,0,.5);
   --elevation-modal:0 20px 25px -5px rgba(0,0,0,.6),0 8px 10px -6px rgba(0,0,0,.6);
-  --danger:#ff637e; --danger-bg:rgba(255,32,86,.1);
-  --error:#ff6467; --error-bg:rgba(251,44,54,.1);
-  --success:#00d492; --success-bg:rgba(0,188,125,.15);
-  --warning:#ff8904; --warning-bg:rgba(254,154,0,.15);
-  --neutral:#9f9fa9; --neutral-bg:hsla(240,4%,46%,.15);
+  --danger:#fb7185; --danger-bg:rgba(251,113,133,.12);
+  --error:#f87171; --error-bg:rgba(248,113,113,.12);
+  --success:#34d399; --success-bg:rgba(52,211,153,.14);
+  --warning:#fbbf24; --warning-bg:rgba(251,191,36,.14);
+  --neutral:#a8bfcf; --neutral-bg:hsla(200,40%,60%,.12);
 }
 @theme inline {
   --color-background:var(--background); --color-foreground:var(--foreground);
@@ -99,6 +102,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   transition:background-color .15s ease,color .15s ease,transform .15s ease;
 }
 .chocode-btn:hover,.neo-button:hover,.clay-button:hover { background:var(--primary-hover); }
+/* Biến thể nút cho nhãn dài (vd: "Đã chuyển khoản ngân hàng khác — nhờ Admin
+   duyệt" trong cột hẹp trang thanh toán Minecraft): cho phép xuống dòng và
+   cao tự nhiên. Để dạng class riêng (không dùng utility whitespace-normal /
+   h-auto) vì .clay-button không nằm trong layer nên utility Tailwind không
+   thắng được white-space:nowrap / height:2.5rem của nó. */
+.clay-button-wrap { white-space:normal; height:auto; min-height:2.5rem; padding-top:.5rem; padding-bottom:.5rem; line-height:1.35; }
 .chocode-btn:active,.neo-button:active,.clay-button:active { transform:scale(.98); }
 .chocode-btn-secondary,.neo-button-secondary,.clay-button-secondary {
   display:inline-flex; align-items:center; justify-content:center; gap:.5rem; flex-shrink:0;
@@ -159,7 +168,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .chocode-callout-info,.neo-callout-info { background:var(--primary-light); }
 .chocode-callout-warning,.neo-callout-warning { background:var(--warning-bg); border-left-color:var(--warning); }
 .chocode-callout-success,.neo-callout-success { background:var(--success-bg); border-left-color:var(--success); }
-.chocode-code,.neo-code { overflow-x:auto; border:1px solid var(--border-strong); border-radius:12px; background:#171820; color:#f8f8fa; box-shadow:var(--elevation-card); padding:1rem; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:.85rem; line-height:1.7; }
+.chocode-code,.neo-code { overflow-x:auto; border:1px solid var(--border-strong); border-radius:12px; background:#0a1c2e; color:#d9edf7; box-shadow:var(--elevation-card); padding:1rem; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:.85rem; line-height:1.7; }
 
 /* ---- Motion: toast slide-in, hero dots, dotted-grid search bg ---- */
 @keyframes toast-in { from { opacity:0; transform:translateY(12px) scale(.97); } to { opacity:1; transform:translateY(0) scale(1); } }
@@ -195,12 +204,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .hero-slide-in > *:nth-child(3) { animation-delay:.12s; }
 .hero-slide-in > *:nth-child(4) { animation-delay:.18s; }
 .dots-bg { background-image:radial-gradient(rgba(148,163,184,.25) 1px,transparent 1px); background-size:22px 22px; }
-.night-sky,.sky-vars { --sky-star:#2563eb; --sky-meteor:#2563eb; --sky-tail:rgba(37,99,235,.55); --sky-glow:rgba(37,99,235,.25); --sky-star-opacity:0.35; }
-.night-sky { background:linear-gradient(135deg,#e8f0ff,#f6f9ff 50%,#e9edff); }
-.dark .night-sky,.dark .sky-vars { --sky-star:#fff; --sky-meteor:#fff; --sky-tail:rgba(191,219,254,.9); --sky-glow:rgba(147,197,253,.7); --sky-star-opacity:0.7; }
-.dark .night-sky { background:linear-gradient(135deg,#0a0f24,#101a3d 55%,#1a2b6d); }
-.night-sky,.sky-vars { --sky-accent:#7c3aed; }
-.dark .night-sky,.dark .sky-vars { --sky-accent:#a78bfa; }
+.night-sky,.sky-vars { --sky-star:#0e7490; --sky-meteor:#0891b2; --sky-tail:rgba(8,145,178,.55); --sky-glow:rgba(14,116,144,.25); --sky-star-opacity:0.45; }
+.night-sky { background:linear-gradient(135deg,#d6edf5,#f0f9fc 50%,#d9eef6); }
+.dark .night-sky,.dark .sky-vars { --sky-star:#d9edf7; --sky-meteor:#5eead4; --sky-tail:rgba(94,234,212,.9); --sky-glow:rgba(45,212,191,.7); --sky-star-opacity:0.7; }
+.dark .night-sky { background:linear-gradient(135deg,#061a2e,#0a2740 55%,#0d3a5c); }
+.night-sky,.sky-vars { --sky-accent:#0891b2; }
+.dark .night-sky,.dark .sky-vars { --sky-accent:#2dd4bf; }
 .sky-full .night-stars { background-size:460px 460px; }
 .sky-full { --meteor-distance:150vmax; }
 .sky-grid { background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px); background-size:44px 44px; }
@@ -811,7 +820,7 @@ h1 .box-decoration-clone { padding-top: 0.55em; }
 .app-glow {
   background:
     radial-gradient(48rem 26rem at 88% -6%, color-mix(in srgb, var(--primary) 14%, transparent), transparent 70%),
-    radial-gradient(36rem 24rem at 18% 104%, color-mix(in srgb, #7c3aed 9%, transparent), transparent 70%);
+    radial-gradient(36rem 24rem at 18% 104%, color-mix(in srgb, #0891b2 9%, transparent), transparent 70%);
   animation: aurora-drift 22s ease-in-out infinite alternate;
 }
 @keyframes aurora-drift {

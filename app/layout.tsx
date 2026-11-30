@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import SiteChrome from "./components/SiteChrome";
+import { Footer } from "./components/Footer";
 import ClickEffects from "./components/ClickEffects";
 import { ToastProvider } from "./components/Toast";
 
@@ -28,5 +29,5 @@ export default function RootLayout({children}:{children:React.ReactNode}){
   // class "dark" theo localStorage trước khi paint; nếu React cũng render
   // className="dark" thì lúc hydration React sẽ ghi đè lại thành dark và
   // chế độ sáng đã lưu sẽ mất tác dụng.
-  return <html lang="vi" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{__html:themeScript}}/></head><body className={`${spaceGrotesk.variable} ${jetBrainsMono.variable} min-h-screen antialiased`}><ToastProvider><SiteChrome>{children}</SiteChrome><ClickEffects /></ToastProvider></body></html>;
+  return <html lang="vi" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{__html:themeScript}}/></head><body className={`${spaceGrotesk.variable} ${jetBrainsMono.variable} min-h-screen antialiased`}><ToastProvider><SiteChrome footer={<Footer />}>{children}</SiteChrome><ClickEffects /></ToastProvider></body></html>;
 }

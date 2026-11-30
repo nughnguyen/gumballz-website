@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowUpRight, Box, Check, ChevronLeft, ChevronRight, CircleHelp, Download, ExternalLink, Eye, KeyRound, LayoutGrid, List, LoaderCircle, PackageSearch, Plus, RotateCcw, Search, ShoppingBag, Store, WalletCards, X } from "lucide-react";
 import { supabase } from "@/app/utils/supabaseClient";
+import { t, tf, useLang, type Lang } from "../components/language";
 import HeroCarousel, { type HeroSlide } from "../components/HeroCarousel";
 import RecentSales from "./RecentSales";
 
@@ -27,16 +28,27 @@ type SortId = "featured" | "bestseller" | "price_low" | "price_high" | "newest";
 type ViewMode = "grid" | "list";
 
 const PAGE_SIZE = 8;
-const filters: { id: Category; label: string }[] = [{ id: "all", label: "Tất cả danh mục" }, { id: "tool", label: "Tool" }, { id: "key", label: "Key" }, { id: "coiz", label: "Coiz" }];
-const sortOptions: { id: SortId; label: string }[] = [
-  { id: "featured", label: "Nổi bật" },
-  { id: "bestseller", label: "Bán chạy" },
-  { id: "price_low", label: "Giá thấp" },
-  { id: "price_high", label: "Giá cao" },
-  { id: "newest", label: "Mới nhất" },
+const filters: { id: Category }[] = [{ id: "all" }, { id: "tool" }, { id: "key" }, { id: "coiz" }];
+const sortOptions: { id: SortId }[] = [
+  { id: "featured" },
+  { id: "bestseller" },
+  { id: "price_low" },
+  { id: "price_high" },
+  { id: "newest" },
 ];
+function filterLabel(lang: Lang, id: Category): string {
+  if (id === "all") return t(lang, "home.catAll");
+  return categoryLabel[id];
+}
+function sortLabel(lang: Lang, id: SortId): string {
+  if (id === "featured") return t(lang, "home.sortFeatured");
+  if (id === "bestseller") return t(lang, "home.sortBest");
+  if (id === "price_low") return t(lang, "home.sortPriceAsc");
+  if (id === "price_high") return t(lang, "home.sortPriceDesc");
+  return t(lang, "home.sortNewest");
+}
 const categoryLabel: Record<Exclude<Category, "all">, string> = { tool: "Tool", key: "Key", coiz: "Coiz" };
-const money = (amount: number) => amount === 0 ? "Miễn phí" : `${new Intl.NumberFormat("vi-VN").format(amount)} ₫`;
+const money = (amount: number, lang: Lang) => amount === 0 ? t(lang, "store.free") : `${new Intl.NumberFormat("vi-VN").format(amount)} ₫`;
 const currency = (amount: number) => `${new Intl.NumberFormat("vi-VN").format(amount)} ₫`;
 const finalPrice = (p: Product) => Math.round(p.price_vnd * (100 - (p.discount_percent || 0)) / 100);
 
@@ -168,6 +180,7 @@ const cardClass = "rounded-2xl bg-surface shadow-[var(--elevation-card)] ring-1 
 const viewToggleClass = "grid size-10 cursor-pointer place-items-center rounded-xl outline-none transition-colors";
 
 export default function StoreCatalog() {
+  const lang = useLang();
   const router = useRouter(); const params = useSearchParams();
   const category = (filters.some(x => x.id === params.get("category")) ? params.get("category") : "all") as Category;
   const [products, setProducts] = useState<Product[]>([]); const [loading, setLoading] = useState(true); const [loadError, setLoadError] = useState(false);
@@ -199,19 +212,19 @@ export default function StoreCatalog() {
     try {
       const { data: sessionData } = await supabase.auth.getSession(); if (!sessionData.session) { router.push(`/login?next=${encodeURIComponent(`/store?checkout=${p.id}`)}`); return }
       const response = await fetch("/api/products/checkout", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${sessionData.session.access_token}` }, body: JSON.stringify({ productId: p.id, paymentMethod, voucherCode }) }); const order = await response.json();
-      if (!response.ok || !order.success) { setNotice(order.error || "Không thể tạo đơn hàng."); return }
+      if (!response.ok || !order.success) { setNotice(order.error || t(lang, "store.checkoutFail")); return }
       setCheckoutProduct(null);
       if (order.paidWithWallet) { if (order.category === "key") { const check = await fetch(`/api/check-transaction?id=${encodeURIComponent(order.id)}`, { headers: { Authorization: `Bearer ${sessionData.session.access_token}` }, cache: "no-store" }); const issued = await check.json(); if (issued.success && issued.key) { router.push(`/keys/claim?key=${encodeURIComponent(issued.key)}`); return } } router.push("/account"); return }
       if (order.free) { if (order.category === "key") { const check = await fetch(`/api/check-transaction?id=${encodeURIComponent(order.id)}`, { headers: { Authorization: `Bearer ${sessionData.session.access_token}` }, cache: "no-store" }); const issued = await check.json(); if (issued.success && issued.key) { router.push(`/keys/claim?key=${encodeURIComponent(issued.key)}`); return } } router.push("/account"); return }
       const expiry = Math.floor(Date.now() / 1000) + 600; router.push(`/payment?amount=${order.amount}&content=${encodeURIComponent(order.content)}&method=Banking&expiry=${expiry}&txId=${order.id}`);
-    } catch { setNotice("Máy chủ chưa phản hồi. Vui lòng thử lại.") } finally { setBusy("") }
-  }, [router, voucherCode]);
+    } catch { setNotice(t(lang, "store.serverNoReply")) } finally { setBusy("") }
+  }, [lang, router, voucherCode]);
   useEffect(() => { let active = true; void (async () => { const { data } = await supabase.auth.getSession(); if (!data.session) return; const r = await fetch("/api/products/purchased", { headers: { Authorization: `Bearer ${data.session.access_token}` }, cache: "no-store" }); const d = await r.json(); if (active && d.success) { setPurchased(d.ids || []); setPurchasedTransactions(d.downloads || {}) } })(); return () => { active = false } }, []);
   async function downloadPurchased(productId: string) {
     const transactionId = purchasedTransactions[productId];
-    if (!transactionId) { setNotice("Không tìm thấy giao dịch mua để mở link tải."); return }
+    if (!transactionId) { setNotice(t(lang, "store.noTx")); return }
     setNotice(""); setBusy(`download:${productId}`);
-    try { const { data } = await supabase.auth.getSession(); if (!data.session) { router.push(`/login?next=${encodeURIComponent("/store")}`); return } const response = await fetch(`/api/product-download?transactionId=${encodeURIComponent(transactionId)}`, { headers: { Authorization: `Bearer ${data.session.access_token}` }, cache: "no-store" }); const result = await response.json(); if (!response.ok || !result.success || !result.url) { setNotice(result.error || "Không thể tải sản phẩm."); return } window.location.assign(result.url) } catch { setNotice("Máy chủ chưa phản hồi. Vui lòng thử lại.") } finally { setBusy("") }
+    try { const { data } = await supabase.auth.getSession(); if (!data.session) { router.push(`/login?next=${encodeURIComponent("/store")}`); return } const response = await fetch(`/api/product-download?transactionId=${encodeURIComponent(transactionId)}`, { headers: { Authorization: `Bearer ${data.session.access_token}` }, cache: "no-store" }); const result = await response.json(); if (!response.ok || !result.success || !result.url) { setNotice(result.error || t(lang, "store.downloadFail")); return } window.location.assign(result.url) } catch { setNotice(t(lang, "store.serverNoReply")) } finally { setBusy("") }
   }
   const buy = useCallback(async (p: Product) => {
     setNotice("");
@@ -221,17 +234,17 @@ export default function StoreCatalog() {
     try {
       const { data: sessionData } = await supabase.auth.getSession(); if (!sessionData.session) { router.push(`/login?next=${encodeURIComponent(`/store?checkout=${p.id}`)}`); return }
       const response = await fetch("/api/wallet", { headers: { Authorization: `Bearer ${sessionData.session.access_token}` }, cache: "no-store" }); const wallet = await response.json();
-      if (!response.ok || !wallet.success) { setNotice(wallet.error || "Không tải được số dư ví."); return }
+      if (!response.ok || !wallet.success) { setNotice(wallet.error || t(lang, "store.walletFail")); return }
       setWalletBalance(Number(wallet.balance) || 0); setCheckoutProduct(p);
-    } catch { setNotice("Không tải được số dư ví.") } finally { setBusy("") }
-  }, [checkout, router]);
+    } catch { setNotice(t(lang, "store.walletFail")) } finally { setBusy("") }
+  }, [checkout, lang, router]);
   useEffect(() => { const checkoutId = params.get("checkout"); if (!loading && checkoutId && checkoutHandled.current !== checkoutId) { const product = products.find(item => item.id === checkoutId); if (product) { checkoutHandled.current = checkoutId; router.replace(`/store?category=${product.category}`, { scroll: false }); void buy(product) } } }, [buy, loading, params, products, router]);
 
   function stockText(p: Product) {
     const inStock = p.stock_count === null || p.stock_count > 0;
-    if (!inStock) return "Hết hàng";
-    if (p.stock_count !== null && p.stock_count < 100) return `Còn ${p.stock_count} · Đã bán ${p.sales_count || 0}`;
-    return `Còn hàng · Đã bán ${p.sales_count || 0}`;
+    if (!inStock) return t(lang, "store.outOfStock");
+    if (p.stock_count !== null && p.stock_count < 100) return tf(lang, "store.stockLeft", { n: p.stock_count, s: p.sales_count || 0 });
+    return tf(lang, "store.inStockSold", { s: p.sales_count || 0 });
   }
   function badgeOf(p: Product) {
     if (p.discount_percent > 0) return `-${p.discount_percent}%`;
@@ -241,52 +254,52 @@ export default function StoreCatalog() {
   function actionButton(p: Product, className: string) {
     const alreadyBought = p.category === "tool" && purchased.includes(p.id);
     const inStock = p.stock_count === null || p.stock_count > 0;
-    if (p.category === "coiz") return <Link href="/store/coiz" className={`neo-button-secondary chocode-btn-sm ${className}`}><span>Nạp ngay</span><ArrowUpRight size={14} aria-hidden="true" /></Link>;
-    if (alreadyBought) return <button type="button" onClick={() => void downloadPurchased(p.id)} disabled={busy === `download:${p.id}`} className={`neo-button chocode-btn-sm ${className}`}>{busy === `download:${p.id}` ? <><LoaderCircle className="animate-spin" size={14} /> Đang tải…</> : <>Tải xuống <Download size={14} /></>}</button>;
-    return <button type="button" onClick={() => void buy(p)} disabled={!inStock || busy === p.id} className={`neo-button-secondary chocode-btn-sm ${className}`}>{busy === p.id ? <><LoaderCircle className="animate-spin" size={14} /> Đang tạo đơn…</> : <><ShoppingBag size={14} aria-hidden="true" /><span>{p.price_vnd === 0 ? "Nhận ngay" : "Mua ngay"}</span></>}</button>;
+    if (p.category === "coiz") return <Link href="/store/coiz" className={`neo-button-secondary chocode-btn-sm ${className}`}><span>{t(lang, "store.topUpNow")}</span><ArrowUpRight size={14} aria-hidden="true" /></Link>;
+    if (alreadyBought) return <button type="button" onClick={() => void downloadPurchased(p.id)} disabled={busy === `download:${p.id}`} className={`neo-button chocode-btn-sm ${className}`}>{busy === `download:${p.id}` ? <><LoaderCircle className="animate-spin" size={14} /> {t(lang, "store.downloading")}</> : <>{t(lang, "store.download")} <Download size={14} /></>}</button>;
+    return <button type="button" onClick={() => void buy(p)} disabled={!inStock || busy === p.id} className={`neo-button-secondary chocode-btn-sm ${className}`}>{busy === p.id ? <><LoaderCircle className="animate-spin" size={14} /> {t(lang, "store.creatingOrder")}</> : <><ShoppingBag size={14} aria-hidden="true" /><span>{p.price_vnd === 0 ? t(lang, "store.getNow") : t(lang, "store.buyNow")}</span></>}</button>;
   }
 
   return (
     <main className="min-h-screen bg-[var(--background)] px-5 pb-20 pt-6 md:px-10">
       <div className="mx-auto flex max-w-7xl flex-col gap-6">
-        <HeroCarousel slides={STORE_SLIDES} label="Giới thiệu Chợ sản phẩm số GumballZ" />
+        <HeroCarousel slides={STORE_SLIDES} label={t(lang, "store.heroLabel")} />
         <RecentSales />
 
-        <section aria-label="Tìm kiếm và lọc sản phẩm" className="flex flex-col gap-3">
+        <section aria-label={t(lang, "store.searchFilterLabel")} className="flex flex-col gap-3">
           <div className="flex flex-col gap-2 md:flex-row">
             <form onSubmit={searchSubmit} role="search" className="relative block min-w-0 flex-1">
-              <label htmlFor="store-search" className="sr-only">Tìm tên sản phẩm</label>
+              <label htmlFor="store-search" className="sr-only">{t(lang, "store.searchSr")}</label>
               <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
-              <input id="store-search" name="q" type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Tìm tên sản phẩm..." className="h-11 w-full rounded-xl border border-border-strong bg-surface pl-10 pr-3 text-base text-foreground outline-none transition-shadow placeholder:text-muted focus:border-focus focus:ring-2 focus:ring-focus md:h-10 md:text-sm" />
+              <input id="store-search" name="q" type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder={t(lang, "store.searchPh")} className="h-11 w-full rounded-xl border border-border-strong bg-surface pl-10 pr-3 text-base text-foreground outline-none transition-shadow placeholder:text-muted focus:border-focus focus:ring-2 focus:ring-focus md:h-10 md:text-sm" />
             </form>
             <div className="md:w-56">
-              <select aria-label="Danh mục" value={category} onChange={e => categoryChange(e.target.value as Category)} className={selectClass}>
-                {filters.map(item => <option key={item.id} value={item.id} className="bg-popover text-foreground">{item.label}</option>)}
+              <select aria-label={t(lang, "store.catLabel")} value={category} onChange={e => categoryChange(e.target.value as Category)} className={selectClass}>
+                {filters.map(item => <option key={item.id} value={item.id} className="bg-popover text-foreground">{filterLabel(lang, item.id)}</option>)}
               </select>
             </div>
-            <Link href="/my-shop" className="neo-button-secondary h-11 shrink-0 md:h-10"><Plus size={16} aria-hidden="true" />Đăng bán sản phẩm</Link>
+            <Link href="/my-shop" className="neo-button-secondary h-11 shrink-0 md:h-10"><Plus size={16} aria-hidden="true" />{t(lang, "store.sellProduct")}</Link>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <p className="min-w-0 flex-1 text-sm text-muted" aria-live="polite">
-              {loading ? <span className="block h-4 w-28 animate-pulse rounded-lg bg-skeleton" /> : <span className="tabular-nums">{shown.length} sản phẩm</span>}
+              {loading ? <span className="block h-4 w-28 animate-pulse rounded-lg bg-skeleton" /> : <span className="tabular-nums">{tf(lang, "store.productsCount", { n: shown.length })}</span>}
             </p>
             <div className="w-36 sm:w-44">
-              <select aria-label="Sắp xếp" value={sort} onChange={e => setSort(e.target.value as SortId)} className={selectClass}>
-                {sortOptions.map(item => <option key={item.id} value={item.id} className="bg-popover text-foreground">{item.label}</option>)}
+              <select aria-label={t(lang, "store.sortLabel")} value={sort} onChange={e => setSort(e.target.value as SortId)} className={selectClass}>
+                {sortOptions.map(item => <option key={item.id} value={item.id} className="bg-popover text-foreground">{sortLabel(lang, item.id)}</option>)}
               </select>
             </div>
             <div className="flex shrink-0 items-center gap-1">
-              <button type="button" onClick={() => setView("grid")} aria-pressed={view === "grid"} aria-label="Xem dạng lưới" title="Xem dạng lưới" className={`${viewToggleClass} ${view === "grid" ? "bg-secondary text-foreground" : "text-muted hover:bg-item-hover hover:text-foreground"}`}><LayoutGrid size={16} aria-hidden="true" /></button>
-              <button type="button" onClick={() => setView("list")} aria-pressed={view === "list"} aria-label="Xem dạng danh sách" title="Xem dạng danh sách" className={`${viewToggleClass} ${view === "list" ? "bg-secondary text-foreground" : "text-muted hover:bg-item-hover hover:text-foreground"}`}><List size={16} aria-hidden="true" /></button>
+              <button type="button" onClick={() => setView("grid")} aria-pressed={view === "grid"} aria-label={t(lang, "store.viewGrid")} title={t(lang, "store.viewGrid")} className={`${viewToggleClass} ${view === "grid" ? "bg-secondary text-foreground" : "text-muted hover:bg-item-hover hover:text-foreground"}`}><LayoutGrid size={16} aria-hidden="true" /></button>
+              <button type="button" onClick={() => setView("list")} aria-pressed={view === "list"} aria-label={t(lang, "store.viewList")} title={t(lang, "store.viewList")} className={`${viewToggleClass} ${view === "list" ? "bg-secondary text-foreground" : "text-muted hover:bg-item-hover hover:text-foreground"}`}><List size={16} aria-hidden="true" /></button>
             </div>
-            <Link href="/docs" className="inline-flex items-center gap-1 text-sm font-medium text-muted hover:text-foreground hover:underline"><CircleHelp size={16} /> Hướng dẫn mua</Link>
+            <Link href="/docs" className="inline-flex items-center gap-1 text-sm font-medium text-muted hover:text-foreground hover:underline"><CircleHelp size={16} /> {t(lang, "store.buyGuide")}</Link>
           </div>
         </section>
 
         {notice && <p role="status" aria-live="polite" className={`${cardClass} flex flex-wrap items-center gap-3 p-4 text-sm text-muted sm:p-5`}>{notice}</p>}
 
         {loading ? (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4" role="status" aria-label="Đang tải">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4" role="status" aria-label={t(lang, "store.loading")}>
             {Array.from({ length: 8 }, (_, i) => (
               <div key={i} className={`${cardClass} overflow-hidden`}>
                 <div className="aspect-[16/10] animate-pulse bg-skeleton" />
@@ -300,15 +313,15 @@ export default function StoreCatalog() {
           </div>
         ) : loadError && products.length === 0 ? (
           <div className={`${cardClass} flex flex-wrap items-center gap-3 p-4 sm:p-5`}>
-            <p className="min-w-0 flex-1 text-sm text-muted">Không tải được danh sách sản phẩm.</p>
-            <button type="button" onClick={() => window.location.reload()} className="neo-button-secondary"><RotateCcw size={16} aria-hidden="true" />Thử lại</button>
+            <p className="min-w-0 flex-1 text-sm text-muted">{t(lang, "store.loadError")}</p>
+            <button type="button" onClick={() => window.location.reload()} className="neo-button-secondary"><RotateCcw size={16} aria-hidden="true" />{t(lang, "store.retry")}</button>
           </div>
         ) : pageItems.length === 0 ? (
           <div className={`${cardClass} flex flex-col items-center gap-2 p-10 text-center`}>
             <span className="grid size-12 place-items-center rounded-full bg-secondary text-muted"><PackageSearch size={24} aria-hidden="true" /></span>
-            <h2 className="mt-2 text-lg font-semibold text-foreground">Không tìm thấy sản phẩm phù hợp.</h2>
-            <p className="text-sm text-muted">Thử thay đổi từ khóa tìm kiếm hoặc chọn danh mục khác.</p>
-            {filtersActive && <button type="button" onClick={clearFilters} className="neo-button-secondary mt-3">Xóa bộ lọc</button>}
+            <h2 className="mt-2 text-lg font-semibold text-foreground">{t(lang, "store.noResults")}</h2>
+            <p className="text-sm text-muted">{t(lang, "store.noResultsHint")}</p>
+            {filtersActive && <button type="button" onClick={clearFilters} className="neo-button-secondary mt-3">{t(lang, "store.clearFilters")}</button>}
           </div>
         ) : view === "grid" ? (
           <div className="stagger grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
@@ -324,8 +337,8 @@ export default function StoreCatalog() {
                   </div>
                   <div className="flex flex-1 flex-col p-4">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="truncate text-base font-semibold tabular-nums text-foreground">{money(finalPrice(p))}</span>
-                      {p.discount_percent > 0 && <del className="shrink-0 text-xs font-medium tabular-nums text-muted">{money(p.price_vnd)}</del>}
+                      <span className="truncate text-base font-semibold tabular-nums text-foreground">{money(finalPrice(p), lang)}</span>
+                      {p.discount_percent > 0 && <del className="shrink-0 text-xs font-medium tabular-nums text-muted">{money(p.price_vnd, lang)}</del>}
                     </div>
                     <h3 className="mt-1 line-clamp-2 min-h-10 text-sm text-foreground [text-wrap:pretty]">
                       <Link href={`/store/${p.slug}`} className="outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:underline focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-focus">{p.title}</Link>
@@ -335,9 +348,9 @@ export default function StoreCatalog() {
                       <span className={`shrink-0 tabular-nums ${inStock ? "" : "font-medium text-danger"}`}>{stockText(p)}</span>
                     </div>
                     <div className="relative z-10 mt-3 flex items-center gap-2 text-[11px] text-muted">
-                      <span className="inline-flex items-center gap-1"><Eye size={13} aria-hidden="true" />{(p.view_count || 0).toLocaleString("vi-VN")} lượt xem</span>
-                      {p.category === "key" && p.key_duration_days && <span>· Thời hạn: {p.key_duration_days} ngày</span>}
-                      {p.demo_url && <a href={p.demo_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium text-primary hover:underline">Xem demo <ExternalLink size={12} aria-hidden="true" /></a>}
+                      <span className="inline-flex items-center gap-1"><Eye size={13} aria-hidden="true" />{tf(lang, "store.views", { n: (p.view_count || 0).toLocaleString("vi-VN") })}</span>
+                      {p.category === "key" && p.key_duration_days && <span>· {tf(lang, "store.duration", { n: p.key_duration_days })}</span>}
+                      {p.demo_url && <a href={p.demo_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium text-primary hover:underline">{t(lang, "store.viewDemo")} <ExternalLink size={12} aria-hidden="true" /></a>}
                     </div>
                     <div className="relative z-10 mt-3">{actionButton(p, "w-full")}</div>
                   </div>
@@ -372,8 +385,8 @@ export default function StoreCatalog() {
                   <div className="flex shrink-0 items-center justify-between gap-4 sm:justify-end">
                     <div className="min-w-0 sm:text-right">
                       <div className="flex items-baseline gap-2 text-base font-semibold tabular-nums text-foreground sm:justify-end">
-                        {p.discount_percent > 0 && <del className="text-xs font-medium text-muted">{money(p.price_vnd)}</del>}
-                        {money(finalPrice(p))}
+                        {p.discount_percent > 0 && <del className="text-xs font-medium text-muted">{money(p.price_vnd, lang)}</del>}
+                        {money(finalPrice(p), lang)}
                       </div>
                       <div className={`text-xs tabular-nums ${inStock ? "text-muted" : "font-medium text-danger"}`}>{stockText(p)}</div>
                     </div>
@@ -386,14 +399,14 @@ export default function StoreCatalog() {
         )}
 
         {!loading && !loadError && shown.length > 0 && (
-          <nav aria-label="Phân trang" className="flex flex-col items-center justify-between gap-3 sm:flex-row">
-            <p className="text-sm tabular-nums text-muted">Hiển thị {(currentPage - 1) * PAGE_SIZE + 1}-{Math.min(currentPage * PAGE_SIZE, shown.length)} trong tổng số {shown.length} sản phẩm</p>
+          <nav aria-label={t(lang, "store.pagination")} className="flex flex-col items-center justify-between gap-3 sm:flex-row">
+            <p className="text-sm tabular-nums text-muted">{tf(lang, "store.showing", { a: (currentPage - 1) * PAGE_SIZE + 1, b: Math.min(currentPage * PAGE_SIZE, shown.length), n: shown.length })}</p>
             <div className="flex max-w-full flex-wrap items-center justify-center gap-1.5">
-              <button type="button" onClick={() => setPage(Math.max(1, currentPage - 1))} disabled={currentPage <= 1} className="neo-button-secondary chocode-btn-sm"><ChevronLeft size={14} aria-hidden="true" /><span>Trang trước</span></button>
+              <button type="button" onClick={() => setPage(Math.max(1, currentPage - 1))} disabled={currentPage <= 1} className="neo-button-secondary chocode-btn-sm"><ChevronLeft size={14} aria-hidden="true" /><span>{t(lang, "store.prevPage")}</span></button>
               {Array.from({ length: pageCount }, (_, i) => i + 1).map(n => (
                 <button key={n} type="button" onClick={() => setPage(n)} aria-current={currentPage === n ? "page" : undefined} className={`grid size-8 cursor-pointer place-items-center rounded-lg text-xs font-medium tabular-nums outline-none transition-colors ${currentPage === n ? "bg-secondary text-foreground" : "text-muted hover:bg-item-hover hover:text-foreground"}`}>{n}</button>
               ))}
-              <button type="button" onClick={() => setPage(Math.min(pageCount, currentPage + 1))} disabled={currentPage >= pageCount} className="neo-button-secondary chocode-btn-sm"><span>Trang sau</span><ChevronRight size={14} aria-hidden="true" /></button>
+              <button type="button" onClick={() => setPage(Math.min(pageCount, currentPage + 1))} disabled={currentPage >= pageCount} className="neo-button-secondary chocode-btn-sm"><span>{t(lang, "store.nextPage")}</span><ChevronRight size={14} aria-hidden="true" /></button>
             </div>
           </nav>
         )}
@@ -404,19 +417,19 @@ export default function StoreCatalog() {
           <section className="w-full max-w-md rounded-2xl border border-border-strong bg-surface p-6 shadow-[var(--elevation-popover)]">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-xs font-bold uppercase tracking-widest text-primary">Thanh toán</p>
-                <h2 id="wallet-checkout-title" className="mt-1 text-xl font-semibold text-foreground">Chọn cách thanh toán</h2>
+                <p className="text-xs font-bold uppercase tracking-widest text-primary">{t(lang, "store.checkoutTitle")}</p>
+                <h2 id="wallet-checkout-title" className="mt-1 text-xl font-semibold text-foreground">{t(lang, "store.checkoutMethod")}</h2>
               </div>
-              <button type="button" onClick={() => setCheckoutProduct(null)} aria-label="Đóng" className="rounded-lg p-2 text-muted hover:bg-surface-hover"><X size={19} /></button>
+              <button type="button" onClick={() => setCheckoutProduct(null)} aria-label={t(lang, "store.close")} className="rounded-lg p-2 text-muted hover:bg-surface-hover"><X size={19} /></button>
             </div>
-            <p className="mt-4 text-sm font-medium text-foreground">{checkoutProduct.title} · {money(finalPrice(checkoutProduct))}</p>
+            <p className="mt-4 text-sm font-medium text-foreground">{checkoutProduct.title} · {money(finalPrice(checkoutProduct), lang)}</p>
             <label className="mt-3 block text-sm font-medium text-foreground">Voucher code<input value={voucherCode} onChange={e => setVoucherCode(e.target.value.toUpperCase())} maxLength={32} className="neo-field mt-1 w-full" placeholder="Enter a code" /></label>
-            <p className="mt-3 rounded-xl bg-background p-3 text-sm font-medium text-foreground">Số dư ví hiện tại: {currency(walletBalance)}</p>
-            {walletBalance < finalPrice(checkoutProduct) && <p className="mt-2 text-sm font-medium text-danger">Ví còn thiếu {money(finalPrice(checkoutProduct) - walletBalance)}.</p>}
+            <p className="mt-3 rounded-xl bg-background p-3 text-sm font-medium text-foreground">{tf(lang, "store.walletBalance", { amount: currency(walletBalance) })}</p>
+            {walletBalance < finalPrice(checkoutProduct) && <p className="mt-2 text-sm font-medium text-danger">{tf(lang, "store.walletShort", { amount: money(finalPrice(checkoutProduct) - walletBalance, lang) })}</p>}
             {notice && <p role="status" className="mt-3 rounded-xl bg-background p-3 text-sm text-muted">{notice}</p>}
-            <button type="button" onClick={() => void checkout(checkoutProduct, "wallet")} disabled={busy === checkoutProduct.id} className="neo-button mt-5 w-full disabled:cursor-not-allowed disabled:opacity-50">Thanh toán bằng ví</button>
-            <button type="button" onClick={() => void checkout(checkoutProduct, "banking")} disabled={busy === checkoutProduct.id} className="neo-button-secondary mt-3 w-full">Chuyển khoản ngân hàng</button>
-            <button type="button" onClick={() => setCheckoutProduct(null)} disabled={busy === checkoutProduct.id} className="mt-4 w-full text-sm font-medium text-muted underline">Để sau</button>
+            <button type="button" onClick={() => void checkout(checkoutProduct, "wallet")} disabled={busy === checkoutProduct.id} className="neo-button mt-5 w-full disabled:cursor-not-allowed disabled:opacity-50">{t(lang, "store.payWallet")}</button>
+            <button type="button" onClick={() => void checkout(checkoutProduct, "banking")} disabled={busy === checkoutProduct.id} className="neo-button-secondary mt-3 w-full">{t(lang, "store.payBank")}</button>
+            <button type="button" onClick={() => setCheckoutProduct(null)} disabled={busy === checkoutProduct.id} className="mt-4 w-full text-sm font-medium text-muted underline">{t(lang, "store.later")}</button>
           </section>
         </div>
       )}

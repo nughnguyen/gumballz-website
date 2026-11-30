@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Bell, KeyRound, Mail, Save } from "lucide-react";
 import { supabase } from "@/app/utils/supabaseClient";
 import { useToast } from "../components/Toast";
+import { t, tf, useLang } from "../components/language";
 
 type Purchase = { id: string; status: string; amount?: number };
 
@@ -21,6 +22,7 @@ function loadDraft() {
 }
 
 export default function ProfilePage() {
+  const lang = useLang();
   const { toast } = useToast();
   const [ready, setReady] = useState(false);
   const [email, setEmail] = useState("");
@@ -85,7 +87,7 @@ export default function ProfilePage() {
   function saveProfile(e: React.FormEvent) {
     e.preventDefault();
     if (!fullName.trim()) {
-      toast("Thiếu họ và tên", { kind: "error", message: "Vui lòng nhập họ và tên." });
+      toast(t(lang, "profile.missingNameTitle"), { kind: "error", message: t(lang, "profile.missingNameBody") });
       return;
     }
     try {
@@ -94,7 +96,7 @@ export default function ProfilePage() {
     setSaving(true);
     window.setTimeout(() => {
       setSaving(false);
-      toast("Đã lưu trên thiết bị này", { kind: "info", message: "Tính năng cập nhật hồ sơ lên máy chủ đang được chuẩn bị." });
+      toast(t(lang, "profile.savedLocalTitle"), { kind: "info", message: t(lang, "profile.savedLocalBody") });
     }, 400);
   }
 
@@ -120,14 +122,14 @@ export default function ProfilePage() {
     setNotifSaving(true);
     window.setTimeout(() => {
       setNotifSaving(false);
-      toast("Đã lưu trên thiết bị này", { kind: "info", message: "Tính năng lưu cấu hình thông báo lên máy chủ đang được chuẩn bị." });
+      toast(t(lang, "profile.savedLocalTitle"), { kind: "info", message: t(lang, "profile.savedNotifBody") });
     }, 400);
   }
 
   if (!ready) {
     return (
       <main className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6">
-        <div className="chocode-card animate-pulse p-10 text-center text-sm text-[var(--muted)]">Đang tải hồ sơ…</div>
+        <div className="chocode-card animate-pulse p-10 text-center text-sm text-[var(--muted)]">{t(lang, "profile.loading")}</div>
       </main>
     );
   }
@@ -138,13 +140,13 @@ export default function ProfilePage() {
   return (
     <main className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6">
       <nav aria-label="Breadcrumb" className="mb-4 text-sm text-[var(--muted)]">
-        <Link href="/" className="font-bold hover:text-[var(--primary)] hover:underline">Trang chủ</Link>
+        <Link href="/" className="font-bold hover:text-[var(--primary)] hover:underline">{t(lang, "nav.home")}</Link>
         <span className="mx-2" aria-hidden="true">&gt;</span>
-        <span aria-current="page" className="font-bold text-[var(--foreground)]">Hồ sơ</span>
+        <span aria-current="page" className="font-bold text-[var(--foreground)]">{t(lang, "menu.profile")}</span>
       </nav>
       <div className="grid items-start gap-5 lg:grid-cols-[1fr_380px]">
         <div className="min-w-0 space-y-5">
-          <section aria-label="Hồ sơ của bạn" className="chocode-card p-6 sm:p-7">
+          <section aria-label={t(lang, "profile.yourProfileLabel")} className="chocode-card p-6 sm:p-7">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
               <span className="grid size-[90px] shrink-0 place-items-center rounded-full bg-[var(--primary)] text-3xl font-black text-white shadow-[var(--elevation-card)]">
                 {initial}
@@ -152,68 +154,68 @@ export default function ProfilePage() {
               <div className="min-w-0 flex-1">
                 <h1 className="truncate text-2xl font-black text-[var(--foreground)]">{name}</h1>
                 <p className="mt-2">
-                  <span className="inline-flex items-center rounded-full bg-[var(--primary-light)]/60 px-3 py-1 text-xs font-black text-[var(--primary)]">Thành viên</span>
+                  <span className="inline-flex items-center rounded-full bg-[var(--primary-light)]/60 px-3 py-1 text-xs font-black text-[var(--primary)]">{t(lang, "profile.memberBadge")}</span>
                 </p>
                 <p className="mt-2 flex items-center gap-1.5 truncate text-sm text-[var(--muted)]">
                   <Mail size={14} className="shrink-0" /> {email}
                 </p>
-                <p className="mt-1 text-sm text-[var(--muted)]">Thành viên từ {memberSince || "—"}</p>
+                <p className="mt-1 text-sm text-[var(--muted)]">{tf(lang, "profile.memberSince", { date: memberSince || "—" })}</p>
               </div>
             </div>
             <dl className="mt-6 grid grid-cols-3 divide-x divide-[var(--border-strong)] rounded-2xl border border-[var(--border-strong)] bg-[var(--background)] text-center">
               <div className="px-2 py-4">
-                <dt className="text-xs text-[var(--muted)]">Tổng đơn hàng</dt>
+                <dt className="text-xs text-[var(--muted)]">{t(lang, "profile.totalOrders")}</dt>
                 <dd className="mt-1 text-xl font-black text-[var(--foreground)]">{totalOrders}</dd>
               </div>
               <div className="px-2 py-4">
-                <dt className="text-xs text-[var(--muted)]">Đã hoàn thành</dt>
+                <dt className="text-xs text-[var(--muted)]">{t(lang, "profile.completedOrders")}</dt>
                 <dd className="mt-1 text-xl font-black text-[var(--foreground)]">{completedOrders}</dd>
               </div>
               <div className="px-2 py-4">
-                <dt className="text-xs text-[var(--muted)]">Số dư ví</dt>
+                <dt className="text-xs text-[var(--muted)]">{t(lang, "profile.walletBalance")}</dt>
                 <dd className="mt-1 truncate text-xl font-black text-[var(--primary)]">{money(balance)}</dd>
               </div>
             </dl>
             <Link href="/account" className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-[var(--primary)] hover:underline">
-              Nạp tiền →
+              {t(lang, "profile.topUp")}
             </Link>
           </section>
 
-          <section aria-label="Thông tin hồ sơ và liên hệ" className="chocode-card p-6 sm:p-7">
-            <h2 className="text-lg font-black text-[var(--foreground)]">Thông tin hồ sơ &amp; liên hệ</h2>
+          <section aria-label={t(lang, "profile.infoLabel")} className="chocode-card p-6 sm:p-7">
+            <h2 className="text-lg font-black text-[var(--foreground)]">{t(lang, "profile.infoTitle")}</h2>
             <form onSubmit={saveProfile} className="mt-5 space-y-5">
               <div>
                 <label htmlFor="profile-name" className="block text-sm font-black text-[var(--foreground)]">
-                  Họ và tên <span className="text-red-600">*</span>
+                  {t(lang, "profile.fullName")} <span className="text-red-600">*</span>
                 </label>
                 <input
                   id="profile-name"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   type="text"
-                  placeholder="Nhập họ và tên"
+                  placeholder={t(lang, "profile.fullNamePlaceholder")}
                   className="mt-2 h-12 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--background)] px-4 text-sm text-[var(--foreground)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--primary)]"
                 />
               </div>
               <div>
-                <label htmlFor="profile-phone" className="block text-sm font-black text-[var(--foreground)]">SĐT</label>
+                <label htmlFor="profile-phone" className="block text-sm font-black text-[var(--foreground)]">{t(lang, "profile.phone")}</label>
                 <input
                   id="profile-phone"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   type="tel"
-                  placeholder="Nhập số điện thoại"
+                  placeholder={t(lang, "profile.phonePlaceholder")}
                   className="mt-2 h-12 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--background)] px-4 text-sm text-[var(--foreground)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--primary)]"
                 />
               </div>
               <div>
-                <label htmlFor="profile-zalo" className="block text-sm font-black text-[var(--foreground)]">Zalo/SĐT</label>
+                <label htmlFor="profile-zalo" className="block text-sm font-black text-[var(--foreground)]">{t(lang, "profile.zalo")}</label>
                 <input
                   id="profile-zalo"
                   value={zalo}
                   onChange={(e) => setZalo(e.target.value)}
                   type="text"
-                  placeholder="Nhập link Zalo hoặc SĐT Zalo"
+                  placeholder={t(lang, "profile.zaloPlaceholder")}
                   className="mt-2 h-12 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--background)] px-4 text-sm text-[var(--foreground)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--primary)]"
                 />
               </div>
@@ -224,86 +226,86 @@ export default function ProfilePage() {
                   value={telegram}
                   onChange={(e) => setTelegram(e.target.value)}
                   type="text"
-                  placeholder="Ví dụ: @username"
+                  placeholder={t(lang, "profile.telegramPlaceholder")}
                   className="mt-2 h-12 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--background)] px-4 text-sm text-[var(--foreground)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--primary)]"
                 />
               </div>
               <button type="submit" disabled={saving} className="neo-button h-12 px-6 disabled:opacity-60">
-                <Save size={17} /> {saving ? "Đang lưu…" : "Lưu thay đổi"}
+                <Save size={17} /> {saving ? t(lang, "profile.saving") : t(lang, "profile.saveChanges")}
               </button>
             </form>
           </section>
         </div>
 
         <div className="min-w-0 space-y-5">
-          <section aria-label="Cấu hình nhận thông báo" className="chocode-card p-6">
+          <section aria-label={t(lang, "profile.notifLabel")} className="chocode-card p-6">
             <h2 className="flex items-center gap-2 text-base font-black text-[var(--foreground)]">
-              <Bell size={18} className="text-[var(--primary)]" /> Cấu hình nhận thông báo
+              <Bell size={18} className="text-[var(--primary)]" /> {t(lang, "profile.notifLabel")}
             </h2>
-            <label htmlFor="profile-tg-chat-id" className="mt-5 block text-sm font-black text-[var(--foreground)]">Số ID Chat Telegram</label>
+            <label htmlFor="profile-tg-chat-id" className="mt-5 block text-sm font-black text-[var(--foreground)]">{t(lang, "profile.tgChatId")}</label>
             <input
               id="profile-tg-chat-id"
               value={telegramChatId}
               onChange={(e) => saveTelegramChatId(e.target.value)}
               type="text"
-              placeholder="Nhập Telegram Chat ID của bạn"
+              placeholder={t(lang, "profile.tgChatIdPlaceholder")}
               className="mt-2 h-12 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--background)] px-4 text-sm text-[var(--foreground)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--primary)]"
             />
             <p className="mt-2 text-xs leading-5 text-[var(--muted)]">
-              Cách lấy Chat ID: mở Telegram, tìm bot @userinfobot, gửi lệnh /start rồi gửi một tin nhắn bất kỳ — bot sẽ trả về Chat ID của bạn. Dán Chat ID vào ô trên để nhận thông báo đơn hàng qua Telegram.
+              {t(lang, "profile.tgChatIdHelp")}
             </p>
-            <p className="mt-5 text-sm font-black text-[var(--foreground)]">Nhận qua Email</p>
+            <p className="mt-5 text-sm font-black text-[var(--foreground)]">{t(lang, "profile.viaEmail")}</p>
             <div className="mt-2 space-y-2.5">
               {([
-                { key: "orders", label: "Trạng thái đơn hàng" },
-                { key: "messages", label: "Tin nhắn mới" },
-                { key: "system", label: "Thông báo hệ thống" },
+                { key: "orders", labelKey: "profile.notifOrders" },
+                { key: "messages", labelKey: "profile.notifMessages" },
+                { key: "system", labelKey: "profile.notifSystem" },
               ] as const).map((item) => (
                 <label key={item.key} className="flex cursor-pointer items-center gap-2.5 text-sm text-[var(--foreground)]">
                   <input type="checkbox" checked={emailNotif[item.key]} onChange={() => toggleEmailNotif(item.key)} className="size-4 accent-[var(--primary)]" />
-                  {item.label}
+                  {t(lang, item.labelKey)}
                 </label>
               ))}
             </div>
-            <p className="mt-5 text-sm font-black text-[var(--foreground)]">Nhận qua Telegram</p>
+            <p className="mt-5 text-sm font-black text-[var(--foreground)]">{t(lang, "profile.viaTelegram")}</p>
             <div className="mt-2 space-y-2.5">
               {([
-                { key: "orders", label: "Trạng thái đơn hàng" },
-                { key: "messages", label: "Tin nhắn mới" },
-                { key: "system", label: "Thông báo hệ thống" },
+                { key: "orders", labelKey: "profile.notifOrders" },
+                { key: "messages", labelKey: "profile.notifMessages" },
+                { key: "system", labelKey: "profile.notifSystem" },
               ] as const).map((item) => (
-                <label key={item.key} className="flex cursor-not-allowed items-center gap-2.5 text-sm text-[var(--muted)]" title="Thông báo Telegram chưa khả dụng">
+                <label key={item.key} className="flex cursor-not-allowed items-center gap-2.5 text-sm text-[var(--muted)]" title={t(lang, "profile.tgNotifUnavailable")}>
                   <input type="checkbox" checked={telegramNotif[item.key]} disabled className="size-4 accent-[var(--primary)]" />
-                  {item.label} (sắp mở)
+                  {t(lang, item.labelKey)} {t(lang, "profile.comingSoon")}
                 </label>
               ))}
             </div>
             <button type="button" disabled={notifSaving} onClick={saveNotifSettings} className="neo-button mt-5 h-11 w-full justify-center disabled:opacity-60">
-              <Save size={16} /> {notifSaving ? "Đang lưu…" : "Lưu thay đổi"}
+              <Save size={16} /> {notifSaving ? t(lang, "profile.saving") : t(lang, "profile.saveChanges")}
             </button>
           </section>
 
-          <section aria-label="Quản lý API Key cá nhân" className="chocode-card p-6">
+          <section aria-label={t(lang, "profile.apiKeyLabel")} className="chocode-card p-6">
             <h2 className="flex items-center gap-2 text-base font-black text-[var(--foreground)]">
-              <KeyRound size={18} className="text-[var(--primary)]" /> Quản lý API Key cá nhân
+              <KeyRound size={18} className="text-[var(--primary)]" /> {t(lang, "profile.apiKeyLabel")}
             </h2>
-            <p className="mt-3 text-sm text-[var(--muted)]">Chưa có key.</p>
+            <p className="mt-3 text-sm text-[var(--muted)]">{t(lang, "profile.noKey")}</p>
             <button
               type="button"
-              onClick={() => toast("Tạo API Key sắp mở", { kind: "info", message: "Tính năng API Key cá nhân đang được chuẩn bị." })}
+              onClick={() => toast(t(lang, "profile.apiKeySoonTitle"), { kind: "info", message: t(lang, "profile.apiKeySoonBody") })}
               className="neo-button mt-4 h-11 w-full justify-center"
             >
-              <KeyRound size={16} /> Tạo API Key ngay
+              <KeyRound size={16} /> {t(lang, "profile.createApiKey")}
             </button>
             <dl className="mt-5 grid grid-cols-2 gap-3 text-center">
               {[
-                { label: "Đã dùng", value: "0" },
-                { label: "Còn lại", value: "0" },
-                { label: "% đã dùng", value: "0%" },
-                { label: "Quota", value: "0" },
+                { labelKey: "profile.used", value: "0" },
+                { labelKey: "profile.remaining", value: "0" },
+                { labelKey: "profile.usedPct", value: "0%" },
+                { labelKey: "profile.quota", value: "0" },
               ].map((s) => (
-                <div key={s.label} className="rounded-2xl border border-[var(--border-strong)] bg-[var(--background)] px-2 py-3.5">
-                  <dt className="text-xs text-[var(--muted)]">{s.label}</dt>
+                <div key={s.labelKey} className="rounded-2xl border border-[var(--border-strong)] bg-[var(--background)] px-2 py-3.5">
+                  <dt className="text-xs text-[var(--muted)]">{t(lang, s.labelKey)}</dt>
                   <dd className="mt-1 text-lg font-black text-[var(--foreground)]">{s.value}</dd>
                 </div>
               ))}

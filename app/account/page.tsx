@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { supabase } from "@/app/utils/supabaseClient";
 import LoginGate from "@/app/components/LoginGate";
 import { extractPayosQrContent } from "@/app/utils/payosQrContent";
+import { useLang, t, tf, type Lang } from "@/app/components/language";
 import { ArrowDownToLine, ArrowUpRight, Banknote, Check, CheckCircle2, Clock, Copy, CreditCard, Download, ExternalLink, Gamepad2, Info, Landmark, LifeBuoy, Loader2, LogOut, MessageSquare, PackageCheck, Plus, RefreshCw, RotateCcw, Search, ShieldCheck, Trash2, User, Wallet } from "lucide-react";
 
 type Purchase = { id: string; amount: number; status: string; metadata: { type?: string; category?: string; duration_days?: number; product_title?: string; offer_title?: string; prize_type?: string; prize_amount?: number; prize_label?: string; quantity?:number; offer_type?:string; manual_review_requested?: boolean; manual_review_status?: string; game_account_delivery?: { username: string; password: string }; game_account_deliveries?:{username:string;password:string}[] }; created_at: string };
@@ -14,7 +15,17 @@ type PurchasedDownload = { transaction_id: string; title: string; created_at: st
 const protectedPurchaseTypes = new Set(["product", "key", "game_account", "game_account_offer_purchase", "external_game_account"]);
 const canHidePurchase = (purchase: Purchase) => !protectedPurchaseTypes.has(purchase.metadata?.type || "");
 const money = (amount: number) => `${new Intl.NumberFormat("vi-VN").format(amount)}₫`;
-const entryLabels: Record<string, string> = { topup: "Nạp tiền", purchase: "Mua hàng", refund: "Hoàn tiền", withdraw: "Rút tiền", fee: "Trừ phí dịch vụ", adjustment: "Điều chỉnh" };
+function entryLabel(lang: Lang, type: string): string {
+  const map: Record<string, string> = {
+    topup: t(lang, "wallet.entryTopup"),
+    purchase: t(lang, "wallet.entryPurchase"),
+    refund: t(lang, "wallet.entryRefund"),
+    withdraw: t(lang, "wallet.entryWithdraw"),
+    fee: t(lang, "wallet.entryFee"),
+    adjustment: t(lang, "wallet.entryAdjustment"),
+  };
+  return map[type] || type;
+}
 
 // ── Nạp xu Minecraft / Coiz Discord: gói + rank lấy y hệt trang /store/coiz ──
 // TẠM TẮT nạp game trong ví theo yêu cầu 29/11 — đổi thành true để bật lại
@@ -44,6 +55,7 @@ const DISCORD_QUICK_AMOUNTS = [
 ];
 
 export default function AccountPage() {
+  const lang = useLang();
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [ready, setReady] = useState(false);
@@ -107,10 +119,10 @@ export default function AccountPage() {
   function submitWithdraw(event: FormEvent) {
     event.preventDefault();
     if (!withdrawBank || !withdrawAccount.trim() || !withdrawHolder.trim() || withdrawAmount <= 0) {
-      setWithdrawMessage("Vui lòng chọn ngân hàng, nhập số tài khoản, tên chủ tài khoản và số tiền rút.");
+      setWithdrawMessage(t(lang, "wallet.withdrawInvalid"));
       return;
     }
-    setWithdrawMessage("Tính năng rút tiền đang được chuẩn bị — vui lòng liên hệ hỗ trợ để được hướng dẫn rút tiền thủ công.");
+    setWithdrawMessage(t(lang, "wallet.withdrawSoon"));
   }
 
   // Số liệu thật từ dữ liệu đã tải: chờ xử lý = tổng đơn đang chờ;
@@ -133,11 +145,11 @@ export default function AccountPage() {
       const { data } = await supabase.auth.getSession();
       const response = await fetch("/api/wallet", { headers: { Authorization: `Bearer ${data.session?.access_token || ""}` }, cache: "no-store" });
       const result = await response.json();
-      if (!response.ok || !result.success) throw new Error(result.error || "Không tải được lịch sử ví.");
+      if (!response.ok || !result.success) throw new Error(result.error || t(lang, "wallet.errHistory"));
       setBalance(Number(result.balance) || 0);
       setLedger(result.ledger || []);
     } catch (error) {
-      setHistoryMessage(error instanceof Error ? error.message : "Không tải được lịch sử ví.");
+      setHistoryMessage(error instanceof Error ? error.message : t(lang, "wallet.errHistory"));
     } finally {
       setHistoryRefreshing(false);
     }
@@ -212,7 +224,7 @@ export default function AccountPage() {
   async function signOut() { await supabase.auth.signOut(); location.assign("/"); }
 
   async function hideHistory(type: "transaction" | "wallet" | "all", id?: string) {
-    const prompt = id ? "Ẩn mục lịch sử này khỏi tài khoản?" : type === "all" ? "Ẩn lịch sử giao dịch không phải mua hàng và toàn bộ lịch sử ví? Các giao dịch mua tool/key/acc sẽ được giữ." : type === "transaction" ? "Ẩn các giao dịch không phải mua tool/key/acc?" : "Ẩn toàn bộ lịch sử ví?";
+    const prompt = id ? t(lang, "wallet.hideItemConfirm") : type === "all" ? t(lang, "wallet.hideAllConfirm") : type === "transaction" ? t(lang, "wallet.hideTxConfirm") : t(lang, "wallet.hideWalletConfirm");
     if (!window.confirm(prompt)) return;
     setHistoryBusy(true);
     setHistoryMessage("");
@@ -224,12 +236,12 @@ export default function AccountPage() {
         body: JSON.stringify({ type, id }),
       });
       const result = await response.json();
-      if (!response.ok || !result.success) throw new Error(result.error || "Không xóa được lịch sử.");
+      if (!response.ok || !result.success) throw new Error(result.error || t(lang, "wallet.errHideHistory"));
       if (type === "transaction" || type === "all") setPurchases(items => id ? items.filter(item => item.id !== id) : items.filter(item => !canHidePurchase(item)));
       if (type === "wallet" || type === "all") setLedger(items => id ? items.filter(item => item.id !== id) : []);
-      setHistoryMessage("Đã ẩn lịch sử. Quyền tải sản phẩm đã mua vẫn được giữ.");
+      setHistoryMessage(t(lang, "wallet.hidden"));
     } catch (error) {
-      setHistoryMessage(error instanceof Error ? error.message : "Không xóa được lịch sử.");
+      setHistoryMessage(error instanceof Error ? error.message : t(lang, "wallet.errHideHistory"));
     } finally {
       setHistoryBusy(false);
     }
@@ -241,18 +253,18 @@ export default function AccountPage() {
       const { data } = await supabase.auth.getSession();
       const response = await fetch("/api/wallet", { method: "POST", headers: { Authorization: `Bearer ${data.session?.access_token || ""}`, "Content-Type": "application/json" }, body: JSON.stringify({ amount }) });
       const result = await response.json();
-      if (!response.ok || !result.success) { setWalletMessage(result.error || "Không tạo được giao dịch nạp ví."); return; }
+      if (!response.ok || !result.success) { setWalletMessage(result.error || t(lang, "wallet.errTopupTx")); return; }
       location.assign(`/payment?amount=${result.amount}&content=${encodeURIComponent(result.content)}&method=Banking&expiry=${result.expiry}&txId=${encodeURIComponent(result.id)}`);
-    } catch { setWalletMessage("Máy chủ chưa phản hồi. Vui lòng thử lại."); }
+    } catch { setWalletMessage(t(lang, "keys.errServer")); }
     finally { setWalletBusy(false); }
   }
 
   // Nạp Coiz Discord — validation + POST /api/create-transaction y hệt /store/coiz.
   async function handleDiscordDeposit() {
     const recipientId = discordId.trim();
-    if (!/^\d{17,20}$/.test(recipientId)) { setDiscordMessage("Nhập ID Discord gồm 17–20 chữ số."); return; }
+    if (!/^\d{17,20}$/.test(recipientId)) { setDiscordMessage(t(lang, "coiz.invalidDiscordId")); return; }
     const amountNum = Number(discordAmount);
-    if (!Number.isSafeInteger(amountNum) || amountNum < 1000 || amountNum > 10000000) { setDiscordMessage("Số tiền nạp từ 1.000đ đến 10.000.000đ."); return; }
+    if (!Number.isSafeInteger(amountNum) || amountNum < 1000 || amountNum > 10000000) { setDiscordMessage(t(lang, "coiz.amountRange")); return; }
     setDiscordBusy(true); setDiscordMessage("");
     try {
       const content = `GUMZ${recipientId}`;
@@ -265,8 +277,8 @@ export default function AccountPage() {
       if (data.success) {
         const expiry = Math.floor(Date.now() / 1000) + 600;
         router.push(`/payment?amount=${amountNum}&content=${content}&method=Banking&expiry=${expiry}&txId=${data.id}`);
-      } else setDiscordMessage(`Lỗi: ${data.error || "Không tạo được giao dịch."}`);
-    } catch { setDiscordMessage("Lỗi kết nối server."); }
+      } else setDiscordMessage(`${t(lang, "keys.errorPrefix")} ${data.error || t(lang, "keys.errTx")}`);
+    } catch { setDiscordMessage(t(lang, "coiz.connErr")); }
     finally { setDiscordBusy(false); }
   }
 
@@ -277,9 +289,9 @@ export default function AccountPage() {
   const fmtTime = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, "0")}`;
 
   async function handleMcSubmit() {
-    if (!/^[A-Za-z0-9_]{3,16}$/.test(mcPlayerName.trim())) { setMcMessage("Tên Minecraft phải có 3–16 ký tự, chỉ gồm chữ, số và dấu gạch dưới."); return; }
+    if (!/^[A-Za-z0-9_]{3,16}$/.test(mcPlayerName.trim())) { setMcMessage(t(lang, "coiz.invalidMcName")); return; }
     const amt = getMcAmount();
-    if (amt < 10000) { setMcMessage("Số tiền tối thiểu 10.000đ."); return; }
+    if (amt < 10000) { setMcMessage(t(lang, "coiz.minAmount")); return; }
     setMcBusy(true); setMcMessage("");
     try {
       const res = await fetch("/api/minecraft/web-order", {
@@ -292,8 +304,8 @@ export default function AccountPage() {
         setMcOrder(data);
         setMcPayosUrl(""); setMcPayosError(""); setMcReviewRequested(false); setMcReviewMessage("");
         setMcStep("qr"); setMcPollStatus("waiting");
-      } else setMcMessage(`Lỗi: ${data.error || "Không tạo được đơn nạp."}`);
-    } catch { setMcMessage("Lỗi kết nối server."); }
+      } else setMcMessage(`${t(lang, "keys.errorPrefix")} ${data.error || t(lang, "coiz.errMcOrder")}`);
+    } catch { setMcMessage(t(lang, "coiz.connErr")); }
     finally { setMcBusy(false); }
   }
 
@@ -311,8 +323,8 @@ export default function AccountPage() {
       if (response.ok && link.success && link.payable && typeof link.checkoutUrl === "string") {
         setMcPayosUrl(link.checkoutUrl);
         if (typeof link.qrCode === "string") setMcPayosQrCode(link.qrCode);
-      } else if (!response.ok) setMcPayosError(link.error || "payOS hiện chưa sẵn sàng.");
-    } catch { setMcPayosError("Không kết nối được payOS. Bạn vẫn có thể dùng QR chuyển khoản."); }
+      } else if (!response.ok) setMcPayosError(link.error || t(lang, "pay.payosNotReady"));
+    } catch { setMcPayosError(t(lang, "pay.payosConnErr")); }
     finally { setMcPayosLoading(false); }
   }
 
@@ -326,11 +338,11 @@ export default function AccountPage() {
         body: JSON.stringify({ transactionId: mcOrder.orderId, content: mcOrder.orderCode }),
       });
       const result = await response.json();
-      if (!response.ok || !result.success) throw new Error(result.error || "Không gửi được yêu cầu duyệt.");
+      if (!response.ok || !result.success) throw new Error(result.error || t(lang, "coiz.errReview"));
       setMcReviewRequested(true);
-      setMcReviewMessage("Yêu cầu đã gửi. Admin sẽ đối chiếu sao kê trước khi cấp xu.");
+      setMcReviewMessage(t(lang, "coiz.reviewSent"));
     } catch (error) {
-      setMcReviewMessage(error instanceof Error ? error.message : "Không gửi được yêu cầu duyệt.");
+      setMcReviewMessage(error instanceof Error ? error.message : t(lang, "coiz.errReview"));
     } finally { setMcReviewBusy(false); }
   }
 
@@ -344,7 +356,7 @@ export default function AccountPage() {
       a.href = url; a.download = `QR-${mcOrder.orderCode}.png`;
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
       URL.revokeObjectURL(url);
-    } catch { setMcMessage("Không tải được QR."); }
+    } catch { setMcMessage(t(lang, "coiz.errQr")); }
   }
 
   function handleMcCopy(text: string, key: string) {
@@ -359,7 +371,7 @@ export default function AccountPage() {
     const { data } = await supabase.auth.getSession();
     const response = await fetch(`/api/product-download?transactionId=${encodeURIComponent(id)}`, { headers: { Authorization: `Bearer ${data.session?.access_token || ""}` }, cache: "no-store" });
     const result = await response.json();
-    if (result.success && result.url) window.location.assign(result.url); else alert(result.error || "Không thể tải sản phẩm.");
+    if (result.success && result.url) window.location.assign(result.url); else alert(result.error || t(lang, "wallet.errDownload"));
   }
 
   async function copyCredential(value: string, key: string) {
@@ -368,12 +380,12 @@ export default function AccountPage() {
       setCopiedCredential(key);
       window.setTimeout(() => setCopiedCredential((current) => current === key ? "" : current), 1800);
     } catch {
-      alert("Không sao chép được. Vui lòng chọn và sao chép thủ công.");
+      alert(t(lang, "wallet.copyFail"));
     }
   }
 
   function downloadCommunityAccounts(purchase: Purchase, accounts: { username: string; password: string }[]) {
-    const content = accounts.map((account, index) => `Tài khoản ${index + 1}\nTK: ${account.username}\nMK: ${account.password}`).join("\n\n");
+    const content = accounts.map((account, index) => `${tf(lang, "wallet.txtAccount", { n: index + 1 })}\n${t(lang, "wallet.txtUser")} ${account.username}\n${t(lang, "wallet.txtPass")} ${account.password}`).join("\n\n");
     const blob = new Blob(["\uFEFF", `${purchaseTitle(purchase)}\n\n${content}\n`], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -383,8 +395,8 @@ export default function AccountPage() {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   const manualReviewOrders = purchases.filter((purchase) => purchase.metadata?.manual_review_requested && purchase.status === "pending");
-  const purchaseTitle = (purchase: Purchase) => `${purchase.metadata?.offer_title || purchase.metadata?.product_title || purchase.metadata?.prize_label || "Giao dịch"}${(purchase.metadata?.quantity||1)>1?` · ${purchase.metadata.quantity} tài khoản`:""}`
-    || (purchase.metadata?.type === "key" ? `Key ${purchase.metadata.category || "license"} · ${purchase.metadata.duration_days || ""} ngày` : purchase.metadata?.type === "wallet_topup" ? "Nạp tiền vào ví" : "Sản phẩm số");
+  const purchaseTitle = (purchase: Purchase) => `${purchase.metadata?.offer_title || purchase.metadata?.product_title || purchase.metadata?.prize_label || t(lang, "wallet.txFallback")}${(purchase.metadata?.quantity||1)>1?tf(lang, "wallet.qtyAccounts", { n: purchase.metadata.quantity || 1 }):""}`
+    || (purchase.metadata?.type === "key" ? tf(lang, "wallet.keyTitle", { category: purchase.metadata.category || "license", days: purchase.metadata.duration_days || "" }) : purchase.metadata?.type === "wallet_topup" ? t(lang, "wallet.topupDesc") : t(lang, "wallet.digitalProduct"));
 
   // Class thẻ kiểu Chocode gốc: rounded-2xl bg-surface shadow-card ring-1 ring-card
   // (shadow-card / ring-card chưa có trong globals.css của repo nên dùng token var tương đương).
@@ -396,7 +408,7 @@ export default function AccountPage() {
   if (authState === "loading") {
     return (
       <main className="mx-auto w-full max-w-7xl px-4 py-4 sm:px-6 sm:py-6">
-        <div className="page-in flex flex-col gap-6" aria-label="Đang tải">
+        <div className="page-in flex flex-col gap-6" aria-label={t(lang, "wallet.loading")}>
           <div className="h-7 w-40 animate-pulse rounded-lg bg-skeleton" />
           <div className="h-4 w-64 animate-pulse rounded-lg bg-skeleton" />
           <div className={`${card} animate-pulse`}><div className="h-8 w-48 rounded-lg bg-skeleton" /><div className="mt-4 h-4 w-3/4 rounded-lg bg-skeleton" /></div>
@@ -414,9 +426,9 @@ export default function AccountPage() {
           <LoginGate
             icon={Wallet}
             title="Ví GumballZ Hub"
-            description="Vui lòng đăng nhập để sử dụng số dư ví và quản lý giao dịch."
+            description={t(lang, "wallet.gateDesc")}
             next="/account"
-            benefits={["Xem số dư ví và lịch sử giao dịch", "Nạp tiền bằng VietQR", "Rút tiền về ngân hàng"]}
+            benefits={[t(lang, "wallet.gateB1"), t(lang, "wallet.gateB2"), t(lang, "wallet.gateB3")]}
           />
         </div>
       </main>
@@ -428,57 +440,57 @@ export default function AccountPage() {
   <div className="page-in flex flex-col gap-6">
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-2xl font-bold">Ví tiền</h1>
-        <p className="mt-1 break-all text-sm text-muted">{ready ? `Xin chào, ${email}` : "Đang tải tài khoản…"}</p>
+        <h1 className="text-2xl font-bold">{t(lang, "wallet.title")}</h1>
+        <p className="mt-1 break-all text-sm text-muted">{ready ? tf(lang, "wallet.greeting", { email }) : t(lang, "wallet.loadingAccount")}</p>
       </div>
       <div className="flex flex-wrap gap-2">
-        {isAdmin && <Link href="/admin" className="neo-button"><ShieldCheck size={17} /> Mở trang Admin <ArrowUpRight size={16} /></Link>}
-        <button type="button" onClick={signOut} className="neo-button-secondary"><LogOut size={16} /> Đăng xuất</button>
+        {isAdmin && <Link href="/admin" className="neo-button"><ShieldCheck size={17} /> {t(lang, "wallet.openAdmin")} <ArrowUpRight size={16} /></Link>}
+        <button type="button" onClick={signOut} className="neo-button-secondary"><LogOut size={16} /> {t(lang, "menu.logout")}</button>
       </div>
     </div>
 
-    {manualReviewOrders.length > 0 && <section role="status" aria-live="polite" className={card}><h2 className="text-base font-semibold">Đơn đang chờ Admin duyệt</h2><p className="mt-1 text-sm leading-6 text-muted">Bạn đã báo thanh toán bằng ngân hàng chưa hỗ trợ tự động. Admin sẽ kiểm tra giao dịch và cập nhật trạng thái tại đây.</p><ul className="mt-3 divide-y divide-border">{manualReviewOrders.map((purchase) => <li key={purchase.id} className="flex flex-wrap justify-between gap-2 py-3 text-sm"><span className="font-medium">{purchaseTitle(purchase)}</span><span className="font-semibold">{money(purchase.amount)} · Đang chờ duyệt</span></li>)}</ul></section>}
+    {manualReviewOrders.length > 0 && <section role="status" aria-live="polite" className={card}><h2 className="text-base font-semibold">{t(lang, "wallet.pendingReviewTitle")}</h2><p className="mt-1 text-sm leading-6 text-muted">{t(lang, "wallet.pendingReviewDesc")}</p><ul className="mt-3 divide-y divide-border">{manualReviewOrders.map((purchase) => <li key={purchase.id} className="flex flex-wrap justify-between gap-2 py-3 text-sm"><span className="font-medium">{purchaseTitle(purchase)}</span><span className="font-semibold">{money(purchase.amount)} · {t(lang, "wallet.awaitingReview")}</span></li>)}</ul></section>}
 
     {/* Tổng quan ví: 2 cột Khả dụng / Chờ xử lý + 3 nút hành động */}
     <section className={card}>
       <div className="grid gap-6 sm:grid-cols-2">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted">Khả dụng</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted">{t(lang, "wallet.available")}</p>
           <p className="mt-2 break-words text-2xl font-bold tabular-nums sm:text-3xl">{money(balance)}</p>
         </div>
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted">Chờ xử lý</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted">{t(lang, "wallet.pending")}</p>
           <p className="mt-2 break-words text-2xl font-bold tabular-nums sm:text-3xl">{money(pendingTotal)}</p>
-          <p className="mt-2 text-sm text-muted">Tổng các đơn đang chờ thanh toán hoặc chờ duyệt.</p>
+          <p className="mt-2 text-sm text-muted">{t(lang, "wallet.pendingDesc")}</p>
         </div>
       </div>
       <div className="mt-6 flex flex-wrap gap-2">
-        <Link href="/contact" className="neo-button-secondary"><LifeBuoy size={16} /> Hỗ trợ nạp tiền</Link>
-        <button type="button" onClick={() => setWalletTab("withdraw")} className="neo-button-secondary"><ArrowDownToLine size={16} /> Rút tiền</button>
-        <button type="button" onClick={() => { setWalletTab("deposit"); setDepositSub("wallet"); }} className="neo-button"><Plus size={16} /> Nạp tiền</button>
+        <Link href="/contact" className="neo-button-secondary"><LifeBuoy size={16} /> {t(lang, "wallet.topupSupport")}</Link>
+        <button type="button" onClick={() => setWalletTab("withdraw")} className="neo-button-secondary"><ArrowDownToLine size={16} /> {t(lang, "wallet.withdraw")}</button>
+        <button type="button" onClick={() => { setWalletTab("deposit"); setDepositSub("wallet"); }} className="neo-button"><Plus size={16} /> {t(lang, "wallet.topup")}</button>
       </div>
     </section>
 
     {/* Dải thống kê 3 cột */}
     <section className="grid gap-3 sm:grid-cols-3">
       <div className={cardSm}>
-        <p className="text-xs font-semibold uppercase tracking-wider text-muted">Tổng đã nạp</p>
+        <p className="text-xs font-semibold uppercase tracking-wider text-muted">{t(lang, "wallet.totalTopup")}</p>
         <p className="mt-2 break-words text-xl font-bold tabular-nums">{money(totalTopup)}</p>
       </div>
       <div className={cardSm}>
-        <p className="text-xs font-semibold uppercase tracking-wider text-muted">Đã chi tiêu</p>
+        <p className="text-xs font-semibold uppercase tracking-wider text-muted">{t(lang, "wallet.totalSpent")}</p>
         <p className="mt-2 break-words text-xl font-bold tabular-nums">{money(totalSpent)}</p>
       </div>
       <div className={cardSm}>
-        <p className="text-xs font-semibold uppercase tracking-wider text-muted">Lịch sử giao dịch</p>
-        <p className="mt-2 text-xl font-bold tabular-nums">{ledger.length} giao dịch</p>
-        <button type="button" onClick={() => setWalletTab("history")} className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-[var(--primary)] hover:underline">Xem toàn bộ <ArrowUpRight size={15} /></button>
+        <p className="text-xs font-semibold uppercase tracking-wider text-muted">{t(lang, "wallet.historyTitle")}</p>
+        <p className="mt-2 text-xl font-bold tabular-nums">{tf(lang, "wallet.txCount", { n: ledger.length })}</p>
+        <button type="button" onClick={() => setWalletTab("history")} className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-[var(--primary)] hover:underline">{t(lang, "wallet.viewAll")} <ArrowUpRight size={15} /></button>
       </div>
     </section>
 
     {/* Tab viên thuốc */}
-    <div className="flex flex-wrap gap-2" role="tablist" aria-label="Ví tiền">
-      {([["deposit", "Nạp tiền"], ["withdraw", "Rút tiền"], ["history", "Lịch sử"]] as const).map(([value, label]) => (
+    <div className="flex flex-wrap gap-2" role="tablist" aria-label={t(lang, "wallet.walletTabAria")}>
+      {([["deposit", t(lang, "wallet.tabDeposit")], ["withdraw", t(lang, "wallet.tabWithdraw")], ["history", t(lang, "wallet.tabHistory")]] as const).map(([value, label]) => (
         <button key={value} type="button" role="tab" aria-selected={walletTab === value} onClick={() => setWalletTab(value)} className={`inline-flex h-10 items-center rounded-full px-4 text-sm font-bold transition ${walletTab === value ? "bg-[var(--primary)] text-white shadow-[var(--elevation-card)]" : "border border-border-strong bg-surface hover:bg-button-hover"}`}>{label}</button>
       ))}
     </div>
@@ -486,11 +498,11 @@ export default function AccountPage() {
     {walletTab === "deposit" && (
       <div className="flex flex-col gap-5">
         {/* Mục nạp trong tab Nạp tiền: ví (+ Coiz Discord / xu Minecraft khi bật WALLET_GAME_TOPUPS_ENABLED; mục Roblox đã xoá 29/11) */}
-        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Chọn mục nạp">
+        <div className="flex flex-wrap gap-2" role="tablist" aria-label={t(lang, "wallet.depositTabAria")}>
           {([
             ["wallet", "Ví GumballZ", Wallet],
             ["discord", "Coiz Discord", MessageSquare],
-            ["minecraft", "Xu Minecraft", Gamepad2],
+            ["minecraft", t(lang, "wallet.mcTab"), Gamepad2],
           ] as const).filter(([value]) => value === "wallet" || WALLET_GAME_TOPUPS_ENABLED).map(([value, label, Icon]) => (
             <button key={value} type="button" role="tab" aria-selected={depositSub === value} onClick={() => setDepositSub(value)} className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-bold transition ${depositSub === value ? "bg-[var(--primary)] text-white shadow-[var(--elevation-card)]" : "border border-border-strong bg-surface hover:bg-button-hover"}`}><Icon size={15} />{label}</button>
           ))}
@@ -499,29 +511,29 @@ export default function AccountPage() {
         {depositSub === "wallet" && (
           <section className="grid items-start gap-5 lg:grid-cols-2">
             <form onSubmit={topUp} className={card}>
-              <h2 className="flex items-center gap-2 text-base font-semibold"><CreditCard size={19} className="text-[var(--primary)]" /> Ngân hàng Việt Nam (VietQR)</h2>
-              <p className="mt-2 text-sm leading-6 text-muted">Mã QR tạo tự động, hệ thống kiểm tra tự động 24/7. Chọn số tiền rồi thanh toán bằng chuyển khoản — số dư được cộng tự động sau khi nhận xác nhận.</p>
+              <h2 className="flex items-center gap-2 text-base font-semibold"><CreditCard size={19} className="text-[var(--primary)]" /> {t(lang, "wallet.vietqrTitle")}</h2>
+              <p className="mt-2 text-sm leading-6 text-muted">{t(lang, "wallet.vietqrDesc")}</p>
               <div className="mt-5 flex flex-wrap gap-2">{[50000, 100000, 200000, 500000, 1000000, 2000000].map((value) => <button key={value} type="button" aria-pressed={amount === value} onClick={() => setAmount(value)} className={`${chip} ${amount === value ? chipActive : ""}`}>{money(value)}</button>)}</div>
-              <label htmlFor="wallet-amount" className="mt-5 block text-sm font-semibold">Hoặc nhập số tiền khác (VNĐ) — tối thiểu 10.000₫, bội số 1.000₫</label>
+              <label htmlFor="wallet-amount" className="mt-5 block text-sm font-semibold">{t(lang, "wallet.customAmount")}</label>
               <input id="wallet-amount" type="number" min={10000} max={20000000} step={1000} value={amount} onChange={(event) => setAmount(Number(event.target.value))} className="neo-field mt-2" />
               <div className="mt-3 flex flex-wrap gap-2">
                 {[50000, 100000, 500000].map((step) => <button key={step} type="button" onClick={() => setAmount((v) => v + step)} className="neo-button-secondary min-h-9 px-3 py-1.5 text-xs">+{money(step)}</button>)}
-                <button type="button" onClick={() => setAmount(50000)} className="neo-button-secondary min-h-9 px-3 py-1.5 text-xs"><RotateCcw size={13} /> Đặt lại</button>
+                <button type="button" onClick={() => setAmount(50000)} className="neo-button-secondary min-h-9 px-3 py-1.5 text-xs"><RotateCcw size={13} /> {t(lang, "wallet.reset")}</button>
               </div>
-              <button type="submit" disabled={walletBusy} className="neo-button mt-5 w-full">{walletBusy ? "Đang tạo giao dịch…" : `Tạo mã QR Nạp ${money(amount)}`}<ArrowUpRight size={17} /></button>
+              <button type="submit" disabled={walletBusy} className="neo-button mt-5 w-full">{walletBusy ? t(lang, "wallet.creatingTx") : tf(lang, "wallet.createQr", { amount: money(amount) })}<ArrowUpRight size={17} /></button>
               {walletMessage && <p role="status" className="mt-3 rounded-xl border border-border-strong bg-background p-3 text-sm font-medium">{walletMessage}</p>}
             </form>
 
             <div className={`${card} opacity-90`}>
-              <h2 className="flex items-center gap-2 text-base font-semibold"><Banknote size={19} className="text-[var(--primary)]" /> Nạp Quốc tế USDT (BEP-20)</h2>
-              <p className="mt-2 text-sm leading-6 text-muted">Nạp USDT qua mạng BEP-20. Phương thức này đang được chuẩn bị.</p>
-              <button type="button" disabled className="neo-button-secondary mt-5 w-full cursor-not-allowed opacity-60"><RefreshCw size={16} /> Tỷ giá USDT — sắp mở</button>
+              <h2 className="flex items-center gap-2 text-base font-semibold"><Banknote size={19} className="text-[var(--primary)]" /> {t(lang, "wallet.usdtTitle")}</h2>
+              <p className="mt-2 text-sm leading-6 text-muted">{t(lang, "wallet.usdtDesc")}</p>
+              <button type="button" disabled className="neo-button-secondary mt-5 w-full cursor-not-allowed opacity-60"><RefreshCw size={16} /> {t(lang, "wallet.usdtRateSoon")}</button>
               <div className="mt-5 flex flex-wrap gap-2">{[5, 10, 20, 50, 100, 200].map((value) => <button key={value} type="button" aria-pressed={usdtAmount === value} onClick={() => setUsdtAmount(value)} className={`${chip} ${usdtAmount === value ? chipActive : ""}`}>{value} USDT</button>)}</div>
-              <label htmlFor="usdt-amount" className="mt-5 block text-sm font-semibold">Số USDT khác (tối thiểu 5 USDT)</label>
+              <label htmlFor="usdt-amount" className="mt-5 block text-sm font-semibold">{t(lang, "wallet.usdtOther")}</label>
               <input id="usdt-amount" type="number" min={5} step={1} value={usdtAmount} onChange={(event) => setUsdtAmount(Number(event.target.value))} className="neo-field mt-2" disabled />
-              <p className="mt-3 text-sm text-muted">Thực nhận dự kiến: — (tỷ giá sẽ hiển thị khi phương thức mở).</p>
-              <p className="mt-3 flex gap-2 rounded-xl bg-warning-bg p-3 text-sm leading-6"><Info size={16} className="mt-0.5 shrink-0 text-[var(--warning)]" />Khi phương thức mở, mỗi giao dịch sẽ gắn 4 số lẻ để nhận diện. Hiện tại USDT chưa được hỗ trợ — vui lòng dùng VietQR.</p>
-              <button type="button" disabled className="neo-button mt-5 w-full cursor-not-allowed opacity-60">USDT chưa khả dụng</button>
+              <p className="mt-3 text-sm text-muted">{t(lang, "wallet.usdtExpected")}</p>
+              <p className="mt-3 flex gap-2 rounded-xl bg-warning-bg p-3 text-sm leading-6"><Info size={16} className="mt-0.5 shrink-0 text-[var(--warning)]" />{t(lang, "wallet.usdtNote")}</p>
+              <button type="button" disabled className="neo-button mt-5 w-full cursor-not-allowed opacity-60">{t(lang, "wallet.usdtUnavailable")}</button>
             </div>
           </section>
         )}
@@ -529,29 +541,29 @@ export default function AccountPage() {
         {WALLET_GAME_TOPUPS_ENABLED && depositSub === "discord" && (
           <section className="grid items-start gap-5 lg:grid-cols-12">
             <div className={`${card} lg:col-span-8`}>
-              <h2 className="flex items-center gap-2 text-base font-semibold"><MessageSquare size={19} className="text-[var(--primary)]" /> Nạp Coiz cho Discord</h2>
-              <p className="mt-2 text-sm leading-6 text-muted">Coiz sẽ được cộng vào tài khoản Discord GumballZ có ID bạn nhập bên dưới. Bạn chỉ cần ID Discord, không cần đăng nhập website.</p>
+              <h2 className="flex items-center gap-2 text-base font-semibold"><MessageSquare size={19} className="text-[var(--primary)]" /> {t(lang, "coiz.discordTitle")}</h2>
+              <p className="mt-2 text-sm leading-6 text-muted">{t(lang, "coiz.discordDesc")}</p>
               <div className="mt-5 grid gap-5 md:grid-cols-2">
                 <div>
-                  <label htmlFor="discord-id" className="block text-sm font-semibold">ID Discord (17–20 chữ số)</label>
-                  <input id="discord-id" type="text" inputMode="numeric" value={discordId} onChange={(event) => setDiscordId(event.target.value)} placeholder="Nhập ID dạng số" className="neo-field mt-2 font-mono" autoComplete="off" />
-                  <details className="mt-2 text-xs leading-5 text-muted"><summary className="w-fit cursor-pointer font-semibold text-[var(--primary)]">Cách lấy ID Discord</summary><p className="mt-1">Bật Chế độ nhà phát triển trong Discord (Cài đặt → Nâng cao), rồi chuột phải vào tên bạn → Sao chép ID. Hoặc dùng lệnh /id tại GumballZ Bot.</p></details>
+                  <label htmlFor="discord-id" className="block text-sm font-semibold">{t(lang, "coiz.discordIdLabel")}</label>
+                  <input id="discord-id" type="text" inputMode="numeric" value={discordId} onChange={(event) => setDiscordId(event.target.value)} placeholder={t(lang, "coiz.discordIdPh")} className="neo-field mt-2 font-mono" autoComplete="off" />
+                  <details className="mt-2 text-xs leading-5 text-muted"><summary className="w-fit cursor-pointer font-semibold text-[var(--primary)]">{t(lang, "coiz.howToGetId")}</summary><p className="mt-1">{t(lang, "coiz.howToGetIdDesc")}</p></details>
                 </div>
                 <div>
-                  <label htmlFor="discord-amount" className="block text-sm font-semibold">Số tiền (VNĐ) — từ 1.000đ đến 10.000.000đ</label>
-                  <input id="discord-amount" type="number" value={discordAmount} onChange={(event) => setDiscordAmount(event.target.value)} placeholder="Nhập số tiền..." className="neo-field mt-2" />
+                  <label htmlFor="discord-amount" className="block text-sm font-semibold">{t(lang, "coiz.amountLabel")}</label>
+                  <input id="discord-amount" type="number" value={discordAmount} onChange={(event) => setDiscordAmount(event.target.value)} placeholder={t(lang, "coiz.amountPh")} className="neo-field mt-2" />
                   <div className="mt-2 grid grid-cols-4 gap-2">
                     {DISCORD_QUICK_AMOUNTS.map((item) => <button key={item.value} type="button" onClick={() => setDiscordAmount(item.value)} className={`${chip} ${discordAmount === item.value ? chipActive : ""}`}>{item.label}</button>)}
                   </div>
                 </div>
               </div>
-              <button type="button" onClick={() => void handleDiscordDeposit()} disabled={discordBusy} className="neo-button mt-6 w-full">{discordBusy ? <><Loader2 size={17} className="animate-spin" /> Đang tạo giao dịch…</> : <>Xác nhận nạp Coiz <ArrowUpRight size={17} /></>}</button>
+              <button type="button" onClick={() => void handleDiscordDeposit()} disabled={discordBusy} className="neo-button mt-6 w-full">{discordBusy ? <><Loader2 size={17} className="animate-spin" /> {t(lang, "wallet.creatingTx")}</> : <>{t(lang, "coiz.confirm")} <ArrowUpRight size={17} /></>}</button>
               {discordMessage && <p role="status" className="mt-3 rounded-xl border border-border-strong bg-background p-3 text-sm font-medium">{discordMessage}</p>}
             </div>
             <aside className={`${card} lg:col-span-4`}>
               <h3 className="flex items-center gap-2 text-base font-semibold"><CheckCircle2 size={18} className="text-[var(--primary)]" /> Discord Box</h3>
-              <p className="mt-2 text-sm leading-6 text-muted">Coiz được nạp cho tài khoản Discord GumballZ theo ID Discord bạn cung cấp, dùng để mua script VIP và đặc quyền trong server.</p>
-              <Link href="/store/coiz" className="neo-button-secondary mt-5 w-full">Mở trang nạp Coiz đầy đủ <ExternalLink size={15} /></Link>
+              <p className="mt-2 text-sm leading-6 text-muted">{t(lang, "coiz.boxDesc")}</p>
+              <Link href="/store/coiz" className="neo-button-secondary mt-5 w-full">{t(lang, "coiz.openFull")} <ExternalLink size={15} /></Link>
             </aside>
           </section>
         )}
@@ -562,12 +574,12 @@ export default function AccountPage() {
               <div className="grid items-start gap-5 lg:grid-cols-12">
                 <div className="flex flex-col gap-5 lg:col-span-8">
                   <div className={card}>
-                    <h2 className="flex items-center gap-2 text-base font-semibold"><User size={19} className="text-[var(--primary)]" /> Tên người chơi Minecraft</h2>
-                    <p className="mt-2 text-sm leading-6 text-muted">Dùng tên nhân vật nhận xu, dài 3–16 ký tự. Không cần đăng nhập tài khoản website.</p>
+                    <h2 className="flex items-center gap-2 text-base font-semibold"><User size={19} className="text-[var(--primary)]" /> {t(lang, "coiz.mcPlayerTitle")}</h2>
+                    <p className="mt-2 text-sm leading-6 text-muted">{t(lang, "coiz.mcPlayerDesc")}</p>
                     <input type="text" value={mcPlayerName} onChange={(event) => setMcPlayerName(event.target.value)} placeholder="Steve..." className="neo-field mt-4 font-mono" autoComplete="off" />
                   </div>
                   <div className={card}>
-                    <h2 className="flex items-center gap-2 text-base font-semibold"><Banknote size={19} className="text-[var(--primary)]" /> Gói nạp Minecraft</h2>
+                    <h2 className="flex items-center gap-2 text-base font-semibold"><Banknote size={19} className="text-[var(--primary)]" /> {t(lang, "coiz.mcPackages")}</h2>
                     <div className="mt-5 grid grid-cols-2 gap-2 md:grid-cols-3">
                       {MC_PACKAGES.map((pkg) => (
                         <button key={pkg.id} type="button" aria-pressed={!mcUseCustom && mcSelectedPkg?.id === pkg.id} onClick={() => { setMcSelectedPkg(pkg); setMcUseCustom(false); }} className={`rounded-xl border border-border-strong bg-surface p-4 text-left transition hover:bg-button-hover ${!mcUseCustom && mcSelectedPkg?.id === pkg.id ? "bg-[var(--primary)] text-white hover:bg-[var(--primary-hover)]" : ""}`}>
@@ -576,24 +588,24 @@ export default function AccountPage() {
                         </button>
                       ))}
                       <button type="button" aria-pressed={mcUseCustom} onClick={() => { setMcUseCustom(true); setMcSelectedPkg(null); }} className={`rounded-xl border border-border-strong bg-surface p-4 text-left transition hover:bg-button-hover ${mcUseCustom ? "bg-[var(--primary)] text-white hover:bg-[var(--primary-hover)]" : ""}`}>
-                        <span className="block text-sm font-bold">Tùy chỉnh</span>
-                        <span className="mt-0.5 block text-xs font-semibold opacity-80">Nhập số tiền riêng</span>
+                        <span className="block text-sm font-bold">{t(lang, "coiz.custom")}</span>
+                        <span className="mt-0.5 block text-xs font-semibold opacity-80">{t(lang, "coiz.customDesc")}</span>
                       </button>
                     </div>
-                    {mcUseCustom && <input type="number" value={mcCustomAmount} onChange={(event) => setMcCustomAmount(event.target.value)} placeholder="Nhập số tiền (VNĐ)..." className="neo-field mt-4" />}
-                    <button type="button" onClick={() => void handleMcSubmit()} disabled={mcBusy} className="neo-button mt-6 w-full">{mcBusy ? <><Loader2 size={17} className="animate-spin" /> Đang tạo đơn…</> : <>Tiếp tục <ArrowUpRight size={17} /></>}</button>
+                    {mcUseCustom && <input type="number" value={mcCustomAmount} onChange={(event) => setMcCustomAmount(event.target.value)} placeholder={t(lang, "coiz.customPh")} className="neo-field mt-4" />}
+                    <button type="button" onClick={() => void handleMcSubmit()} disabled={mcBusy} className="neo-button mt-6 w-full">{mcBusy ? <><Loader2 size={17} className="animate-spin" /> {t(lang, "coiz.creatingOrder")}</> : <>{t(lang, "coiz.continue")} <ArrowUpRight size={17} /></>}</button>
                     {mcMessage && <p role="status" className="mt-3 rounded-xl border border-border-strong bg-background p-3 text-sm font-medium">{mcMessage}</p>}
                   </div>
                 </div>
                 <aside className={`${card} lg:col-span-4`}>
                   <h3 className="text-base font-semibold">Auto-Rank</h3>
-                  <p className="mt-2 text-sm leading-6 text-muted">Nạp đủ mốc sẽ tự nhận rank tương ứng trong server Minecraft.</p>
+                  <p className="mt-2 text-sm leading-6 text-muted">{t(lang, "coiz.autoRankDesc")}</p>
                   <dl className="mt-4 space-y-3">
                     {MC_AUTO_RANKS.map((r) => (
                       <div key={r.rank} className="flex items-center justify-between gap-3 text-sm"><dt className="font-bold" style={{ color: r.color }}>{r.rank}</dt><dd className="font-semibold text-muted">{fmtVnd(r.vnd)}</dd></div>
                     ))}
                   </dl>
-                  <Link href="/store/coiz" className="neo-button-secondary mt-5 w-full">Mở trang nạp xu đầy đủ <ExternalLink size={15} /></Link>
+                  <Link href="/store/coiz" className="neo-button-secondary mt-5 w-full">{t(lang, "coiz.openMcFull")} <ExternalLink size={15} /></Link>
                 </aside>
               </div>
             )}
@@ -603,36 +615,36 @@ export default function AccountPage() {
                 <div className="rounded-2xl bg-[var(--primary)] p-6 text-white shadow-[var(--elevation-card)]">
                   <div className="flex items-center justify-between gap-3">
                     <div>
-                      <p className="text-xs font-bold uppercase tracking-wider opacity-80">Thanh toán · nhận {mcOrder.rewardXu.toLocaleString("vi-VN")} xu</p>
+                      <p className="text-xs font-bold uppercase tracking-wider opacity-80">{tf(lang, "coiz.payReceive", { xu: mcOrder.rewardXu.toLocaleString("vi-VN") })}</p>
                       <p className="mt-1 text-3xl font-bold tabular-nums">{fmtVnd(mcOrder.amount)}</p>
-                      <p className="mt-1 text-sm opacity-90">Người chơi: <span className="font-mono font-bold">{mcOrder.playerName}</span></p>
+                      <p className="mt-1 text-sm opacity-90">{t(lang, "coiz.player")} <span className="font-mono font-bold">{mcOrder.playerName}</span></p>
                     </div>
                     {mcTimeLeft !== null && <span className="rounded-full border border-white/40 px-4 py-2 font-mono text-sm font-bold">{fmtTime(mcTimeLeft)}</span>}
                   </div>
                 </div>
                 <div className="grid gap-5 md:grid-cols-2">
                   <div className={cardSm}>
-                    <img src={mcOrder.qrUrl} alt="Mã QR thanh toán Minecraft" className="w-full rounded-xl border border-border-strong" />
-                    <button type="button" onClick={() => void handleDownloadQR()} className="neo-button-secondary mt-4 w-full"><Download size={15} /> Tải QR</button>
+                    <img src={mcOrder.qrUrl} alt={t(lang, "coiz.qrAlt")} className="w-full rounded-xl border border-border-strong" />
+                    <button type="button" onClick={() => void handleDownloadQR()} className="neo-button-secondary mt-4 w-full"><Download size={15} /> {t(lang, "pay.downloadQr")}</button>
                   </div>
                   <div className={cardSm}>
-                    <h3 className="text-base font-semibold">Thông tin chuyển khoản</h3>
+                    <h3 className="text-base font-semibold">{t(lang, "pay.bankInfo")}</h3>
                     {mcPayosUrl
-                      ? <div className="mt-4 rounded-xl bg-[var(--primary-light)] p-4"><p className="text-sm font-semibold">Thanh toán tự động qua payOS</p><button type="button" onClick={() => location.assign(mcPayosUrl)} className="neo-button mt-3 w-full">Mở payOS để thanh toán <ExternalLink size={15} /></button></div>
-                      : <button type="button" onClick={() => void requestMcPayosLink()} disabled={mcPayosLoading} className="neo-button mt-4 w-full">{mcPayosLoading ? <>Đang kết nối payOS… <Loader2 size={16} className="animate-spin" /></> : <>Thanh toán qua PayOS (tự động xác nhận) <ExternalLink size={15} /></>}</button>}
+                      ? <div className="mt-4 rounded-xl bg-[var(--primary-light)] p-4"><p className="text-sm font-semibold">{t(lang, "pay.payosAuto")}</p><button type="button" onClick={() => location.assign(mcPayosUrl)} className="neo-button mt-3 w-full">{t(lang, "pay.openPayos")} <ExternalLink size={15} /></button></div>
+                      : <button type="button" onClick={() => void requestMcPayosLink()} disabled={mcPayosLoading} className="neo-button mt-4 w-full">{mcPayosLoading ? <>{t(lang, "pay.connectingPayos")} <Loader2 size={16} className="animate-spin" /></> : <>{t(lang, "pay.payViaPayos")} <ExternalLink size={15} /></>}</button>}
                     {mcPayosError && <p role="status" className="mt-3 rounded-xl border border-border-strong bg-background p-3 text-xs font-medium">{mcPayosError}</p>}
                     <dl className="mt-4 space-y-3 text-sm">
-                      <div className="flex items-center justify-between gap-3"><dt className="text-xs font-semibold uppercase text-muted">Ngân hàng</dt><dd className="font-bold">{mcOrder.bankId}</dd></div>
-                      <div className="flex items-center justify-between gap-3"><dt className="text-xs font-semibold uppercase text-muted">Số tài khoản</dt><dd className="flex items-center gap-1.5 font-mono font-bold">{mcOrder.accountNo}<button type="button" aria-label="Sao chép số tài khoản" onClick={() => handleMcCopy(mcOrder.accountNo, "acc")} className="grid size-7 place-items-center rounded-lg border border-border-strong hover:bg-button-hover">{mcCopied === "acc" ? <Check size={14} /> : <Copy size={14} />}</button></dd></div>
-                      <div className="flex items-center justify-between gap-3"><dt className="text-xs font-semibold uppercase text-muted">Nội dung</dt><dd className="flex items-center gap-1.5 font-mono font-bold text-[var(--primary)]">{displayMcCode}<button type="button" aria-label="Sao chép nội dung chuyển khoản" onClick={() => handleMcCopy(displayMcCode, "code")} className="grid size-7 place-items-center rounded-lg border border-border-strong hover:bg-button-hover">{mcCopied === "code" ? <Check size={14} /> : <Copy size={14} />}</button></dd></div>
+                      <div className="flex items-center justify-between gap-3"><dt className="text-xs font-semibold uppercase text-muted">{t(lang, "pay.bank")}</dt><dd className="font-bold">{mcOrder.bankId}</dd></div>
+                      <div className="flex items-center justify-between gap-3"><dt className="text-xs font-semibold uppercase text-muted">{t(lang, "pay.accountNo")}</dt><dd className="flex items-center gap-1.5 font-mono font-bold">{mcOrder.accountNo}<button type="button" aria-label={t(lang, "pay.copyAccountNo")} onClick={() => handleMcCopy(mcOrder.accountNo, "acc")} className="grid size-7 place-items-center rounded-lg border border-border-strong hover:bg-button-hover">{mcCopied === "acc" ? <Check size={14} /> : <Copy size={14} />}</button></dd></div>
+                      <div className="flex items-center justify-between gap-3"><dt className="text-xs font-semibold uppercase text-muted">{t(lang, "pay.content")}</dt><dd className="flex items-center gap-1.5 font-mono font-bold text-[var(--primary)]">{displayMcCode}<button type="button" aria-label={t(lang, "pay.copyContent")} onClick={() => handleMcCopy(displayMcCode, "code")} className="grid size-7 place-items-center rounded-lg border border-border-strong hover:bg-button-hover">{mcCopied === "code" ? <Check size={14} /> : <Copy size={14} />}</button></dd></div>
                     </dl>
-                    {mcPayosQrCode && <p className="mt-3 text-xs leading-5 text-muted">Mã CS… ở đầu là mã đối soát payOS tự thêm vào — vẫn là đơn này, cứ chuyển đúng nội dung trên là được.</p>}
-                    <p className="mt-4 rounded-xl bg-[var(--error-bg)] p-3 text-xs font-semibold leading-5 text-[var(--error)]">Hãy nhập ĐÚNG nội dung để hệ thống tự động cộng xu!</p>
+                    {mcPayosQrCode && <p className="mt-3 text-xs leading-5 text-muted">{t(lang, "pay.payosCodeNote")}</p>}
+                    <p className="mt-4 rounded-xl bg-[var(--error-bg)] p-3 text-xs font-semibold leading-5 text-[var(--error)]">{t(lang, "pay.exactContent")}</p>
                     {mcReviewRequested
-                      ? <p role="status" className="mt-3 rounded-xl border border-border-strong bg-background p-3 text-sm font-medium">Đang chờ Admin duyệt. Xu sẽ được cấp sau khi xác nhận tiền vào.</p>
-                      : <button type="button" disabled={mcReviewBusy} onClick={() => void requestMinecraftReview()} className="neo-button-secondary mt-3 w-full">{mcReviewBusy ? "Đang gửi yêu cầu…" : "Đã chuyển khoản ngân hàng khác — nhờ Admin duyệt"}</button>}
+                      ? <p role="status" className="mt-3 rounded-xl border border-border-strong bg-background p-3 text-sm font-medium">{t(lang, "pay.waitingAdmin")}</p>
+                      : <button type="button" disabled={mcReviewBusy} onClick={() => void requestMinecraftReview()} className="neo-button-secondary mt-3 w-full">{mcReviewBusy ? t(lang, "pay.sendingRequest") : t(lang, "pay.otherBankReview")}</button>}
                     {mcReviewMessage && <p role="status" className="mt-2 text-xs font-semibold">{mcReviewMessage}</p>}
-                    {mcPollStatus === "expired" && <p role="status" className="mt-3 rounded-xl border border-border-strong bg-background p-3 text-sm font-medium">Mã QR đã hết hạn. Vui lòng tạo đơn nạp mới.</p>}
+                    {mcPollStatus === "expired" && <p role="status" className="mt-3 rounded-xl border border-border-strong bg-background p-3 text-sm font-medium">{t(lang, "pay.qrExpired")}</p>}
                   </div>
                 </div>
                 {mcMessage && <p role="status" className="rounded-xl border border-border-strong bg-background p-3 text-sm font-medium">{mcMessage}</p>}
@@ -642,14 +654,14 @@ export default function AccountPage() {
             {mcStep === "done" && mcOrder && (
               <div className={`${card} mx-auto max-w-lg text-center`}>
                 <span className="mx-auto grid size-16 place-items-center rounded-full bg-[var(--success-bg)] text-[var(--success)]"><CheckCircle2 size={32} /></span>
-                <h2 className="mt-4 text-xl font-bold">Nạp thành công!</h2>
-                <p className="mt-1 text-sm text-muted">Xu đã sẵn sàng nhận trong game cho {mcOrder.playerName}.</p>
-                <div className="mt-5 rounded-2xl bg-slate-900 p-6">
-                  <p className="text-xs font-bold uppercase tracking-wider text-cyan-400">Mã claim nhận xu</p>
+                <h2 className="mt-4 text-xl font-bold">{t(lang, "coiz.mcSuccess")}</h2>
+                <p className="mt-1 text-sm text-muted">{tf(lang, "coiz.mcSuccessDesc", { name: mcOrder.playerName })}</p>
+                <div className="mt-5 rounded-2xl bg-[#0a2540] p-6">
+                  <p className="text-xs font-bold uppercase tracking-wider text-cyan-400">{t(lang, "coiz.claimCode")}</p>
                   <p className="mt-2 break-all font-mono text-2xl font-bold tracking-widest text-white">{mcClaimCode}</p>
                   <p className="mt-2 font-mono text-xs text-cyan-300">/napthe redeem {mcClaimCode}</p>
                 </div>
-                <button type="button" onClick={() => { setMcStep("form"); setMcOrder(null); setMcClaimCode(null); setMcSelectedPkg(null); setMcCustomAmount(""); }} className="neo-button mt-6 w-full">Nạp tiếp</button>
+                <button type="button" onClick={() => { setMcStep("form"); setMcOrder(null); setMcClaimCode(null); setMcSelectedPkg(null); setMcCustomAmount(""); }} className="neo-button mt-6 w-full">{t(lang, "coiz.topupAgain")}</button>
               </div>
             )}
           </section>
@@ -661,15 +673,15 @@ export default function AccountPage() {
     {walletTab === "withdraw" && (
       <section className="grid items-start gap-5 lg:grid-cols-[1.4fr_.6fr]">
         <form onSubmit={submitWithdraw} className={card}>
-          <h2 className="flex items-center gap-2 text-base font-semibold"><Landmark size={19} className="text-[var(--primary)]" /> Rút tiền về ngân hàng</h2>
-          <p className="mt-2 text-sm leading-6 text-muted">Chọn ngân hàng nhận tiền và nhập thông tin. Tính năng rút tiền đang được chuẩn bị.</p>
-          <p className="mt-5 text-sm font-semibold">Ngân hàng phổ biến</p>
+          <h2 className="flex items-center gap-2 text-base font-semibold"><Landmark size={19} className="text-[var(--primary)]" /> {t(lang, "wallet.withdrawTitle")}</h2>
+          <p className="mt-2 text-sm leading-6 text-muted">{t(lang, "wallet.withdrawDesc")}</p>
+          <p className="mt-5 text-sm font-semibold">{t(lang, "wallet.popularBanks")}</p>
           <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
             {BANKS.slice(0, 8).map((bank) => <button key={bank} type="button" aria-pressed={withdrawBank === bank} onClick={() => { setWithdrawBank(bank); setBankQuery(bank); }} className={`${chip} ${withdrawBank === bank ? chipActive : ""}`}>{bank}</button>)}
           </div>
-          <label htmlFor="withdraw-bank" className="mt-5 block text-sm font-semibold">Chọn ngân hàng (gõ để tìm)</label>
+          <label htmlFor="withdraw-bank" className="mt-5 block text-sm font-semibold">{t(lang, "wallet.chooseBank")}</label>
           <div className="relative mt-2">
-            <input id="withdraw-bank" type="text" value={bankQuery} placeholder="Tìm ngân hàng…" onChange={(event) => { setBankQuery(event.target.value); setBankOpen(true); setWithdrawBank(""); }} onFocus={() => setBankOpen(true)} onBlur={() => window.setTimeout(() => setBankOpen(false), 150)} className="neo-field" autoComplete="off" />
+            <input id="withdraw-bank" type="text" value={bankQuery} placeholder={t(lang, "wallet.searchBank")} onChange={(event) => { setBankQuery(event.target.value); setBankOpen(true); setWithdrawBank(""); }} onFocus={() => setBankOpen(true)} onBlur={() => window.setTimeout(() => setBankOpen(false), 150)} className="neo-field" autoComplete="off" />
             {bankOpen && bankOptions.length > 0 && (
               <ul className="absolute inset-x-0 top-[calc(100%+4px)] z-10 max-h-56 overflow-auto rounded-xl border border-border-strong bg-surface p-1 shadow-[var(--elevation-popover)]">
                 {bankOptions.map((bank) => <li key={bank}><button type="button" onMouseDown={() => { setWithdrawBank(bank); setBankQuery(bank); setBankOpen(false); }} className="w-full rounded-lg px-3 py-2 text-left text-sm font-medium hover:bg-item-hover">{bank}</button></li>)}
@@ -678,47 +690,47 @@ export default function AccountPage() {
           </div>
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="withdraw-account" className="block text-sm font-semibold">Số tài khoản</label>
-              <input id="withdraw-account" type="text" inputMode="numeric" value={withdrawAccount} onChange={(event) => setWithdrawAccount(event.target.value.replace(/[^0-9]/g, ""))} placeholder="VD: 0123456789" className="neo-field mt-2" />
+              <label htmlFor="withdraw-account" className="block text-sm font-semibold">{t(lang, "wallet.accountNo")}</label>
+              <input id="withdraw-account" type="text" inputMode="numeric" value={withdrawAccount} onChange={(event) => setWithdrawAccount(event.target.value.replace(/[^0-9]/g, ""))} placeholder={t(lang, "wallet.accountPh")} className="neo-field mt-2" />
             </div>
             <div>
-              <label htmlFor="withdraw-holder" className="block text-sm font-semibold">Tên chủ tài khoản</label>
-              <input id="withdraw-holder" type="text" value={withdrawHolder} onChange={(event) => setWithdrawHolder(event.target.value)} placeholder="VD: NGUYEN VAN A" className="neo-field mt-2" />
+              <label htmlFor="withdraw-holder" className="block text-sm font-semibold">{t(lang, "wallet.holder")}</label>
+              <input id="withdraw-holder" type="text" value={withdrawHolder} onChange={(event) => setWithdrawHolder(event.target.value)} placeholder={t(lang, "wallet.holderPh")} className="neo-field mt-2" />
             </div>
           </div>
-          <label htmlFor="withdraw-amount" className="mt-5 block text-sm font-semibold">Số tiền rút</label>
+          <label htmlFor="withdraw-amount" className="mt-5 block text-sm font-semibold">{t(lang, "wallet.withdrawAmount")}</label>
           <input id="withdraw-amount" type="number" min={0} step={1000} value={withdrawAmount} onChange={(event) => setWithdrawAmount(Number(event.target.value))} className="neo-field mt-2" />
           <div className="mt-3 flex flex-wrap gap-2">
-            {[25, 50, 75, 100].map((pct) => <button key={pct} type="button" onClick={() => setWithdrawAmount(Math.floor((balance * pct) / 100 / 1000) * 1000)} className="neo-button-secondary min-h-9 px-3 py-1.5 text-xs">{pct === 100 ? "Tất cả" : `${pct}%`}</button>)}
+            {[25, 50, 75, 100].map((pct) => <button key={pct} type="button" onClick={() => setWithdrawAmount(Math.floor((balance * pct) / 100 / 1000) * 1000)} className="neo-button-secondary min-h-9 px-3 py-1.5 text-xs">{pct === 100 ? t(lang, "wallet.all") : `${pct}%`}</button>)}
             {[500000, 1000000, 2000000, 5000000].map((value) => <button key={value} type="button" onClick={() => setWithdrawAmount(value)} className="neo-button-secondary min-h-9 px-3 py-1.5 text-xs">{money(value)}</button>)}
           </div>
           {withdrawMessage && <p role="status" className="mt-4 rounded-xl border border-border-strong bg-background p-3 text-sm font-medium">{withdrawMessage}</p>}
         </form>
 
         <aside className={card}>
-          <h2 className="text-base font-semibold">Tóm tắt rút tiền</h2>
+          <h2 className="text-base font-semibold">{t(lang, "wallet.withdrawSummary")}</h2>
           <dl className="mt-4 space-y-3 text-sm">
-            <div className="flex justify-between gap-3"><dt className="text-muted">Số dư khả dụng</dt><dd className="font-bold tabular-nums">{money(balance)}</dd></div>
-            <div className="flex justify-between gap-3"><dt className="text-muted">Số tiền rút</dt><dd className="font-bold tabular-nums">{money(withdrawAmount)}</dd></div>
-            <div className="flex justify-between gap-3"><dt className="text-muted">Phí</dt><dd className="font-bold">—</dd></div>
-            <div className="flex justify-between gap-3 border-t border-border pt-3"><dt className="font-bold">Thực nhận</dt><dd className="font-bold tabular-nums">{money(withdrawAmount)}</dd></div>
+            <div className="flex justify-between gap-3"><dt className="text-muted">{t(lang, "wallet.availableBalance")}</dt><dd className="font-bold tabular-nums">{money(balance)}</dd></div>
+            <div className="flex justify-between gap-3"><dt className="text-muted">{t(lang, "wallet.withdrawAmount")}</dt><dd className="font-bold tabular-nums">{money(withdrawAmount)}</dd></div>
+            <div className="flex justify-between gap-3"><dt className="text-muted">{t(lang, "wallet.fee")}</dt><dd className="font-bold">—</dd></div>
+            <div className="flex justify-between gap-3 border-t border-border pt-3"><dt className="font-bold">{t(lang, "wallet.netReceive")}</dt><dd className="font-bold tabular-nums">{money(withdrawAmount)}</dd></div>
           </dl>
-          <button type="button" onClick={submitWithdraw} className="neo-button mt-5 w-full">Gửi yêu cầu rút tiền</button>
-          <p className="mt-3 text-xs leading-5 text-muted">Phí rút sẽ được thông báo khi tính năng mở.</p>
+          <button type="button" onClick={submitWithdraw} className="neo-button mt-5 w-full">{t(lang, "wallet.sendWithdraw")}</button>
+          <p className="mt-3 text-xs leading-5 text-muted">{t(lang, "wallet.feeNote")}</p>
         </aside>
 
         <div className="grid gap-3 sm:grid-cols-3 lg:col-span-2">
           <div className={cardSm}>
-            <p className="flex items-center gap-2 font-semibold"><Info size={16} className="text-[var(--primary)]" /> Điều kiện</p>
-            <p className="mt-2 text-sm leading-6 text-muted">Tên chủ tài khoản phải trùng với tên tài khoản GumballZ Hub của bạn.</p>
+            <p className="flex items-center gap-2 font-semibold"><Info size={16} className="text-[var(--primary)]" /> {t(lang, "wallet.condition")}</p>
+            <p className="mt-2 text-sm leading-6 text-muted">{t(lang, "wallet.conditionDesc")}</p>
           </div>
           <div className={cardSm}>
-            <p className="flex items-center gap-2 font-semibold"><Clock size={16} className="text-[var(--primary)]" /> Thời gian xử lý</p>
-            <p className="mt-2 text-sm leading-6 text-muted">Yêu cầu rút được xử lý thủ công trong giờ làm việc sau khi tính năng mở.</p>
+            <p className="flex items-center gap-2 font-semibold"><Clock size={16} className="text-[var(--primary)]" /> {t(lang, "wallet.processingTime")}</p>
+            <p className="mt-2 text-sm leading-6 text-muted">{t(lang, "wallet.processingDesc")}</p>
           </div>
           <div className={cardSm}>
-            <p className="flex items-center gap-2 font-semibold"><Banknote size={16} className="text-[var(--primary)]" /> Phí rút tiền</p>
-            <p className="mt-2 text-sm leading-6 text-muted">Chưa áp dụng phí. Mức phí (nếu có) sẽ hiển thị trước khi bạn xác nhận.</p>
+            <p className="flex items-center gap-2 font-semibold"><Banknote size={16} className="text-[var(--primary)]" /> {t(lang, "wallet.withdrawFee")}</p>
+            <p className="mt-2 text-sm leading-6 text-muted">{t(lang, "wallet.withdrawFeeDesc")}</p>
           </div>
         </div>
       </section>
@@ -729,19 +741,19 @@ export default function AccountPage() {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-muted">Wallet activity</p>
-            <h2 className="mt-1 text-xl font-bold">Lịch sử ví</h2>
+            <h2 className="mt-1 text-xl font-bold">{t(lang, "wallet.historyHeading")}</h2>
           </div>
-          <span className="neo-badge">{filteredLedger.length} / {ledger.length} giao dịch</span>
+          <span className="neo-badge">{tf(lang, "wallet.historyCount", { shown: filteredLedger.length, total: ledger.length })}</span>
         </div>
         <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
           <label className="relative min-w-0 flex-1">
-            <span className="sr-only">Tìm trong lịch sử ví</span>
+            <span className="sr-only">{t(lang, "wallet.searchHistory")}</span>
             <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" size={17} />
-            <input type="search" value={historyQuery} onChange={(event) => setHistoryQuery(event.target.value)} placeholder="Tìm theo mô tả giao dịch…" className="neo-field !pl-10" />
+            <input type="search" value={historyQuery} onChange={(event) => setHistoryQuery(event.target.value)} placeholder={t(lang, "wallet.searchHistoryPh")} className="neo-field !pl-10" />
           </label>
-          <button type="button" disabled={historyRefreshing} onClick={() => void refreshHistory()} className="neo-button-secondary min-h-9 px-3 py-2 text-xs disabled:opacity-50"><RefreshCw size={14} /> {historyRefreshing ? "Đang làm mới…" : "Làm mới"}</button>
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Lọc lịch sử ví">
-            {([["all", "Tất cả"], ["topup", "Nạp tiền"], ["purchase", "Mua hàng"], ["refund", "Hoàn tiền"], ["withdraw", "Rút tiền"], ["fee", "Trừ phí dịch vụ"]] as const).map(([value, label]) => (
+          <button type="button" disabled={historyRefreshing} onClick={() => void refreshHistory()} className="neo-button-secondary min-h-9 px-3 py-2 text-xs disabled:opacity-50"><RefreshCw size={14} /> {historyRefreshing ? t(lang, "wallet.refreshing") : t(lang, "wallet.refresh")}</button>
+          <div className="flex flex-wrap gap-2" role="group" aria-label={t(lang, "wallet.filterHistory")}>
+            {([["all", t(lang, "wallet.filterAll")], ["topup", t(lang, "wallet.entryTopup")], ["purchase", t(lang, "wallet.entryPurchase")], ["refund", t(lang, "wallet.entryRefund")], ["withdraw", t(lang, "wallet.entryWithdraw")], ["fee", t(lang, "wallet.entryFee")]] as const).map(([value, label]) => (
               <button key={value} type="button" aria-pressed={historyFilter === value} onClick={() => setHistoryFilter(value)} className={`inline-flex h-9 items-center rounded-full px-3.5 text-xs font-bold transition ${historyFilter === value ? "bg-[var(--primary)] text-white" : "border border-border-strong bg-surface hover:bg-button-hover"}`}>{label}</button>
             ))}
           </div>
@@ -751,32 +763,32 @@ export default function AccountPage() {
           <div className="mt-4 overflow-x-auto">
             <table className="w-full min-w-[760px] text-left text-sm">
               <thead>
-                <tr>{["Thời gian", "Nội dung", "Loại giao dịch", "Số tiền", "Số dư", "Trạng thái", ""].map((h) => <th key={h} className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-muted">{h}</th>)}</tr>
+                <tr>{[t(lang, "wallet.colTime"), t(lang, "wallet.colContent"), t(lang, "wallet.colType"), t(lang, "wallet.colAmount"), t(lang, "wallet.colBalance"), t(lang, "wallet.colStatus"), ""].map((h) => <th key={h} className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-muted">{h}</th>)}</tr>
               </thead>
               <tbody>
                 {filteredLedger.map((entry) => (
                   <tr key={entry.id} className="border-t border-border hover:bg-item-hover">
                     <td className="whitespace-nowrap px-4 py-3 text-muted">{new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium", timeStyle: "short" }).format(new Date(entry.created_at))}</td>
-                    <td className="max-w-64 px-4 py-3 font-medium">{entry.description || (entry.entry_type === "topup" ? "Nạp tiền vào ví" : "Giao dịch ví")}</td>
-                    <td className="whitespace-nowrap px-4 py-3"><span className="neo-badge">{entryLabels[entry.entry_type] || entry.entry_type}</span></td>
+                    <td className="max-w-64 px-4 py-3 font-medium">{entry.description || (entry.entry_type === "topup" ? t(lang, "wallet.topupDesc") : t(lang, "wallet.walletTx"))}</td>
+                    <td className="whitespace-nowrap px-4 py-3"><span className="neo-badge">{entryLabel(lang, entry.entry_type)}</span></td>
                     <td className={`whitespace-nowrap px-4 py-3 text-right font-bold ${entry.entry_type === "purchase" ? "text-rose-700" : "text-[var(--success)]"}`}>{entry.entry_type === "purchase" ? "-" : "+"}{money(entry.amount)}</td>
                     <td className="whitespace-nowrap px-4 py-3 text-right text-muted">—</td>
-                    <td className="whitespace-nowrap px-4 py-3"><span className="font-semibold text-[var(--success)]">Hoàn thành</span></td>
-                    <td className="px-4 py-3 text-right"><button type="button" disabled={historyBusy} onClick={() => void hideHistory("wallet", entry.id)} aria-label="Xóa mục lịch sử ví" className="grid size-9 place-items-center rounded-lg border border-border-strong hover:bg-rose-100 disabled:opacity-50"><Trash2 size={15} /></button></td>
+                    <td className="whitespace-nowrap px-4 py-3"><span className="font-semibold text-[var(--success)]">{t(lang, "wallet.completed")}</span></td>
+                    <td className="px-4 py-3 text-right"><button type="button" disabled={historyBusy} onClick={() => void hideHistory("wallet", entry.id)} aria-label={t(lang, "wallet.deleteHistoryItem")} className="grid size-9 place-items-center rounded-lg border border-border-strong hover:bg-rose-100 disabled:opacity-50"><Trash2 size={15} /></button></td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            <p className="mt-3 text-xs leading-5 text-muted">Cột Số dư đang để trống vì API ví chưa trả số dư sau từng giao dịch; cột Trạng thái hiển thị “Hoàn thành” vì sổ ví chỉ ghi các giao dịch đã chốt.</p>
+            <p className="mt-3 text-xs leading-5 text-muted">{t(lang, "wallet.balanceColNote")}</p>
           </div>
-        ) : <p className="mt-4 rounded-2xl border-2 border-dashed border-border-strong p-5 text-center text-sm text-muted">{ledger.length === 0 ? "Chưa có giao dịch trong ví." : "Không tìm thấy giao dịch nào khớp."}</p>}
+        ) : <p className="mt-4 rounded-2xl border-2 border-dashed border-border-strong p-5 text-center text-sm text-muted">{ledger.length === 0 ? t(lang, "wallet.noTx") : t(lang, "wallet.noTxMatch")}</p>}
       </section>
     )}
 
-    {purchasedDownloads.length > 0 && <section className={card}><div className="flex items-center gap-3"><Download className="text-[var(--primary)]" /><div><h2 className="text-base font-semibold">Sản phẩm đã mua</h2><p className="mt-1 text-sm text-muted">Link tải vẫn ở đây nếu bạn ẩn lịch sử giao dịch.</p></div></div><ul className="mt-4 divide-y divide-border">{purchasedDownloads.map(item=><li key={item.transaction_id} className="flex flex-wrap items-center justify-between gap-3 py-3"><div><p className="font-semibold">{item.title}</p><p className="mt-1 text-xs text-muted">{new Intl.DateTimeFormat("vi-VN",{dateStyle:"medium"}).format(new Date(item.created_at))}</p></div><button type="button" onClick={()=>void download(item.transaction_id)} className="neo-button-secondary"><Download size={15}/> Tải sản phẩm</button></li>)}</ul></section>}
+    {purchasedDownloads.length > 0 && <section className={card}><div className="flex items-center gap-3"><Download className="text-[var(--primary)]" /><div><h2 className="text-base font-semibold">{t(lang, "wallet.purchasedTitle")}</h2><p className="mt-1 text-sm text-muted">{t(lang, "wallet.purchasedDesc")}</p></div></div><ul className="mt-4 divide-y divide-border">{purchasedDownloads.map(item=><li key={item.transaction_id} className="flex flex-wrap items-center justify-between gap-3 py-3"><div><p className="font-semibold">{item.title}</p><p className="mt-1 text-xs text-muted">{new Intl.DateTimeFormat("vi-VN",{dateStyle:"medium"}).format(new Date(item.created_at))}</p></div><button type="button" onClick={()=>void download(item.transaction_id)} className="neo-button-secondary"><Download size={15}/> {t(lang, "wallet.downloadProduct")}</button></li>)}</ul></section>}
 
-    <section className={card}><div className="flex flex-wrap items-center justify-between gap-3"><div className="flex items-center gap-3"><PackageCheck className="text-[var(--primary)]" /><div><h2 className="text-base font-semibold">Giao dịch tài khoản</h2><p className="mt-1 text-sm text-muted">Đơn mua hàng, vòng quay và nạp ví của tài khoản này.</p></div></div><div className="flex flex-wrap gap-2">{purchases.some(canHidePurchase)&&<button type="button" disabled={historyBusy} onClick={()=>void hideHistory("transaction")} className="neo-button-secondary min-h-9 px-3 py-2 text-xs"><Trash2 size={14}/> Xóa giao dịch khác</button>}{(purchases.some(canHidePurchase)||ledger.length>0)&&<button type="button" disabled={historyBusy} onClick={()=>void hideHistory("all")} className="neo-button min-h-9 px-3 py-2 text-xs"><Trash2 size={14}/> Xóa toàn bộ lịch sử</button>}</div></div>{historyMessage&&<p role="status" className="mt-3 rounded-xl border border-border-strong bg-background p-3 text-sm font-medium">{historyMessage}</p>}{purchases.length?<div className="mt-5 divide-y divide-border">{purchases.map(p=><div key={p.id} className="flex flex-wrap items-center justify-between gap-3 py-4"><div className="min-w-0"><p className="break-words font-semibold">{purchaseTitle(p)}</p><p className="mt-1 text-sm text-muted">{p.metadata.prize_type==="wallet"?`${new Intl.NumberFormat("vi-VN").format(p.metadata.prize_amount||0)} ₫ vào ví`:money(p.amount)} · {p.metadata.manual_review_status==="rejected"?"Yêu cầu bị từ chối":p.metadata.manual_review_requested&&p.status==="pending"?"Đang chờ Admin duyệt":p.status==="success"?(p.metadata.type==="external_game_account"?(p.metadata.game_account_delivery?"Đã giao acc":"Đã thanh toán · Shop đang chuẩn bị acc"):"Đã xác nhận thanh toán"):p.status==="failed"?"Giao dịch thất bại":"Đang chờ thanh toán"}</p>{p.status==="success"&&p.metadata.game_account_delivery&&<div className="mt-3 w-fit max-w-full rounded-xl border border-[var(--border-strong)] bg-background p-3 text-sm"><p><b>Tài khoản:</b> <span className="break-all font-mono">{p.metadata.game_account_delivery.username}</span></p><p className="mt-1"><b>Mật khẩu:</b> <span className="break-all font-mono">{p.metadata.game_account_delivery.password}</span></p></div>}{p.status==="success"&&p.metadata.game_account_deliveries&&<section className="mt-4 w-full rounded-2xl border border-[var(--border-strong)] bg-background p-4 sm:p-5"><div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="font-bold text-[var(--primary)]">Tài khoản đã giao <span className="ml-1 rounded-full bg-[var(--primary-light)] px-2 py-0.5 text-xs">{p.metadata.game_account_deliveries.length}</span></h3><p className="mt-1 text-xs text-muted">Sao chép thông tin hoặc tải danh sách về máy.</p></div>{p.metadata.offer_type==="community"&&<button type="button" onClick={()=>downloadCommunityAccounts(p,p.metadata.game_account_deliveries||[])} className="neo-button-secondary min-h-9 px-3 py-2 text-xs"><Download size={15}/>Tải file TXT</button>}</div><details className="mt-3"><summary className="w-fit cursor-pointer rounded-lg px-1 py-1 text-sm font-bold text-[var(--primary)] underline underline-offset-2">Xem danh sách TK / MK</summary><div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">{p.metadata.game_account_deliveries.map((account,index)=><article key={`${p.id}-${index}`} className="min-w-0 rounded-xl border border-border-strong bg-surface p-3"><div className="mb-2 flex items-center justify-between gap-2"><p className="text-xs font-bold text-[var(--primary)]">Tài khoản {index+1}</p><button type="button" onClick={()=>void copyCredential(`TK: ${account.username}\nMK: ${account.password}`,`${p.id}-${index}-all`)} className="inline-flex items-center gap-1 text-[11px] font-bold text-muted hover:text-[var(--primary)]"><Copy size={13}/>{copiedCredential===`${p.id}-${index}-all`?"Đã sao chép":"Sao chép acc"}</button></div><div className="space-y-2"><div className="flex min-w-0 items-center gap-2"><b className="w-8 shrink-0 text-xs">TK</b><code className="min-w-0 flex-1 break-all rounded-lg bg-[var(--secondary)] px-2 py-1.5 text-xs">{account.username}</code><button type="button" aria-label={`Sao chép tên đăng nhập tài khoản ${index+1}`} onClick={()=>void copyCredential(account.username,`${p.id}-${index}-username`)} className="grid size-8 shrink-0 place-items-center rounded-lg border border-border-strong hover:bg-background">{copiedCredential===`${p.id}-${index}-username`?"✓":<Copy size={14}/>}</button></div><div className="flex min-w-0 items-center gap-2"><b className="w-8 shrink-0 text-xs">MK</b><code className="min-w-0 flex-1 break-all rounded-lg bg-[var(--secondary)] px-2 py-1.5 text-xs">{account.password}</code><button type="button" aria-label={`Sao chép mật khẩu tài khoản ${index+1}`} onClick={()=>void copyCredential(account.password,`${p.id}-${index}-password`)} className="grid size-8 shrink-0 place-items-center rounded-lg border border-border-strong hover:bg-background">{copiedCredential===`${p.id}-${index}-password`?"✓":<Copy size={14}/>}</button></div></div></article>)}</div></details></section>}</div><div className="flex items-center gap-2">{p.status==="success"&&p.metadata?.type==="product"&&<button type="button" onClick={()=>download(p.id)} className="neo-button-secondary">Tải sản phẩm <ExternalLink size={15}/></button>}{canHidePurchase(p)&&<button type="button" disabled={historyBusy} onClick={()=>void hideHistory("transaction",p.id)} aria-label="Xóa giao dịch khỏi lịch sử" className="grid size-10 place-items-center rounded-lg border border-border-strong hover:bg-rose-100 disabled:opacity-50"><Trash2 size={15}/></button>}</div></div>)}</div>:<p className="mt-5 rounded-2xl border-2 border-dashed border-border-strong p-4 text-center text-sm text-muted">Bạn chưa có giao dịch tài khoản nào.</p>}</section>
-    <section className={`${cardSm} flex flex-wrap items-center justify-between gap-4`}><div><h2 className="font-semibold">Khám phá cửa hàng</h2><p className="mt-1 text-sm text-muted">Công cụ số, license key và dịch vụ Coiz.</p></div><Link href="/store" className="neo-button-secondary">Mở cửa hàng <ArrowUpRight size={16}/></Link></section>
+    <section className={card}><div className="flex flex-wrap items-center justify-between gap-3"><div className="flex items-center gap-3"><PackageCheck className="text-[var(--primary)]" /><div><h2 className="text-base font-semibold">{t(lang, "wallet.accountTx")}</h2><p className="mt-1 text-sm text-muted">{t(lang, "wallet.accountTxDesc")}</p></div></div><div className="flex flex-wrap gap-2">{purchases.some(canHidePurchase)&&<button type="button" disabled={historyBusy} onClick={()=>void hideHistory("transaction")} className="neo-button-secondary min-h-9 px-3 py-2 text-xs"><Trash2 size={14}/> {t(lang, "wallet.hideOtherTx")}</button>}{(purchases.some(canHidePurchase)||ledger.length>0)&&<button type="button" disabled={historyBusy} onClick={()=>void hideHistory("all")} className="neo-button min-h-9 px-3 py-2 text-xs"><Trash2 size={14}/> {t(lang, "wallet.hideAllHistory")}</button>}</div></div>{historyMessage&&<p role="status" className="mt-3 rounded-xl border border-border-strong bg-background p-3 text-sm font-medium">{historyMessage}</p>}{purchases.length?<div className="mt-5 divide-y divide-border">{purchases.map(p=><div key={p.id} className="flex flex-wrap items-center justify-between gap-3 py-4"><div className="min-w-0"><p className="break-words font-semibold">{purchaseTitle(p)}</p><p className="mt-1 text-sm text-muted">{p.metadata.prize_type==="wallet"?`${new Intl.NumberFormat("vi-VN").format(p.metadata.prize_amount||0)} ₫ vào ví`:money(p.amount)} · {p.metadata.manual_review_status==="rejected"?t(lang,"wallet.reviewRejected"):p.metadata.manual_review_requested&&p.status==="pending"?t(lang,"wallet.awaitingReview"):p.status==="success"?(p.metadata.type==="external_game_account"?(p.metadata.game_account_delivery?t(lang,"wallet.accDelivered"):t(lang,"wallet.accPreparing")):t(lang,"wallet.paymentConfirmed")):p.status==="failed"?t(lang,"wallet.txFailed"):t(lang,"wallet.awaitingPayment")}</p>{p.status==="success"&&p.metadata.game_account_delivery&&<div className="mt-3 w-fit max-w-full rounded-xl border border-[var(--border-strong)] bg-background p-3 text-sm"><p><b>{t(lang, "wallet.accountLabel")}</b> <span className="break-all font-mono">{p.metadata.game_account_delivery.username}</span></p><p className="mt-1"><b>{t(lang, "wallet.passwordLabel")}</b> <span className="break-all font-mono">{p.metadata.game_account_delivery.password}</span></p></div>}{p.status==="success"&&p.metadata.game_account_deliveries&&<section className="mt-4 w-full rounded-2xl border border-[var(--border-strong)] bg-background p-4 sm:p-5"><div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="font-bold text-[var(--primary)]">{t(lang, "wallet.deliveredAccounts")} <span className="ml-1 rounded-full bg-[var(--primary-light)] px-2 py-0.5 text-xs">{p.metadata.game_account_deliveries.length}</span></h3><p className="mt-1 text-xs text-muted">{t(lang, "wallet.deliveredDesc")}</p></div>{p.metadata.offer_type==="community"&&<button type="button" onClick={()=>downloadCommunityAccounts(p,p.metadata.game_account_deliveries||[])} className="neo-button-secondary min-h-9 px-3 py-2 text-xs"><Download size={15}/>{t(lang, "wallet.downloadTxt")}</button>}</div><details className="mt-3"><summary className="w-fit cursor-pointer rounded-lg px-1 py-1 text-sm font-bold text-[var(--primary)] underline underline-offset-2">{t(lang, "wallet.viewAccounts")}</summary><div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">{p.metadata.game_account_deliveries.map((account,index)=><article key={`${p.id}-${index}`} className="min-w-0 rounded-xl border border-border-strong bg-surface p-3"><div className="mb-2 flex items-center justify-between gap-2"><p className="text-xs font-bold text-[var(--primary)]">{tf(lang, "wallet.accountN", { n: index + 1 })}</p><button type="button" onClick={()=>void copyCredential(`TK: ${account.username}\nMK: ${account.password}`,`${p.id}-${index}-all`)} className="inline-flex items-center gap-1 text-[11px] font-bold text-muted hover:text-[var(--primary)]"><Copy size={13}/>{copiedCredential===`${p.id}-${index}-all`?t(lang,"wallet.copied"):t(lang,"wallet.copyAccount")}</button></div><div className="space-y-2"><div className="flex min-w-0 items-center gap-2"><b className="w-8 shrink-0 text-xs">TK</b><code className="min-w-0 flex-1 break-all rounded-lg bg-[var(--secondary)] px-2 py-1.5 text-xs">{account.username}</code><button type="button" aria-label={tf(lang, "wallet.copyUsernameAria", { n: index + 1 })} onClick={()=>void copyCredential(account.username,`${p.id}-${index}-username`)} className="grid size-8 shrink-0 place-items-center rounded-lg border border-border-strong hover:bg-background">{copiedCredential===`${p.id}-${index}-username`?"✓":<Copy size={14}/>}</button></div><div className="flex min-w-0 items-center gap-2"><b className="w-8 shrink-0 text-xs">MK</b><code className="min-w-0 flex-1 break-all rounded-lg bg-[var(--secondary)] px-2 py-1.5 text-xs">{account.password}</code><button type="button" aria-label={tf(lang, "wallet.copyPasswordAria", { n: index + 1 })} onClick={()=>void copyCredential(account.password,`${p.id}-${index}-password`)} className="grid size-8 shrink-0 place-items-center rounded-lg border border-border-strong hover:bg-background">{copiedCredential===`${p.id}-${index}-password`?"✓":<Copy size={14}/>}</button></div></div></article>)}</div></details></section>}</div><div className="flex items-center gap-2">{p.status==="success"&&p.metadata?.type==="product"&&<button type="button" onClick={()=>download(p.id)} className="neo-button-secondary">{t(lang, "wallet.downloadProduct")} <ExternalLink size={15}/></button>}{canHidePurchase(p)&&<button type="button" disabled={historyBusy} onClick={()=>void hideHistory("transaction",p.id)} aria-label={t(lang, "wallet.deleteTx")} className="grid size-10 place-items-center rounded-lg border border-border-strong hover:bg-rose-100 disabled:opacity-50"><Trash2 size={15}/></button>}</div></div>)}</div>:<p className="mt-5 rounded-2xl border-2 border-dashed border-border-strong p-4 text-center text-sm text-muted">{t(lang, "wallet.noAccountTx")}</p>}</section>
+    <section className={`${cardSm} flex flex-wrap items-center justify-between gap-4`}><div><h2 className="font-semibold">{t(lang, "wallet.exploreStore")}</h2><p className="mt-1 text-sm text-muted">{t(lang, "wallet.exploreDesc")}</p></div><Link href="/store" className="neo-button-secondary">{t(lang, "wallet.openStore")} <ArrowUpRight size={16}/></Link></section>
   </div>
   </main>
   );

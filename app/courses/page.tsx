@@ -3,6 +3,7 @@ import Link from "next/link";
 import { GraduationCap } from "lucide-react";
 import { COURSES } from "../lib/chocode/course";
 import { getCmsSettings, type CmsCourse } from "@/app/lib/cms";
+import { T } from "@/app/components/language";
 
 // Đọc CMS (cms_courses); lỗi/trống → fallback dữ liệu cứng. Trang dynamic để
 // sửa CMS là thấy ngay, không cần deploy lại.
@@ -33,7 +34,7 @@ export default async function CoursesPage() {
     <main className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6">
       <div className="flex flex-col gap-6">
         <p className="max-w-2xl text-sm text-muted [text-wrap:pretty]">
-          Nơi trang bị kiến thức Vibe Coding, chế tạo Tool MMO, tự động hoá bot và tối ưu hoá thu nhập thụ động bền vững.
+          <T k="course.listIntro" />
         </p>
 
         {courses.length === 0 ? (
@@ -41,9 +42,9 @@ export default async function CoursesPage() {
             <div className="mb-4 grid size-12 place-items-center rounded-xl bg-background text-muted">
               <GraduationCap className="h-6 w-6" aria-hidden="true" />
             </div>
-            <h3 className="mb-1 text-base font-semibold text-foreground">Chưa có khoá học nào</h3>
+            <h3 className="mb-1 text-base font-semibold text-foreground"><T k="course.emptyTitle" /></h3>
             <p className="mb-4 max-w-[45ch] text-sm text-muted">
-              Hệ thống khoá học đang được cập nhật. Vui lòng quay lại sau.
+              <T k="course.emptyDesc" />
             </p>
           </div>
         ) : (
@@ -78,7 +79,7 @@ export default async function CoursesPage() {
                     <p className="mt-2 truncate text-xs text-muted">{c.tags.join(" · ")}</p>
                   )}
                   <p className="mt-3 flex flex-wrap items-center gap-x-2 text-xs tabular-nums text-muted">
-                    <span>{c.sessionsCount} bài học</span>
+                    <span><T k="course.lessonsCount" v={{ n: c.sessionsCount }} /></span>
                     <span aria-hidden="true">·</span>
                     <span>{c.estimatedDuration}</span>
                     <span aria-hidden="true">·</span>
@@ -94,10 +95,10 @@ export default async function CoursesPage() {
                   </p>
                   <div className="mt-auto pt-4">
                     <Link href={`/courses/${c.id}`} className="chocode-btn-secondary w-full">
-                      <GraduationCap size={16} aria-hidden="true" /> Xem chi tiết
+                      <GraduationCap size={16} aria-hidden="true" /> <T k="course.viewDetail" />
                     </Link>
                     <p className="mt-2 text-center text-xs text-muted">
-                      Khoá học trả phí hoặc giới hạn. Liên hệ Admin để cấp quyền.
+                      <T k="course.paidNote" />
                     </p>
                   </div>
                 </div>

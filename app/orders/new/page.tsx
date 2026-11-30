@@ -29,18 +29,19 @@ import {
 import { useSession } from "../../components/useSession";
 import { useToast } from "../../components/Toast";
 import LoginGate from "../../components/LoginGate";
+import { useLang, t, tf, type Lang } from "@/app/components/language";
 
 const SERVICE_TYPES = [
-  { key: "tool", label: "Tool / Script", desc: "Công cụ tự động hóa, script", icon: TerminalSquare },
-  { key: "bot", label: "Bot (Discord/Telegram)", desc: "Bot Discord, Telegram", icon: Bot },
-  { key: "key", label: "Key bản quyền", desc: "Key & mã kích hoạt", icon: KeyRound },
-  { key: "game-account", label: "Tài khoản game", desc: "Acc game theo yêu cầu", icon: Gamepad2 },
-  { key: "coiz", label: "Nạp Coiz", desc: "Coiz Discord / xu Minecraft", icon: Coins },
-  { key: "automation", label: "Automation", desc: "Tự động hóa quy trình", icon: Workflow },
-  { key: "other", label: "Khác", desc: "Dự án khác, liên hệ trao đổi", icon: Layers },
+  { key: "tool", labelKey: "orders.typeTool", descKey: "orders.typeToolDesc", icon: TerminalSquare },
+  { key: "bot", labelKey: "orders.typeBot", descKey: "orders.typeBotDesc", icon: Bot },
+  { key: "key", labelKey: "orders.typeKey", descKey: "orders.typeKeyDesc", icon: KeyRound },
+  { key: "game-account", labelKey: "orders.typeGameAccount", descKey: "orders.typeGameAccDesc", icon: Gamepad2 },
+  { key: "coiz", labelKey: "orders.typeCoiz", descKey: "orders.typeCoizDesc", icon: Coins },
+  { key: "automation", labelKey: "orders.typeAutomation", descKey: "orders.typeAutoDesc", icon: Workflow },
+  { key: "other", labelKey: "orders.typeOther", descKey: "orders.typeOtherDesc", icon: Layers },
 ] as const;
 
-const STEPS = ["Dịch vụ", "Yêu cầu", "Xác nhận"];
+const STEPS = ["orders.stepService", "orders.stepRequest", "orders.stepConfirm"];
 const MAX_FILES = 5;
 const MAX_FILE_MB = 50;
 const ACCEPT = ".png,.jpg,.jpeg,.pdf,.zip,.rar,.docx";
@@ -67,10 +68,10 @@ const EMPTY_FORM: FormState = {
   facebook: "",
 };
 
-function formatDate(iso: string) {
-  if (!iso) return "Chưa chọn";
+function formatDate(iso: string, lang: Lang) {
+  if (!iso) return t(lang, "orders.notChosen");
   const d = new Date(`${iso}T00:00:00`);
-  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString("vi-VN");
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString(lang === "en" ? "en-US" : "vi-VN");
 }
 
 function formatSize(bytes: number) {
@@ -79,6 +80,7 @@ function formatSize(bytes: number) {
 }
 
 export default function NewOrderPage() {
+  const lang = useLang();
   const { loggedIn, email } = useSession();
   const { toast } = useToast();
   const [step, setStep] = useState(1);
@@ -90,10 +92,10 @@ export default function NewOrderPage() {
   const [dragOver, setDragOver] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const typeLabel = useMemo(
-    () => SERVICE_TYPES.find((t) => t.key === form.type)?.label ?? "Chưa chọn",
-    [form.type],
-  );
+  const typeLabel = useMemo(() => {
+    const found = SERVICE_TYPES.find((s) => s.key === form.type);
+    return found ? t(lang, found.labelKey) : t(lang, "orders.notChosen");
+  }, [form.type, lang]);
 
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) => {
     setForm((f) => ({ ...f, [key]: value }));
@@ -105,11 +107,11 @@ export default function NewOrderPage() {
     const accepted: File[] = [];
     for (const f of list) {
       if (files.length + accepted.length >= MAX_FILES) {
-        toast("Tối đa 5 file đính kèm", { kind: "error" });
+        toast(t(lang, "orders.maxFiles"), { kind: "error" });
         break;
       }
       if (f.size > MAX_FILE_MB * 1024 * 1024) {
-        toast(`File ${f.name} vượt quá 50MB`, { kind: "error" });
+        toast(tf(lang, "orders.fileTooBig", { name: f.name }), { kind: "error" });
         continue;
       }
       accepted.push(f);
@@ -119,8 +121,8 @@ export default function NewOrderPage() {
 
   const nextFromStep1 = () => {
     const e: Record<string, string> = {};
-    if (!form.type) e.type = "Vui lòng chọn loại dịch vụ.";
-    if (!form.title.trim()) e.title = "Vui lòng nhập tiêu đề dự án.";
+    if (!form.type) e.type = t(lang, "orders.errType");
+    if (!form.title.trim()) e.title = t(lang, "orders.errTitle");
     setErrors(e);
     if (Object.keys(e).length) return;
     setStep(2);
@@ -128,8 +130,8 @@ export default function NewOrderPage() {
 
   const nextFromStep2 = () => {
     const e: Record<string, string> = {};
-    if (!form.budget.trim()) e.budget = "Vui lòng nhập ngân sách dự kiến.";
-    if (!form.phone.trim()) e.phone = "Vui lòng nhập số điện thoại liên lạc.";
+    if (!form.budget.trim()) e.budget = t(lang, "orders.errBudget");
+    if (!form.phone.trim()) e.phone = t(lang, "orders.errPhone");
     setErrors(e);
     if (Object.keys(e).length) return;
     setStep(3);
@@ -137,7 +139,7 @@ export default function NewOrderPage() {
 
   const submit = () => {
     if (!agreed) {
-      toast("Chưa đồng ý điều khoản", { kind: "error", message: "Vui lòng tick đồng ý với điều khoản dịch vụ trước khi gửi." });
+      toast(t(lang, "orders.notAgreed"), { kind: "error", message: t(lang, "orders.agreeFirst") });
       return;
     }
     const ref = `GZ-${new Date().toISOString().slice(0, 10).replaceAll("-", "")}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
@@ -152,34 +154,34 @@ export default function NewOrderPage() {
   const mailto = useMemo(() => {
     if (!submitted) return "";
     const body = [
-      `Mã yêu cầu: ${submitted.ref}`,
-      `Loại dịch vụ: ${typeLabel}`,
-      `Tiêu đề dự án: ${form.title}`,
-      `Ngân sách ước tính: ${form.budget}`,
-      `Hạn hoàn thành mong muốn: ${formatDate(form.deadline)}`,
-      `Số điện thoại: ${form.phone}`,
-      `Zalo: ${form.zalo || "—"}`,
-      `Facebook: ${form.facebook || "—"}`,
-      `Tài liệu đính kèm: ${files.length ? files.map((f) => f.name).join(", ") : "Không có"}`,
+      `${t(lang, "orders.mailRef")} ${submitted.ref}`,
+      `${t(lang, "orders.mailType")} ${typeLabel}`,
+      `${t(lang, "orders.mailTitle")} ${form.title}`,
+      `${t(lang, "orders.mailBudget")} ${form.budget}`,
+      `${t(lang, "orders.mailDeadline")} ${formatDate(form.deadline, lang)}`,
+      `${t(lang, "orders.mailPhone")} ${form.phone}`,
+      `${t(lang, "orders.mailZalo")} ${form.zalo || "—"}`,
+      `${t(lang, "orders.mailFacebook")} ${form.facebook || "—"}`,
+      `${t(lang, "orders.mailFiles")} ${files.length ? files.map((f) => f.name).join(", ") : t(lang, "orders.mailNone")}`,
       "",
-      "Mô tả chi tiết:",
+      t(lang, "orders.mailDesc"),
       form.description || "—",
     ].join("\n");
-    return `mailto:contact.gumballz@gmail.com?subject=${encodeURIComponent(`Đặt dịch vụ: ${form.title}`)}&body=${encodeURIComponent(body)}`;
-  }, [submitted, typeLabel, form, files]);
+    return `mailto:contact.gumballz@gmail.com?subject=${encodeURIComponent(tf(lang, "orders.mailSubject", { title: form.title }))}&body=${encodeURIComponent(body)}`;
+  }, [submitted, typeLabel, form, files, lang]);
 
   if (!loggedIn) {
     return (
       <main className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6">
         <LoginGate
           icon={Package}
-          title="Đăng nhập để đặt dịch vụ"
-          description="Đăng nhập vào tài khoản GumballZ Hub để gửi yêu cầu đặt dịch vụ và theo dõi tiến độ xử lý."
+          title={t(lang, "orders.newGateTitle")}
+          description={t(lang, "orders.newGateDesc")}
           next="/orders/new"
           benefits={[
-            "Gửi yêu cầu đặt dịch vụ theo loại bạn chọn",
-            "Theo dõi tiến độ xử lý đơn",
-            "Xem lại các đơn dịch vụ đã đặt",
+            t(lang, "orders.newGateB1"),
+            t(lang, "orders.newGateB2"),
+            t(lang, "orders.gateB2"),
           ]}
         />
       </main>
@@ -189,32 +191,30 @@ export default function NewOrderPage() {
   if (submitted) {
     return (
       <main className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6">
-        <section aria-label="Yêu cầu đã được tạo" className="chocode-card mx-auto flex max-w-2xl flex-col items-center p-10 text-center sm:p-14">
+        <section aria-label={t(lang, "orders.createdTitle")} className="chocode-card mx-auto flex max-w-2xl flex-col items-center p-10 text-center sm:p-14">
           <span className="grid size-16 place-items-center rounded-2xl bg-emerald-100 text-emerald-600">
             <CheckCircle2 size={32} />
           </span>
-          <h1 className="mt-5 text-2xl font-black text-[var(--foreground)]">Yêu cầu đã được tạo</h1>
+          <h1 className="mt-5 text-2xl font-black text-[var(--foreground)]">{t(lang, "orders.createdTitle")}</h1>
           <p className="mt-2 max-w-md text-sm leading-6 text-[var(--muted)]">
-            Yêu cầu đặt dịch vụ của bạn đã được lưu trên thiết bị này. Gửi qua email hỗ trợ để đội ngũ GumballZ
-            tiếp nhận và phản hồi.
+            {t(lang, "orders.createdDesc")}
           </p>
           <p className="mt-5 rounded-xl bg-[var(--background)] px-4 py-3 text-sm font-black tracking-wider text-[var(--foreground)] ring-1 ring-[var(--border-strong)]">
-            Mã yêu cầu: {submitted.ref}
+            {tf(lang, "orders.createdRef", { ref: submitted.ref })}
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <a href={mailto} className="neo-button">
-              <Mail size={17} /> Gửi qua email hỗ trợ
+              <Mail size={17} /> {t(lang, "orders.sendEmail")}
             </a>
             <Link href="/account" className="neo-button-secondary">
-              Xem đơn dịch vụ
+              {t(lang, "orders.viewOrders")}
             </Link>
             <Link href="/" className="neo-button-secondary">
-              Về trang chủ
+              {t(lang, "keys.home")}
             </Link>
           </div>
           <p className="mt-5 text-xs leading-5 text-[var(--muted)]">
-            Gửi yêu cầu qua API sẽ khả dụng sau khi backend đặt dịch vụ hoàn thiện — hiện yêu cầu được lưu tạm trên
-            thiết bị của bạn.
+            {t(lang, "orders.apiNote")}
           </p>
         </section>
       </main>
@@ -222,21 +222,22 @@ export default function NewOrderPage() {
   }
 
   const summaryRows = [
-    { label: "Loại dịch vụ", value: typeLabel },
-    { label: "Tiêu đề dự án", value: form.title.trim() || "—" },
-    { label: "Ngân sách ước tính", value: form.budget.trim() || "—" },
-    { label: "Hạn hoàn thành mong muốn", value: formatDate(form.deadline) },
+    { label: t(lang, "orders.serviceType"), value: typeLabel },
+    { label: t(lang, "orders.projectTitle"), value: form.title.trim() || "—" },
+    { label: t(lang, "orders.budgetEst"), value: form.budget.trim() || "—" },
+    { label: t(lang, "orders.deadlineLabel"), value: formatDate(form.deadline, lang) },
   ];
 
   return (
     <main className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6">
-      <p className="text-sm text-[var(--muted)]">Điền thông tin yêu cầu bên dưới để bắt đầu dự án mới.</p>
+      <p className="text-sm text-[var(--muted)]">{t(lang, "orders.intro")}</p>
 
       <div className="mt-4 grid items-start gap-5 lg:grid-cols-[1fr_320px]">
         <div className="min-w-0 space-y-5">
-          <section aria-label="Tiến độ đặt dịch vụ" className="chocode-card p-5 sm:p-6">
+          <section aria-label={t(lang, "orders.progressAria")} className="chocode-card p-5 sm:p-6">
             <ol className="flex items-center">
-              {STEPS.map((label, i) => {
+              {STEPS.map((stepKey, i) => {
+                const label = t(lang, stepKey);
                 const n = i + 1;
                 const done = n < step;
                 const current = n === step;
@@ -247,7 +248,7 @@ export default function NewOrderPage() {
                         type="button"
                         disabled={!done}
                         onClick={() => done && setStep(n)}
-                        aria-label={done ? `Quay lại bước ${n}: ${label}` : `Bước ${n}: ${label}`}
+                        aria-label={done ? tf(lang, "orders.backToStep", { n, label }) : tf(lang, "orders.stepAria", { n, label })}
                         aria-current={current ? "step" : undefined}
                         className={`grid size-10 place-items-center rounded-full border-2 text-sm font-black transition ${
                           done
@@ -273,10 +274,12 @@ export default function NewOrderPage() {
           </section>
 
           {step === 1 && (
-            <section aria-label="Chọn loại dịch vụ" className="chocode-card p-5 sm:p-6">
-              <h2 className="text-base font-black text-[var(--foreground)]">Chọn loại dịch vụ</h2>
-              <div className="mt-4 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Loại dịch vụ">
-                {SERVICE_TYPES.map(({ key, label, desc, icon: Icon }) => {
+            <section aria-label={t(lang, "orders.chooseType")} className="chocode-card p-5 sm:p-6">
+              <h2 className="text-base font-black text-[var(--foreground)]">{t(lang, "orders.chooseType")}</h2>
+              <div className="mt-4 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label={t(lang, "orders.serviceType")}>
+                {SERVICE_TYPES.map(({ key, labelKey, descKey, icon: Icon }) => {
+                  const label = t(lang, labelKey);
+                  const desc = t(lang, descKey);
                   const selected = form.type === key;
                   return (
                     <button
@@ -305,51 +308,51 @@ export default function NewOrderPage() {
               {errors.type && <p className="mt-2 text-xs font-bold text-red-600">{errors.type}</p>}
 
               <label htmlFor="order-title" className="mt-6 block text-sm font-black text-[var(--foreground)]">
-                Tiêu đề dự án
+                {t(lang, "orders.projectTitle")}
               </label>
               <input
                 id="order-title"
                 value={form.title}
                 onChange={(e) => set("title", e.target.value)}
                 type="text"
-                placeholder="Ví dụ: Bot Discord quản lý đơn hàng cho shop"
+                placeholder={t(lang, "orders.titlePh")}
                 className="mt-2 h-12 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--background)] px-4 text-sm text-[var(--foreground)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--primary)]"
               />
               {errors.title && <p className="mt-2 text-xs font-bold text-red-600">{errors.title}</p>}
 
               <label htmlFor="order-desc" className="mt-5 block text-sm font-black text-[var(--foreground)]">
-                Mô tả chi tiết
+                {t(lang, "orders.details")}
               </label>
               <textarea
                 id="order-desc"
                 value={form.description}
                 onChange={(e) => set("description", e.target.value)}
                 rows={5}
-                placeholder="Mô tả rõ bạn cần gì: tính năng, nền tảng, ví dụ tham khảo…"
+                placeholder={t(lang, "orders.descPh")}
                 className="mt-2 w-full resize-y rounded-xl border border-[var(--border-strong)] bg-[var(--background)] px-4 py-3 text-sm leading-6 text-[var(--foreground)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--primary)]"
               />
 
               <div className="mt-6 flex justify-end">
                 <button type="button" onClick={nextFromStep1} className="neo-button h-12 px-6">
-                  Tiếp tục <ArrowRight size={17} />
+                  {t(lang, "orders.continue")} <ArrowRight size={17} />
                 </button>
               </div>
             </section>
           )}
 
           {step === 2 && (
-            <section aria-label="Thông tin yêu cầu" className="chocode-card p-5 sm:p-6">
+            <section aria-label={t(lang, "orders.requestInfo")} className="chocode-card p-5 sm:p-6">
               <div className="space-y-5">
                 <div>
                   <label htmlFor="order-budget" className="block text-sm font-black text-[var(--foreground)]">
-                    Ngân sách dự kiến <span className="text-red-600">*</span>
+                    {t(lang, "orders.budgetEst")} <span className="text-red-600">*</span>
                   </label>
                   <input
                     id="order-budget"
                     value={form.budget}
                     onChange={(e) => set("budget", e.target.value)}
                     type="text"
-                    placeholder="Ví dụ: 500k, 2-5tr..."
+                    placeholder={t(lang, "orders.budgetPh")}
                     className="mt-2 h-12 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--background)] px-4 text-sm text-[var(--foreground)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--primary)]"
                   />
                   {errors.budget && <p className="mt-2 text-xs font-bold text-red-600">{errors.budget}</p>}
@@ -357,7 +360,7 @@ export default function NewOrderPage() {
 
                 <div>
                   <label htmlFor="order-deadline" className="block text-sm font-black text-[var(--foreground)]">
-                    Hạn hoàn thành mong muốn
+                    {t(lang, "orders.deadlineLabel")}
                   </label>
                   <input
                     id="order-deadline"
@@ -370,14 +373,14 @@ export default function NewOrderPage() {
 
                 <div>
                   <label htmlFor="order-phone" className="block text-sm font-black text-[var(--foreground)]">
-                    Số điện thoại <span className="text-red-600">*</span>
+                    {t(lang, "orders.phone")} <span className="text-red-600">*</span>
                   </label>
                   <input
                     id="order-phone"
                     value={form.phone}
                     onChange={(e) => set("phone", e.target.value)}
                     type="tel"
-                    placeholder="Nhập số điện thoại liên lạc..."
+                    placeholder={t(lang, "orders.phonePh")}
                     className="mt-2 h-12 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--background)] px-4 text-sm text-[var(--foreground)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--primary)]"
                   />
                   {errors.phone && <p className="mt-2 text-xs font-bold text-red-600">{errors.phone}</p>}
@@ -392,7 +395,7 @@ export default function NewOrderPage() {
                     value={form.zalo}
                     onChange={(e) => set("zalo", e.target.value)}
                     type="text"
-                    placeholder="Nhập link Zalo hoặc SĐT Zalo..."
+                    placeholder={t(lang, "orders.zaloPh")}
                     className="mt-2 h-12 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--background)] px-4 text-sm text-[var(--foreground)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--primary)]"
                   />
                 </div>
@@ -406,13 +409,13 @@ export default function NewOrderPage() {
                     value={form.facebook}
                     onChange={(e) => set("facebook", e.target.value)}
                     type="text"
-                    placeholder="Nhập link trang cá nhân Facebook..."
+                    placeholder={t(lang, "orders.fbPh")}
                     className="mt-2 h-12 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--background)] px-4 text-sm text-[var(--foreground)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--primary)]"
                   />
                 </div>
 
                 <div>
-                  <span className="block text-sm font-black text-[var(--foreground)]">Tài liệu đính kèm</span>
+                  <span className="block text-sm font-black text-[var(--foreground)]">{t(lang, "orders.attachmentsLabel")}</span>
                   <input
                     ref={fileRef}
                     type="file"
@@ -434,9 +437,9 @@ export default function NewOrderPage() {
                     <span className="grid size-12 place-items-center rounded-2xl bg-[var(--primary-light)] text-[var(--primary)]">
                       <UploadCloud size={24} />
                     </span>
-                    <span className="text-sm font-black text-[var(--foreground)]">Kéo thả file vào đây hoặc click để chọn</span>
+                    <span className="text-sm font-black text-[var(--foreground)]">{t(lang, "orders.dropFiles")}</span>
                     <span className="text-xs leading-5 text-[var(--muted)]">
-                      Hỗ trợ ảnh, PDF, ZIP, RAR, DOCX. Tối đa 50MB/file, tối đa 5 files.
+                      {t(lang, "orders.fileSupport")}
                     </span>
                   </button>
                   {files.length > 0 && (
@@ -448,7 +451,7 @@ export default function NewOrderPage() {
                           <span className="shrink-0 text-xs text-[var(--muted)]">{formatSize(f.size)}</span>
                           <button
                             type="button"
-                            aria-label={`Xóa file ${f.name}`}
+                            aria-label={tf(lang, "orders.removeFile", { name: f.name })}
                             onClick={() => setFiles((prev) => prev.filter((_, j) => j !== i))}
                             className="grid size-7 shrink-0 place-items-center rounded-lg text-[var(--muted)] hover:bg-red-50 hover:text-red-600"
                           >
@@ -463,27 +466,27 @@ export default function NewOrderPage() {
 
               <div className="mt-6 flex items-center justify-between gap-3">
                 <button type="button" onClick={() => setStep(1)} className="neo-button-secondary h-12">
-                  <ArrowLeft size={17} /> Quay lại
+                  <ArrowLeft size={17} /> {t(lang, "orders.back")}
                 </button>
                 <button type="button" onClick={nextFromStep2} className="neo-button h-12 px-6">
-                  Tiếp tục <ArrowRight size={17} />
+                  {t(lang, "orders.continue")} <ArrowRight size={17} />
                 </button>
               </div>
             </section>
           )}
 
           {step === 3 && (
-            <section aria-label="Xác nhận thông tin" className="chocode-card p-5 sm:p-6">
-              <h2 className="text-base font-black text-[var(--foreground)]">Xác nhận thông tin</h2>
+            <section aria-label={t(lang, "orders.confirmInfo")} className="chocode-card p-5 sm:p-6">
+              <h2 className="text-base font-black text-[var(--foreground)]">{t(lang, "orders.confirmInfo")}</h2>
               <dl className="mt-4 divide-y divide-[var(--border-strong)]">
                 {[
-                  { label: "Loại dịch vụ", value: typeLabel },
-                  { label: "Tiêu đề dự án", value: form.title },
-                  { label: "Ngân sách ước tính", value: form.budget },
-                  { label: "Hạn hoàn thành mong muốn", value: formatDate(form.deadline) },
-                  { label: "Số điện thoại", value: form.phone },
-                  { label: "Tài liệu đính kèm", value: files.length ? `${files.length} file(s)` : "Không có" },
-                  { label: "Mô tả chi tiết", value: form.description || "—" },
+                  { label: t(lang, "orders.serviceType"), value: typeLabel },
+                  { label: t(lang, "orders.projectTitle"), value: form.title },
+                  { label: t(lang, "orders.budgetEst"), value: form.budget },
+                  { label: t(lang, "orders.deadlineLabel"), value: formatDate(form.deadline, lang) },
+                  { label: t(lang, "orders.phone"), value: form.phone },
+                  { label: t(lang, "orders.attachmentsLabel"), value: files.length ? tf(lang, "orders.fileCount", { n: files.length }) : t(lang, "orders.mailNone") },
+                  { label: t(lang, "orders.details"), value: form.description || "—" },
                 ].map((row) => (
                   <div key={row.label} className="grid gap-1 py-3.5 first:pt-0 sm:grid-cols-[200px_1fr] sm:gap-4">
                     <dt className="text-sm text-[var(--muted)]">{row.label}</dt>
@@ -500,25 +503,26 @@ export default function NewOrderPage() {
                   className="mt-1 size-4 shrink-0 accent-[var(--primary)]"
                 />
                 <span>
-                  Tôi đồng ý với <Link href="/terms" className="font-bold text-[var(--primary)] underline underline-offset-2">điều khoản dịch vụ</Link> và
-                  xác nhận thông tin đã nhập chính xác.
+                  {t(lang, "orders.agreePrefix")}{" "}
+                  <Link href="/terms" className="font-bold text-[var(--primary)] underline underline-offset-2">{t(lang, "orders.terms")}</Link>{" "}
+                  {t(lang, "orders.agreeSuffix")}
                 </span>
               </label>
 
               <div className="mt-6 flex items-center justify-between gap-3">
                 <button type="button" onClick={() => setStep(2)} className="neo-button-secondary h-12">
-                  <ArrowLeft size={17} /> Quay lại
+                  <ArrowLeft size={17} /> {t(lang, "orders.back")}
                 </button>
                 <button type="button" onClick={submit} disabled={!agreed} className="neo-button h-12 px-6 disabled:opacity-40">
-                  <Send size={17} /> Gửi yêu cầu
+                  <Send size={17} /> {t(lang, "orders.sendRequest")}
                 </button>
               </div>
             </section>
           )}
         </div>
 
-        <aside aria-label="Tóm tắt yêu cầu" className="chocode-card sticky top-24 p-5 lg:top-24">
-          <h2 className="text-base font-black text-[var(--foreground)]">Tóm tắt yêu cầu</h2>
+        <aside aria-label={t(lang, "orders.summary")} className="chocode-card sticky top-24 p-5 lg:top-24">
+          <h2 className="text-base font-black text-[var(--foreground)]">{t(lang, "orders.summary")}</h2>
           <dl className="mt-4 divide-y divide-[var(--border-strong)]">
             {summaryRows.map((row) => (
               <div key={row.label} className="py-3 first:pt-0 last:pb-0">
@@ -528,14 +532,14 @@ export default function NewOrderPage() {
             ))}
           </dl>
           <p className="mt-4 flex items-center gap-2 rounded-xl bg-[var(--primary-light)] px-3.5 py-3 text-xs font-bold text-[var(--primary)]">
-            <ShieldCheck size={16} className="shrink-0" /> Thời gian phản hồi: trong 24h
+            <ShieldCheck size={16} className="shrink-0" /> {t(lang, "orders.responseTime")}
           </p>
         </aside>
       </div>
 
-      <section aria-label="Kênh liên hệ và hỗ trợ" className="chocode-card mt-5 p-5 sm:p-6">
+      <section aria-label={t(lang, "orders.contactChannels")} className="chocode-card mt-5 p-5 sm:p-6">
         <p className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[var(--foreground)]">
-          <span className="size-2 rounded-full bg-emerald-500" /> Kênh liên hệ &amp; hỗ trợ kỹ thuật trực tiếp
+          <span className="size-2 rounded-full bg-emerald-500" /> {t(lang, "orders.contactChannels")}
         </p>
         <div className="mt-4 grid gap-3 sm:grid-cols-3">
           <a href="mailto:contact.gumballz@gmail.com" className="flex items-center gap-3 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-4 transition hover:border-[var(--primary)]">
@@ -543,7 +547,7 @@ export default function NewOrderPage() {
               <Mail size={20} />
             </span>
             <span className="min-w-0">
-              <span className="block text-xs text-[var(--muted)]">Email hỗ trợ</span>
+              <span className="block text-xs text-[var(--muted)]">{t(lang, "orders.supportEmail")}</span>
               <span className="block truncate text-sm font-black text-[var(--foreground)]">contact.gumballz@gmail.com</span>
             </span>
             <ChevronRight size={17} className="ml-auto shrink-0 text-[var(--muted)]" />
@@ -553,7 +557,7 @@ export default function NewOrderPage() {
               <MessageCircle size={20} />
             </span>
             <span className="min-w-0">
-              <span className="block text-xs text-[var(--muted)]">Trang liên hệ</span>
+              <span className="block text-xs text-[var(--muted)]">{t(lang, "orders.contactPage")}</span>
               <span className="block truncate text-sm font-black text-[var(--foreground)]">Liên hệ GumballZ</span>
             </span>
             <ChevronRight size={17} className="ml-auto shrink-0 text-[var(--muted)]" />
@@ -563,8 +567,8 @@ export default function NewOrderPage() {
               <BookOpen size={20} />
             </span>
             <span className="min-w-0">
-              <span className="block text-xs text-[var(--muted)]">Tài liệu hướng dẫn</span>
-              <span className="block truncate text-sm font-black text-[var(--foreground)]">Xem hướng dẫn</span>
+              <span className="block text-xs text-[var(--muted)]">{t(lang, "orders.docs")}</span>
+              <span className="block truncate text-sm font-black text-[var(--foreground)]">{t(lang, "orders.viewDocs")}</span>
             </span>
             <ChevronRight size={17} className="ml-auto shrink-0 text-[var(--muted)]" />
           </Link>

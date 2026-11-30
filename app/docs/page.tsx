@@ -4,6 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowRight, ArrowUpRight, BookOpen, Boxes, Gamepad2, Plug } from "lucide-react";
 import { CMS_DEFAULTS, getCmsSettings, type CmsDocSection } from "@/app/lib/cms";
+import { T } from "@/app/components/language";
 
 // Trang hub tài liệu — chia rõ 3 mục, chỉ tổ chức lại, không bịa nội dung:
 // (1) Tài liệu API → playground ở /docs/api (giữ nguyên logic, lọc ?platform=).
@@ -71,13 +72,13 @@ function DocSectionCard({
   if (section.id === "api") {
     return (
       <article className="chocode-card flex flex-col p-5 sm:p-6">
-        <span className="grid size-11 place-items-center rounded-xl bg-[var(--primary)] text-white shadow-[var(--elevation-card)]">
+        <span className="grid size-11 place-items-center rounded-xl bg-[#0e7490] text-white shadow-[var(--elevation-card)]">
           <Plug size={20} />
         </span>
         <h2 className="mt-4 text-xl font-black text-[var(--foreground)]">{section.title}</h2>
         <p className="mt-2 flex-1 text-sm leading-6 text-[var(--muted)]">
           {section.description}
-          {total > 0 ? ` — ${total.toLocaleString("vi-VN")} endpoint` : ""}, mẫu code đầy đủ, thử trực tiếp trên trình duyệt.
+          {total > 0 ? ` — ${total.toLocaleString("vi-VN")} endpoint` : ""}<T k="docpage.apiDescSuffix" />
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
           {PLATFORM_LINKS.map((p) => (
@@ -92,7 +93,7 @@ function DocSectionCard({
           ))}
         </div>
         <Link href={section.href} className="chocode-btn mt-5 justify-center text-sm">
-          Mở Tài liệu API <ArrowRight size={16} />
+          <T k="docpage.apiOpen" /> <ArrowRight size={16} />
         </Link>
       </article>
     );
@@ -101,16 +102,16 @@ function DocSectionCard({
   if (section.id === "mc") {
     return (
       <article className="chocode-card flex flex-col p-5 sm:p-6">
-        <span className="grid size-11 place-items-center rounded-xl bg-[var(--primary)] text-white shadow-[var(--elevation-card)]">
+        <span className="grid size-11 place-items-center rounded-xl bg-[#059669] text-white shadow-[var(--elevation-card)]">
           <Boxes size={20} />
         </span>
         <h2 className="mt-4 text-xl font-black text-[var(--foreground)]">{section.title}</h2>
         <p className="mt-2 flex-1 text-sm leading-6 text-[var(--muted)]">{section.description}</p>
         <p className="mt-4 text-xs font-bold leading-5 text-[var(--muted)]">
-          Yêu cầu · Cài đặt · Cấu hình · Lệnh · Thanh toán · Xử lý sự cố
+          <T k="docpage.mcTopics" />
         </p>
         <Link href={section.href} className="chocode-btn mt-5 justify-center text-sm">
-          Mở tài liệu Minecraft <ArrowRight size={16} />
+          <T k="docpage.mcOpen" /> <ArrowRight size={16} />
         </Link>
       </article>
     );
@@ -119,7 +120,7 @@ function DocSectionCard({
   if (section.id === "roblox") {
     return (
       <article className="chocode-card flex flex-col p-5 sm:p-6">
-        <span className="grid size-11 place-items-center rounded-xl bg-[var(--primary)] text-white shadow-[var(--elevation-card)]">
+        <span className="grid size-11 place-items-center rounded-xl bg-[#0284c7] text-white shadow-[var(--elevation-card)]">
           <Gamepad2 size={20} />
         </span>
         <h2 className="mt-4 text-xl font-black text-[var(--foreground)]">{section.title}</h2>
@@ -128,7 +129,7 @@ function DocSectionCard({
           Window · Tabs &amp; Sections · UI Elements
         </p>
         <Link href={section.href} className="chocode-btn mt-5 justify-center text-sm">
-          Mở tài liệu Roblox <ArrowRight size={16} />
+          <T k="docpage.robloxOpen" /> <ArrowRight size={16} />
         </Link>
       </article>
     );
@@ -143,7 +144,7 @@ function DocSectionCard({
       <h2 className="mt-4 text-xl font-black text-[var(--foreground)]">{section.title}</h2>
       <p className="mt-2 flex-1 text-sm leading-6 text-[var(--muted)]">{section.description}</p>
       <Link href={section.href} className="chocode-btn mt-5 justify-center text-sm">
-        Mở {section.title} <ArrowRight size={16} />
+        <T k="docpage.openPrefix" /> {section.title} <ArrowRight size={16} />
       </Link>
     </article>
   );
@@ -170,16 +171,23 @@ export default async function DocsHubPage({
 
   return (
     <main className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6">
-      <header>
-        <h1 className="text-3xl font-black text-[var(--foreground)] sm:text-4xl">Tài liệu</h1>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--muted)]">
-          Tài liệu API, hướng dẫn mod Minecraft và thư viện Roblox của GumballZ Hub — chọn một mục bên dưới để xem.
-        </p>
+      <header className="night-sky fx-bg-stars relative overflow-hidden rounded-3xl border border-[var(--border-strong)] px-6 py-8 shadow-[var(--elevation-card)] sm:px-8">
+        <span aria-hidden className="meteor" style={{ right: "22%", animationDelay: ".9s" }} />
+        <span aria-hidden className="meteor" style={{ right: "55%", animationDelay: "2.4s" }} />
+        <div className="relative">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-1.5 text-[11px] font-black uppercase tracking-wider text-[var(--primary)]">
+            <BookOpen size={13} /> <T k="docpage.hubBadge" />
+          </span>
+          <h1 className="mt-4 text-3xl font-black text-[var(--foreground)] sm:text-4xl"><T k="docpage.hubTitle" /></h1>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--muted)]">
+            <T k="docpage.hubIntro" />
+          </p>
+        </div>
       </header>
 
       {sections.length === 0 ? (
         <p className="chocode-card mt-6 p-5 text-sm font-semibold text-[var(--muted)]">
-          Chưa có mục tài liệu nào. Vui lòng quay lại sau.
+          <T k="docpage.hubEmpty" />
         </p>
       ) : (
         <div className="mt-6 grid items-stretch gap-5 md:grid-cols-3">
@@ -190,11 +198,11 @@ export default async function DocsHubPage({
       )}
 
       <p className="mt-6 flex flex-wrap items-center gap-2 text-sm font-semibold text-[var(--muted)]">
-        <BookOpen size={16} /> Cần hỗ trợ thêm? Liên hệ qua{" "}
+        <BookOpen size={16} /> <T k="docpage.hubHelpPrefix" />{" "}
         <Link href="/contact" className="font-bold text-[var(--primary)] underline">
-          trang liên hệ <ArrowUpRight size={14} className="inline" />
+          <T k="docpage.hubHelpLink" /> <ArrowUpRight size={14} className="inline" />
         </Link>{" "}
-        hoặc email contact.gumballz@gmail.com.
+        <T k="docpage.hubHelpSuffix" /> contact.gumballz@gmail.com.
       </p>
     </main>
   );

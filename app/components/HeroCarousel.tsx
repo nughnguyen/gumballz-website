@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Fragment, useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { fetchCmsSettings, type CmsHeroSlide as BaseCmsHeroSlide } from "@/app/lib/cms";
+import { t, tf, useLang } from "./language";
 import { ArrowRight, Bell, BookOpen, Check, Headphones, Mail, MessageSquare, PenLine, ShieldCheck, ShoppingBag, Trophy, Zap, Clock } from "lucide-react";
 
 /* ------------------------------------------------------------------ */
@@ -625,7 +626,9 @@ const HERO_ART_PRESETS: Record<HeroArtKey, Record<HeroArtSet, HeroArtPreset>> = 
   },
 };
 
-export default function HeroCarousel({ slides = HOME_SLIDES_DATA, label = "Giới thiệu GumballZ Hub", cmsKey, artSet }: { slides?: HeroSlide[]; label?: string; cmsKey?: "cms_hero" | "cms_hero_api" | "cms_hero_forum"; artSet?: HeroArtSet }) {
+export default function HeroCarousel({ slides = HOME_SLIDES_DATA, label, cmsKey, artSet }: { slides?: HeroSlide[]; label?: string; cmsKey?: "cms_hero" | "cms_hero_api" | "cms_hero_forum"; artSet?: HeroArtSet }) {
+  const lang = useLang();
+  const ariaLabel = label ?? t(lang, "home.heroLabel");
   const pathname = usePathname();
   const set: HeroArtSet = artSet ?? setFromPathname(pathname);
   const key = cmsKey ?? CMS_KEY_BY_SET[set];
@@ -665,7 +668,7 @@ export default function HeroCarousel({ slides = HOME_SLIDES_DATA, label = "Giớ
   return (
     <section
       aria-roledescription="carousel"
-      aria-label={label}
+      aria-label={ariaLabel}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       className={`hs ${isLight ? "is-sky" : ""}`}
@@ -721,9 +724,9 @@ export default function HeroCarousel({ slides = HOME_SLIDES_DATA, label = "Giớ
 
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] flex items-end justify-between gap-3 px-4 pb-2.5 sm:px-[22px] lg:px-6">
         <div className="pointer-events-auto flex min-w-0 items-center gap-2 sm:gap-3">
-          <div className="hs-dots flex shrink-0 items-center gap-1.5" role="tablist" aria-label="Chọn cảnh">
+          <div className="hs-dots flex shrink-0 items-center gap-1.5" role="tablist" aria-label={t(lang, "home.hero.scene")}>
             {effective.map((s, i) => (
-              <button key={i} type="button" role="tab" aria-selected={i === safeIndex} aria-label={`Cảnh ${i + 1}`} onClick={() => setIndex(i)} className={`hs-dot ${i === safeIndex ? "is-on" : ""} ${i === safeIndex && paused ? "is-paused" : ""}`}><i /></button>
+              <button key={i} type="button" role="tab" aria-selected={i === safeIndex} aria-label={tf(lang, "home.hero.sceneN", { n: i + 1 })} onClick={() => setIndex(i)} className={`hs-dot ${i === safeIndex ? "is-on" : ""} ${i === safeIndex && paused ? "is-paused" : ""}`}><i /></button>
             ))}
           </div>
         </div>

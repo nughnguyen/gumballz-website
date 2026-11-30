@@ -6,6 +6,7 @@ import { ArrowRight, ArrowUpRight, BookOpen, KeyRound, Mail, MessageCircle, Sear
 import HeroCarousel, { API_SLIDES } from "../components/HeroCarousel";
 import { API_FAQ, API_PLATFORMS, formatVnd } from "../lib/chocode/apis";
 import { fetchCmsSettings, type CmsApiPlatform } from "@/app/lib/cms";
+import { t, tf, tOr, useLang } from "../components/language";
 
 const GROUPS = ["Tất cả", "AI Suite", "E-commerce API", "Social API"] as const;
 
@@ -36,6 +37,7 @@ function PlatformTile({ slug, size = "size-11" }: { slug: string; size?: string 
 }
 
 export default function RentApiPage() {
+  const lang = useLang();
   const [group, setGroup] = useState<(typeof GROUPS)[number]>("Tất cả");
   const [q, setQ] = useState("");
   // Nguồn dữ liệu: CMS (cms_rent_apis), lỗi/trống → fallback dữ liệu cứng API_PLATFORMS.
@@ -68,11 +70,11 @@ export default function RentApiPage() {
 
   return (
     <main className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-5 sm:px-6">
-      <HeroCarousel slides={API_SLIDES} label="Thuê API" />
+      <HeroCarousel slides={API_SLIDES} label={t(lang, "nav.rentApi")} />
 
-      <section aria-label="Danh sách API" className="flex flex-col gap-3">
+      <section aria-label={t(lang, "rentapi.listLabel")} className="flex flex-col gap-3">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Lọc theo nhóm">
+          <div className="flex flex-wrap items-center gap-1" role="group" aria-label={t(lang, "rentapi.filterGroupLabel")}>
             {GROUPS.map((g) => (
               <button
                 key={g}
@@ -81,19 +83,19 @@ export default function RentApiPage() {
                 aria-pressed={group === g}
                 className={`inline-flex h-8 cursor-pointer items-center rounded-lg px-3 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--ring-focus)] ${group === g ? "bg-secondary text-foreground" : "text-muted hover:bg-item-hover hover:text-foreground"}`}
               >
-                {g}
+                {g === "Tất cả" ? t(lang, "rentapi.groupAll") : g}
                 {g === "Tất cả" && <span className="ml-1.5 tabular-nums text-muted">{platforms.length}</span>}
               </button>
             ))}
           </div>
           <label className="relative w-full sm:max-w-xs">
-            <span className="sr-only">Tìm API</span>
+            <span className="sr-only">{t(lang, "rentapi.searchLabel")}</span>
             <Search size={16} className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
               type="search"
-              placeholder="Tìm API…"
+              placeholder={t(lang, "rentapi.searchPlaceholder")}
               className="h-11 w-full rounded-xl border border-border-strong bg-surface pl-9 pr-3 text-base text-foreground outline-none placeholder:text-muted focus:border-[var(--border-focus)] focus:ring-2 focus:ring-[var(--ring-focus)] md:h-10 md:text-sm"
             />
           </label>
@@ -105,9 +107,9 @@ export default function RentApiPage() {
               <KeyRound className="h-6 w-6" aria-hidden="true" />
             </div>
             <h3 className="mb-1 text-base font-semibold text-foreground">
-              {platforms.length === 0 ? "Chưa có API nào mở bán" : "Không có API khớp"}
+              {platforms.length === 0 ? t(lang, "rentapi.noApis") : t(lang, "rentapi.noMatch")}
             </h3>
-            {platforms.length === 0 && <p className="mb-4 max-w-[45ch] text-sm text-muted">Quay lại sau nhé.</p>}
+            {platforms.length === 0 && <p className="mb-4 max-w-[45ch] text-sm text-muted">{t(lang, "rentapi.comeBackLater")}</p>}
           </div>
         ) : (
           <div className="stagger grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -123,9 +125,9 @@ export default function RentApiPage() {
                           <h2 className="truncate text-base font-semibold text-foreground">{p.name}</h2>
                           <p className="text-xs text-muted">{p.group}</p>
                         </div>
-                        <span className="inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-xs font-medium bg-success-bg text-success">Đang bán</span>
+                        <span className="inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-xs font-medium bg-success-bg text-success">{t(lang, "rentapi.onSale")}</span>
                       </div>
-                      <p className="mt-3 line-clamp-2 text-sm text-muted [text-wrap:pretty]">{p.description}</p>
+                      <p className="mt-3 line-clamp-2 text-sm text-muted [text-wrap:pretty]">{tOr(lang, `rentapi.${p.slug}.desc`, p.description)}</p>
                       {p.highlights.length > 0 && (
                         <ul className="mt-3 flex flex-wrap gap-1.5">
                           {p.highlights.slice(0, 3).map((f) => (
@@ -136,20 +138,20 @@ export default function RentApiPage() {
                       <div className="mt-auto flex items-end justify-between gap-3 pt-5">
                         <div className="min-w-0 text-sm">
                           <p>
-                            <span className="text-muted">Từ </span>
+                            <span className="text-muted">{t(lang, "rentapi.from")} </span>
                             <span className="text-base font-semibold tabular-nums text-foreground">{formatVnd(p.fromPrice)}</span>
-                            <span className="text-muted">/tháng</span>
+                            <span className="text-muted">{t(lang, "rentapi.perMonth")}</span>
                           </p>
                           <p className="mt-0.5 flex items-center gap-1 text-xs">
                             {hasFree ? (
-                              <span className="text-success">Có gói Free, dùng ngay với API key</span>
+                              <span className="text-success">{t(lang, "rentapi.hasFree")}</span>
                             ) : (
-                              <span className="text-muted">{p.plans.length} gói</span>
+                              <span className="text-muted">{tf(lang, "rentapi.planCount", { n: p.plans.length })}</span>
                             )}
                           </p>
                         </div>
                         <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-primary">
-                          <span className="link-grow">Xem gói</span>
+                          <span className="link-grow">{t(lang, "rentapi.viewPlans")}</span>
                           <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden="true" />
                         </span>
                       </div>
@@ -162,19 +164,19 @@ export default function RentApiPage() {
         )}
       </section>
 
-      <section aria-label="Câu hỏi thường gặp" className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-        {API_FAQ.map((item) => (
+      <section aria-label={t(lang, "rentapi.faqLabel")} className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+        {API_FAQ.map((item, i) => (
           <details key={item.q} className={`group p-5 ${CARD}`}>
             <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-medium text-foreground">
-              {item.q}
+              {tOr(lang, `rentapi.faq${i + 1}q`, item.q)}
               <ArrowRight size={16} className="size-4 shrink-0 text-muted transition-transform group-open:rotate-90 motion-reduce:transition-none" aria-hidden="true" />
             </summary>
-            <p className="mt-2 text-sm text-muted [text-wrap:pretty]">{item.a}</p>
+            <p className="mt-2 text-sm text-muted [text-wrap:pretty]">{tOr(lang, `rentapi.faq${i + 1}a`, item.a)}</p>
           </details>
         ))}
       </section>
 
-      <section aria-label="Kênh liên hệ" className={`overflow-hidden ${CARD}`}>
+      <section aria-label={t(lang, "rentapi.contactLabel")} className={`overflow-hidden ${CARD}`}>
         {/* Gốc Chocode: khối này nằm trong footer chung, div trong có border-b
             ngăn với lưới link footer bên dưới. Trang mình chỉ có khối liên hệ
             nên bỏ border-b để khỏi double-border ở đáy thẻ. */}
@@ -185,16 +187,16 @@ export default function RentApiPage() {
                 <span className="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-75" />
                 <span className="relative inline-flex size-2 rounded-full bg-success" />
               </span>
-              <span className="text-xs font-semibold uppercase tracking-wider text-foreground">Kênh liên hệ &amp; Hỗ trợ kỹ thuật trực tiếp</span>
+              <span className="text-xs font-semibold uppercase tracking-wider text-foreground">{t(lang, "rentapi.contactTitle")}</span>
             </div>
-            <span className="text-xs text-muted">Phản hồi nhanh 08:00 – 23:00 mỗi ngày</span>
+            <span className="text-xs text-muted">{t(lang, "rentapi.contactHours")}</span>
           </div>
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
             {[
-              { label: "Email hỗ trợ", value: "contact.gumballz@gmail.com", href: "mailto:contact.gumballz@gmail.com", icon: Mail, tone: "bg-sky-500/10 text-sky-500" },
-              { label: "Liên hệ hỗ trợ", value: "Mở trang liên hệ", href: "/contact", icon: MessageCircle, tone: "bg-emerald-500/10 text-emerald-500" },
-              { label: "Tài liệu hướng dẫn", value: "Tài liệu & chạy thử API", href: "/docs", icon: BookOpen, tone: "bg-amber-500/10 text-amber-500" },
-              { label: "Tài khoản / Đơn hàng", value: "Theo dõi đơn của bạn", href: "/account", icon: UserRound, tone: "bg-violet-500/10 text-violet-500" },
+              { label: t(lang, "rentapi.contactEmail"), value: "contact.gumballz@gmail.com", href: "mailto:contact.gumballz@gmail.com", icon: Mail, tone: "bg-sky-500/10 text-sky-500" },
+              { label: t(lang, "rentapi.contactSupportLabel"), value: t(lang, "rentapi.contactOpenPage"), href: "/contact", icon: MessageCircle, tone: "bg-emerald-500/10 text-emerald-500" },
+              { label: t(lang, "rentapi.contactDocs"), value: t(lang, "rentapi.contactDocsValue"), href: "/docs", icon: BookOpen, tone: "bg-amber-500/10 text-amber-500" },
+              { label: t(lang, "rentapi.contactAccount"), value: t(lang, "rentapi.contactAccountValue"), href: "/account", icon: UserRound, tone: "bg-violet-500/10 text-violet-500" },
             ].map(({ label, value, href, icon: Icon, tone }) => (
               <a
                 key={label}

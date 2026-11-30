@@ -16,16 +16,20 @@ import {
 } from "lucide-react";
 import { useSession } from "../components/useSession";
 import LoginGate from "../components/LoginGate";
+import { useLang, t, tf, type Lang } from "@/app/components/language";
 
-const TYPE_LABELS: Record<string, string> = {
-  tool: "Tool / Script",
-  bot: "Bot (Discord/Telegram)",
-  key: "Key bản quyền",
-  "game-account": "Tài khoản game",
-  coiz: "Nạp Coiz",
-  automation: "Automation",
-  other: "Khác",
-};
+function typeLabel(lang: Lang, type?: string): string {
+  const map: Record<string, string> = {
+    tool: "Tool / Script",
+    bot: "Bot (Discord/Telegram)",
+    key: t(lang, "orders.typeKey"),
+    "game-account": t(lang, "orders.typeGameAccount"),
+    coiz: t(lang, "orders.typeCoiz"),
+    automation: "Automation",
+    other: t(lang, "orders.typeOther"),
+  };
+  return map[type || ""] || t(lang, "orders.serviceFallback");
+}
 
 const TYPE_ICONS: Record<string, React.ComponentType<{ size?: number | string; className?: string }>> = {
   tool: TerminalSquare,
@@ -39,22 +43,17 @@ const TYPE_ICONS: Record<string, React.ComponentType<{ size?: number | string; c
 
 type OrderStatus = "pending" | "accepted" | "in_progress" | "waiting_payment" | "completed" | "cancelled";
 
-const STATUSES: { key: OrderStatus | "all"; label: string; pill: string }[] = [
-  { key: "all", label: "Tất cả", pill: "" },
-  { key: "pending", label: "Chờ xử lý", pill: "bg-amber-100 text-amber-800" },
-  { key: "accepted", label: "Đã xác nhận", pill: "bg-[var(--primary-light)] text-[var(--primary)]" },
-  { key: "in_progress", label: "Đang làm", pill: "bg-violet-100 text-violet-800" },
-  { key: "waiting_payment", label: "Nghiệm thu", pill: "bg-orange-100 text-orange-800" },
-  { key: "completed", label: "Hoàn thành", pill: "bg-emerald-100 text-emerald-800" },
-  { key: "cancelled", label: "Đã hủy", pill: "bg-rose-100 text-rose-800" },
-];
-
-const STATUS_LABEL: Record<OrderStatus, string> = Object.fromEntries(
-  STATUSES.filter((s) => s.key !== "all").map((s) => [s.key, s.label]),
-) as Record<OrderStatus, string>;
-const STATUS_PILL: Record<OrderStatus, string> = Object.fromEntries(
-  STATUSES.filter((s) => s.key !== "all").map((s) => [s.key, s.pill]),
-) as Record<OrderStatus, string>;
+function statusList(lang: Lang): { key: OrderStatus | "all"; label: string; pill: string }[] {
+  return [
+    { key: "all", label: t(lang, "orders.statusAll"), pill: "" },
+    { key: "pending", label: t(lang, "orders.statusPending"), pill: "bg-amber-100 text-amber-800" },
+    { key: "accepted", label: t(lang, "orders.statusAccepted"), pill: "bg-[var(--primary-light)] text-[var(--primary)]" },
+    { key: "in_progress", label: t(lang, "orders.statusInProgress"), pill: "bg-violet-100 text-violet-800" },
+    { key: "waiting_payment", label: t(lang, "orders.statusWaitingPayment"), pill: "bg-orange-100 text-orange-800" },
+    { key: "completed", label: t(lang, "orders.statusCompleted"), pill: "bg-emerald-100 text-emerald-800" },
+    { key: "cancelled", label: t(lang, "orders.statusCancelled"), pill: "bg-rose-100 text-rose-800" },
+  ];
+}
 
 type ServiceRequest = {
   ref: string;
@@ -84,7 +83,15 @@ function norm(s?: string) {
 }
 
 export default function OrdersPage() {
+  const lang = useLang();
   const { loggedIn } = useSession();
+  const STATUSES = statusList(lang);
+  const STATUS_LABEL: Record<OrderStatus, string> = Object.fromEntries(
+    STATUSES.filter((s) => s.key !== "all").map((s) => [s.key, s.label]),
+  ) as Record<OrderStatus, string>;
+  const STATUS_PILL: Record<OrderStatus, string> = Object.fromEntries(
+    STATUSES.filter((s) => s.key !== "all").map((s) => [s.key, s.pill]),
+  ) as Record<OrderStatus, string>;
   const [requests, setRequests] = useState<ServiceRequest[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [filter, setFilter] = useState<OrderStatus | "all">("all");
@@ -122,10 +129,10 @@ export default function OrdersPage() {
       <main className="mx-auto w-full max-w-7xl px-4 py-4 sm:px-6 sm:py-6">
         <LoginGate
           icon={Package}
-          title="Đăng nhập để xem đơn dịch vụ"
-          description="Đăng nhập vào tài khoản GumballZ Hub để xem các đơn dịch vụ bạn đã đặt và theo dõi tiến độ xử lý."
+          title={t(lang, "orders.gateTitle")}
+          description={t(lang, "orders.gateDesc")}
           next="/orders"
-          benefits={["Theo dõi tiến độ xử lý từng đơn", "Xem lại các đơn dịch vụ đã đặt"]}
+          benefits={[t(lang, "orders.gateB1"), t(lang, "orders.gateB2")]}
         />
       </main>
     );
@@ -135,12 +142,12 @@ export default function OrdersPage() {
     <main className="mx-auto w-full max-w-7xl px-4 py-4 sm:px-6 sm:py-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-black text-[var(--foreground)]">Đơn của tôi</h1>
+          <h1 className="text-2xl font-black text-[var(--foreground)]">{t(lang, "orders.myOrders")}</h1>
           <p className="mt-1 text-sm font-medium text-[var(--muted)]">
-            {loaded ? `${requests.length} đơn đã đặt · theo dõi tiến độ xử lý tại đây.` : "Đang tải danh sách đơn…"}
+            {loaded ? tf(lang, "orders.count", { n: requests.length }) : t(lang, "orders.loadingList")}
           </p>
         </div>
-        <Link href="/orders/new" className="chocode-btn"><Plus size={17} /> Đặt dịch vụ</Link>
+        <Link href="/orders/new" className="chocode-btn"><Plus size={17} /> {t(lang, "orders.placeOrder")}</Link>
       </div>
 
       <div className="relative mt-5">
@@ -149,13 +156,13 @@ export default function OrdersPage() {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Tìm kiếm tiêu đề hoặc khách hàng..."
-          aria-label="Tìm kiếm đơn hàng"
+          placeholder={t(lang, "orders.searchPh")}
+          aria-label={t(lang, "orders.searchAria")}
           className="h-11 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] pl-11 pr-4 text-sm font-medium text-[var(--foreground)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary-light)]"
         />
       </div>
 
-      <div className="mt-5 flex flex-wrap gap-2" role="tablist" aria-label="Lọc theo trạng thái">
+      <div className="mt-5 flex flex-wrap gap-2" role="tablist" aria-label={t(lang, "orders.filterByStatus")}>
         {STATUSES.map((s) => (
           <button
             key={s.key}
@@ -176,7 +183,7 @@ export default function OrdersPage() {
       </div>
 
       {!loaded ? (
-        <div className="mt-5 space-y-3" aria-label="Đang tải">
+        <div className="mt-5 space-y-3" aria-label={t(lang, "orders.loading")}>
           {[0, 1].map((i) => (
             <div key={i} className="animate-pulse rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-5">
               <div className="h-5 w-40 rounded bg-[var(--background)]" />
@@ -189,20 +196,20 @@ export default function OrdersPage() {
           <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-[var(--primary-light)] text-[var(--primary)]"><Package size={26} /></span>
           <p className="mt-4 text-lg font-black text-[var(--foreground)]">
             {requests.length === 0
-              ? "Chưa có đơn nào. Bắt đầu bằng cách đặt dịch vụ đầu tiên."
+              ? t(lang, "orders.noOrders")
               : query.trim()
-                ? "Không tìm thấy đơn nào"
-                : "Không có đơn nào ở trạng thái này"}
+                ? t(lang, "orders.noMatch")
+                : t(lang, "orders.noStatusOrders")}
           </p>
           {requests.length > 0 && (
             <p className="mt-1 text-sm font-medium text-[var(--muted)]">
               {query.trim()
-                ? "Thử từ khóa khác hoặc chọn trạng thái khác để xem các đơn còn lại."
-                : "Thử chọn trạng thái khác để xem các đơn còn lại."}
+                ? t(lang, "orders.tryOther")
+                : t(lang, "orders.tryOtherStatus")}
             </p>
           )}
           {requests.length === 0 && (
-            <Link href="/orders/new" className="chocode-btn mx-auto mt-5 w-fit"><Plus size={17} /> Đặt dịch vụ ngay</Link>
+            <Link href="/orders/new" className="chocode-btn mx-auto mt-5 w-fit"><Plus size={17} /> {t(lang, "orders.placeNow")}</Link>
           )}
         </section>
       ) : (
@@ -220,18 +227,18 @@ export default function OrdersPage() {
                   <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[var(--primary-light)] text-[var(--primary)]"><Icon size={20} /></span>
                   <div className="min-w-0">
                     <h2 className="break-words text-lg font-black text-[var(--foreground)]">{r.title}</h2>
-                    <p className="mt-0.5 text-sm font-bold text-[var(--muted)]">{TYPE_LABELS[r.type] ?? "Dịch vụ"}</p>
+                    <p className="mt-0.5 text-sm font-bold text-[var(--muted)]">{typeLabel(lang, r.type)}</p>
                   </div>
                 </div>
                 {r.description && <p className="mt-3 line-clamp-2 text-sm leading-6 text-[var(--muted)]">{r.description}</p>}
                 <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-[var(--border-strong)] pt-4 text-sm sm:grid-cols-4">
-                  <div><dt className="text-xs font-bold text-[var(--muted)]">Ngân sách</dt><dd className="mt-0.5 font-black text-[var(--foreground)]">{r.budget || "—"}</dd></div>
-                  <div><dt className="text-xs font-bold text-[var(--muted)]">Hạn hoàn thành</dt><dd className="mt-0.5 font-black text-[var(--foreground)]">{formatDate(r.deadline)}</dd></div>
-                  <div><dt className="text-xs font-bold text-[var(--muted)]">Ngày đặt</dt><dd className="mt-0.5 font-black text-[var(--foreground)]">{formatDate(r.createdAt)}</dd></div>
-                  <div><dt className="text-xs font-bold text-[var(--muted)]">Liên hệ</dt><dd className="mt-0.5 font-black text-[var(--foreground)]">{r.phone || "—"}</dd></div>
+                  <div><dt className="text-xs font-bold text-[var(--muted)]">{t(lang, "orders.budget")}</dt><dd className="mt-0.5 font-black text-[var(--foreground)]">{r.budget || "—"}</dd></div>
+                  <div><dt className="text-xs font-bold text-[var(--muted)]">{t(lang, "orders.deadline")}</dt><dd className="mt-0.5 font-black text-[var(--foreground)]">{formatDate(r.deadline)}</dd></div>
+                  <div><dt className="text-xs font-bold text-[var(--muted)]">{t(lang, "orders.orderDate")}</dt><dd className="mt-0.5 font-black text-[var(--foreground)]">{formatDate(r.createdAt)}</dd></div>
+                  <div><dt className="text-xs font-bold text-[var(--muted)]">{t(lang, "orders.contact")}</dt><dd className="mt-0.5 font-black text-[var(--foreground)]">{r.phone || "—"}</dd></div>
                 </dl>
                 {r.files && r.files.length > 0 && (
-                  <p className="mt-3 text-xs font-bold text-[var(--muted)]">📎 {r.files.length} file đính kèm: {r.files.join(", ")}</p>
+                  <p className="mt-3 text-xs font-bold text-[var(--muted)]">📎 {tf(lang, "orders.attachments", { n: r.files.length, files: r.files.join(", ") })}</p>
                 )}
               </li>
             );

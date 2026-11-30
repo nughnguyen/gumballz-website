@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, CircleAlert, Code2, Database, Globe, Laptop, Library, Mic, Play, Search, Terminal, Wrench, X } from "lucide-react";
 import { TOOLS, TOOL_CATEGORY_LABELS, stripMarkdown, toolCategoryLabel, toolSafetyLabel, type ChocodeTool } from "../lib/chocode/tools";
 import { fetchCmsSettings, type CmsTool } from "@/app/lib/cms";
+import { t, tf, tOr, useLang, type Lang } from "../components/language";
 
 const ICONS: Record<string, typeof Globe> = { Globe, Wrench, Code2, Play, Terminal, Database, Laptop, x: X };
 
@@ -46,9 +47,24 @@ function EmptyState({ icon: Icon, title, subtitle }: { icon: typeof Library; tit
   );
 }
 
+// Nhãn danh mục/an toàn nằm trong lib (không sửa lib): dịch tại chỗ hiển thị.
+function catLabel(lang: Lang, category: string | null): string {
+  if (!category) return t(lang, "tools.cat.other");
+  return tOr(lang, `tools.cat.${category.toLowerCase()}`, toolCategoryLabel(category));
+}
+function safetyLabelText(lang: Lang, tool: ChocodeTool): string {
+  const s = toolSafetyLabel(tool);
+  if (s === "An toàn") return t(lang, "tools.safety.safe");
+  if (s === "Đang quét") return t(lang, "tools.safety.scanning");
+  if (s === "Không an toàn") return t(lang, "tools.safety.unsafe");
+  if (s === "Chưa quét") return t(lang, "tools.safety.notScanned");
+  return s;
+}
+
 const PAGE_SIZE = 6;
 
 export default function ToolsPage() {
+  const lang = useLang();
   const [q, setQ] = useState("");
   const [category, setCategory] = useState<string>("all");
   const [page, setPage] = useState(1);
@@ -104,7 +120,7 @@ export default function ToolsPage() {
   return (
     <main className="mx-auto w-full max-w-7xl px-4 py-4 sm:px-6 sm:py-6">
       <div className="flex flex-col gap-6">
-        <p className="max-w-3xl text-sm text-muted [text-wrap:pretty]">Tổng hợp các công cụ tự động hóa, extension trình duyệt, script tiện ích chất lượng cao, hoàn toàn miễn phí. Đã quét virus trước khi đăng.</p>
+        <p className="max-w-3xl text-sm text-muted [text-wrap:pretty]">{t(lang, "tools.intro")}</p>
 
         <div className={`${CARD} flex flex-col gap-4 p-4 sm:p-5 md:flex-row md:items-center`}>
           <div className="flex min-w-0 flex-1 items-start gap-4">
@@ -112,13 +128,13 @@ export default function ToolsPage() {
               <Mic size={20} aria-hidden="true" />
             </span>
             <div className="min-w-0 flex-1">
-              <h2 className="text-base font-semibold text-foreground">GumballZ Voice Studio và 84+ giọng đọc AI</h2>
-              <p className="mt-1 text-sm text-muted [text-wrap:pretty]">Thư viện giọng đọc AI đa dạng vùng miền (Bắc - Trung - Nam), nghe thử âm thanh trực tiếp và kết nối Google Colab GPU 24/7.</p>
+              <h2 className="text-base font-semibold text-foreground">{t(lang, "tools.studioTitle")}</h2>
+              <p className="mt-1 text-sm text-muted [text-wrap:pretty]">{t(lang, "tools.studioDesc")}</p>
             </div>
           </div>
           <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
             <Link href={ttsTool ? `/tools/${ttsTool.id}` : "/tools"} className="inline-flex h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground outline-none transition-colors hover:bg-primary-hover">
-              Khám phá Studio <ArrowRight size={16} aria-hidden="true" />
+              {t(lang, "tools.studioCta")} <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </div>
         </div>
@@ -126,30 +142,30 @@ export default function ToolsPage() {
         <div className="flex flex-col gap-3">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
             <label className="relative block min-w-0 flex-1 sm:max-w-md">
-              <span className="sr-only">Tìm kiếm phần mềm...</span>
+              <span className="sr-only">{t(lang, "tools.searchSr")}</span>
               <Search size={16} className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
               <input
                 value={q}
                 onChange={(e) => { setQ(e.target.value); setPage(1); }}
                 type="text"
-                placeholder="Tìm kiếm phần mềm..."
+                placeholder={t(lang, "tools.searchPh")}
                 className="h-11 w-full rounded-xl border border-border-strong bg-surface pl-10 pr-3 text-base text-foreground outline-none transition-shadow placeholder:text-muted focus:border-border-focus focus:ring-2 focus:ring-ring-focus md:h-10 md:text-sm"
               />
             </label>
-            <p className="shrink-0 text-sm tabular-nums text-muted">Hiển thị {filtered.length} trên {tools.length} phần mềm</p>
+            <p className="shrink-0 text-sm tabular-nums text-muted">{tf(lang, "tools.showing", { a: filtered.length, b: tools.length })}</p>
           </div>
-          <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0" role="group" aria-label="Lọc theo danh mục">
-            <button type="button" onClick={() => pick("all")} aria-pressed={category === "all"} className={`inline-flex h-9 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg px-3 text-sm outline-none transition-colors ${category === "all" ? "border border-transparent bg-secondary font-medium text-foreground" : "border border-border-strong bg-surface text-foreground hover:bg-button-hover"}`}>Tất cả phần mềm</button>
+          <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0" role="group" aria-label={t(lang, "tools.filterLabel")}>
+            <button type="button" onClick={() => pick("all")} aria-pressed={category === "all"} className={`inline-flex h-9 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg px-3 text-sm outline-none transition-colors ${category === "all" ? "border border-transparent bg-secondary font-medium text-foreground" : "border border-border-strong bg-surface text-foreground hover:bg-button-hover"}`}>{t(lang, "tools.all")}</button>
             {pills.map((key) => (
-              <button key={key} type="button" onClick={() => pick(key)} aria-pressed={category === key} className={`inline-flex h-9 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg px-3 text-sm outline-none transition-colors ${category === key ? "border border-transparent bg-secondary font-medium text-foreground" : "border border-border-strong bg-surface text-foreground hover:bg-button-hover"}`}>{toolCategoryLabel(key === "other" ? null : key)}</button>
+              <button key={key} type="button" onClick={() => pick(key)} aria-pressed={category === key} className={`inline-flex h-9 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg px-3 text-sm outline-none transition-colors ${category === key ? "border border-transparent bg-secondary font-medium text-foreground" : "border border-border-strong bg-surface text-foreground hover:bg-button-hover"}`}>{catLabel(lang, key === "other" ? null : key)}</button>
             ))}
           </div>
         </div>
 
         {tools.length === 0 ? (
-          <EmptyState icon={Library} title="Chưa có phần mềm nào" subtitle="Admin chưa đăng tải phần mềm miễn phí nào lên hệ thống." />
+          <EmptyState icon={Library} title={t(lang, "tools.emptyTitle")} subtitle={t(lang, "tools.emptySub")} />
         ) : pageItems.length === 0 ? (
-          <EmptyState icon={CircleAlert} title="Không tìm thấy kết quả" subtitle="Thử thay đổi từ khóa tìm kiếm của bạn." />
+          <EmptyState icon={CircleAlert} title={t(lang, "tools.noResultsTitle")} subtitle={t(lang, "tools.noResultsSub")} />
         ) : (
           <div className="flex flex-col gap-6">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
@@ -157,7 +173,7 @@ export default function ToolsPage() {
                 <article key={t.id} className={`${CARD_HOVERABLE} flex min-w-0 flex-col p-4 sm:p-5`}>
                   <div className="flex items-start justify-between gap-3">
                     <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-background text-muted"><ToolIcon name={t.icon} /></span>
-                    <span className={`${BADGE} ${safetyBadgeClass(toolSafetyLabel(t))}`}>{toolSafetyLabel(t)}</span>
+                    <span className={`${BADGE} ${safetyBadgeClass(toolSafetyLabel(t))}`}>{safetyLabelText(lang, t)}</span>
                   </div>
                   <Link href={`/tools/${t.id}`} className="mt-4 block min-w-0 outline-none hover:underline">
                     {/* truncate cần white-space:nowrap inline: globals.css có
@@ -167,20 +183,20 @@ export default function ToolsPage() {
                   </Link>
                   <p className="mt-1 line-clamp-2 min-h-10 break-words text-sm text-muted">{stripMarkdown(t.excerpt)}</p>
                   <div className="mt-4 flex items-center justify-between gap-3">
-                    <p className="min-w-0 truncate text-xs text-muted">{toolCategoryLabel(t.category)} · Cập nhật: {formatDate(t.createdAt)}</p>
-                    <Link href={`/tools/${t.id}`} className="inline-flex h-8 shrink-0 items-center gap-1 text-sm font-medium text-primary outline-none hover:underline">Xem chi tiết <ArrowRight size={16} aria-hidden="true" /></Link>
+                    <p className="min-w-0 truncate text-xs text-muted">{catLabel(lang, t.category)} · {tf(lang, "tools.updated", { date: formatDate(t.createdAt) })}</p>
+                    <Link href={`/tools/${t.id}`} className="inline-flex h-8 shrink-0 items-center gap-1 text-sm font-medium text-primary outline-none hover:underline">{tf(lang, "tools.viewDetail")} <ArrowRight size={16} aria-hidden="true" /></Link>
                   </div>
                 </article>
               ))}
             </div>
 
             {pageCount > 1 && (
-              <nav aria-label="Phân trang" className="flex flex-wrap items-center justify-center gap-2">
-                <button type="button" disabled={safePage <= 1} onClick={() => setPage(safePage - 1)} className="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-border-strong bg-surface px-4 text-sm font-medium text-foreground outline-none transition-colors hover:bg-button-hover disabled:pointer-events-none disabled:opacity-50">Trước</button>
+              <nav aria-label={t(lang, "tools.pagination")} className="flex flex-wrap items-center justify-center gap-2">
+                <button type="button" disabled={safePage <= 1} onClick={() => setPage(safePage - 1)} className="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-border-strong bg-surface px-4 text-sm font-medium text-foreground outline-none transition-colors hover:bg-button-hover disabled:pointer-events-none disabled:opacity-50">{t(lang, "tools.prev")}</button>
                 {Array.from({ length: pageCount }, (_, i) => i + 1).map((n) => (
                   <button key={n} type="button" onClick={() => setPage(n)} aria-current={n === safePage ? "page" : undefined} className={`grid size-10 cursor-pointer place-items-center rounded-xl text-sm tabular-nums outline-none transition-colors ${n === safePage ? "bg-secondary font-medium text-foreground" : "text-muted hover:bg-item-hover hover:text-foreground"}`}>{n}</button>
                 ))}
-                <button type="button" disabled={safePage >= pageCount} onClick={() => setPage(safePage + 1)} className="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-border-strong bg-surface px-4 text-sm font-medium text-foreground outline-none transition-colors hover:bg-button-hover disabled:pointer-events-none disabled:opacity-50">Sau</button>
+                <button type="button" disabled={safePage >= pageCount} onClick={() => setPage(safePage + 1)} className="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-border-strong bg-surface px-4 text-sm font-medium text-foreground outline-none transition-colors hover:bg-button-hover disabled:pointer-events-none disabled:opacity-50">{t(lang, "tools.next")}</button>
               </nav>
             )}
           </div>

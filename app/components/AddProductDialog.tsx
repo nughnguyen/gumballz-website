@@ -19,14 +19,25 @@ import {
   X,
 } from "lucide-react";
 import { useToast } from "./Toast";
+import { t, tf, useLang } from "./language";
 
-const CATEGORIES = ["Tool / Script", "Key bản quyền", "Coiz", "Tài khoản game", "Minecraft", "Roblox", "Khác"];
+// Danh mục & cách bàn giao: state lưu giá trị tiếng Việt (gốc), hiển thị
+// dịch theo ngôn ngữ.
+const CATEGORIES: { vi: string; en: string }[] = [
+  { vi: "Tool / Script", en: "Tool / Script" },
+  { vi: "Key bản quyền", en: "License key" },
+  { vi: "Coiz", en: "Coiz" },
+  { vi: "Tài khoản game", en: "Game accounts" },
+  { vi: "Minecraft", en: "Minecraft" },
+  { vi: "Roblox", en: "Roblox" },
+  { vi: "Khác", en: "Other" },
+];
 
 const DELIVERY_METHODS = [
-  { key: "file", label: "Tải file", desc: "Người mua tải file sau khi thanh toán" },
-  { key: "key", label: "Gửi key", desc: "Hệ thống cấp key cho người mua" },
-  { key: "account", label: "Tài khoản", desc: "Bàn giao thông tin tài khoản" },
-  { key: "manual", label: "Bàn giao thủ công", desc: "Bạn tự liên hệ và bàn giao cho người mua" },
+  { key: "file", label: { vi: "Tải file", en: "File download" }, desc: { vi: "Người mua tải file sau khi thanh toán", en: "The buyer downloads the file after payment" } },
+  { key: "key", label: { vi: "Gửi key", en: "Send a key" }, desc: { vi: "Hệ thống cấp key cho người mua", en: "The system issues a key to the buyer" } },
+  { key: "account", label: { vi: "Tài khoản", en: "Account" }, desc: { vi: "Bàn giao thông tin tài khoản", en: "Hand over the account details" } },
+  { key: "manual", label: { vi: "Bàn giao thủ công", en: "Manual handover" }, desc: { vi: "Bạn tự liên hệ và bàn giao cho người mua", en: "You contact and hand over to the buyer yourself" } },
 ] as const;
 
 type DeliveryMethod = (typeof DELIVERY_METHODS)[number]["key"];
@@ -37,11 +48,12 @@ function exec(cmd: string) {
 
 export default function AddProductDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { toast } = useToast();
+  const lang = useLang();
   const [step, setStep] = useState(1);
   const [name, setName] = useState("");
   const [summary, setSummary] = useState("");
   const [descHtml, setDescHtml] = useState("");
-  const [category, setCategory] = useState(CATEGORIES[0]);
+  const [category, setCategory] = useState(CATEGORIES[0].vi);
   const [badge, setBadge] = useState("HOT");
   const [price, setPrice] = useState("");
   const [stock, setStock] = useState("");
@@ -58,8 +70,8 @@ export default function AddProductDialog({ open, onClose }: { open: boolean; onC
   const descText = (descRef.current?.innerText ?? "").trim();
 
   function nextFromStep1() {
-    if (!name.trim()) { toast("Thiếu tên sản phẩm", { kind: "error", message: "Vui lòng nhập tên sản phẩm." }); return; }
-    if (!summary.trim()) { toast("Thiếu tóm tắt", { kind: "error", message: "Vui lòng nhập tóm tắt ngắn về sản phẩm." }); return; }
+    if (!name.trim()) { toast(t(lang, "chrome.addProduct.missingName"), { kind: "error", message: t(lang, "chrome.addProduct.missingNameMsg") }); return; }
+    if (!summary.trim()) { toast(t(lang, "chrome.addProduct.missingSummary"), { kind: "error", message: t(lang, "chrome.addProduct.missingSummaryMsg") }); return; }
     setStep(2);
   }
 
@@ -76,14 +88,14 @@ export default function AddProductDialog({ open, onClose }: { open: boolean; onC
   const toolbarBtn = "grid size-8 place-items-center rounded-lg text-[var(--muted)] hover:bg-[var(--primary-light)] hover:text-[var(--primary)]";
 
   return (
-    <div className="fixed inset-0 z-[100] flex overflow-y-auto bg-black/60 p-4" role="dialog" aria-modal="true" aria-label="Đăng bán sản phẩm mới">
+    <div className="fixed inset-0 z-[100] flex overflow-y-auto bg-black/60 p-4" role="dialog" aria-modal="true" aria-label={t(lang, "chrome.addProduct.title")}>
       <section className="neo-card m-auto w-full max-w-[820px] bg-[var(--surface)] p-5 sm:p-6">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-xl font-black text-[var(--foreground)]">Đăng bán sản phẩm mới</h2>
-            <p className="mt-1 text-sm text-[var(--muted)]">Điền thông tin sản phẩm, chọn cách bàn giao rồi xác nhận để gửi yêu cầu đăng bán.</p>
+            <h2 className="text-xl font-black text-[var(--foreground)]">{t(lang, "chrome.addProduct.title")}</h2>
+            <p className="mt-1 text-sm text-[var(--muted)]">{t(lang, "chrome.addProduct.subtitle")}</p>
           </div>
-          <button type="button" onClick={onClose} aria-label="Đóng" className="grid size-9 shrink-0 place-items-center rounded-xl border border-[var(--border-strong)] text-[var(--muted)] hover:bg-[var(--button-hover)] hover:text-[var(--foreground)]">
+          <button type="button" onClick={onClose} aria-label={t(lang, "chrome.common.close")} className="grid size-9 shrink-0 place-items-center rounded-xl border border-[var(--border-strong)] text-[var(--muted)] hover:bg-[var(--button-hover)] hover:text-[var(--foreground)]">
             <X size={18} />
           </button>
         </div>
@@ -93,16 +105,16 @@ export default function AddProductDialog({ open, onClose }: { open: boolean; onC
             <span className="grid size-16 place-items-center rounded-2xl bg-emerald-100 text-emerald-600">
               <CheckCircle2 size={32} />
             </span>
-            <h3 className="mt-5 text-xl font-black text-[var(--foreground)]">Đã lưu yêu cầu đăng bán</h3>
+            <h3 className="mt-5 text-xl font-black text-[var(--foreground)]">{t(lang, "chrome.addProduct.saved")}</h3>
             <p className="mt-2 max-w-md text-sm leading-6 text-[var(--muted)]">
-              Thông tin sản phẩm “{name}” đã được lưu trên thiết bị này. Đội ngũ GumballZ sẽ xem xét sau khi tính năng đăng bán hoàn thiện.
+              {tf(lang, "chrome.addProduct.savedDesc", { name })}
             </p>
-            <button type="button" onClick={onClose} className="neo-button mt-6 h-11">Đóng lại</button>
+            <button type="button" onClick={onClose} className="neo-button mt-6 h-11">{t(lang, "chrome.common.dismiss")}</button>
           </div>
         ) : (
           <>
             <ol className="mt-5 flex items-center">
-              {(["Thông tin", "Bàn giao", "Xác nhận"] as const).map((label, i) => {
+              {[t(lang, "chrome.addProduct.stepInfo"), t(lang, "chrome.addProduct.stepDelivery"), t(lang, "chrome.addProduct.stepConfirm")].map((label, i) => {
                 const n = i + 1;
                 const done = n < step;
                 const current = n === step;
@@ -123,30 +135,30 @@ export default function AddProductDialog({ open, onClose }: { open: boolean; onC
             {step === 1 && (
               <div className="mt-6 space-y-5">
                 <div>
-                  <label htmlFor="add-name" className="block text-sm font-black text-[var(--foreground)]">Tên sản phẩm <span className="text-red-600">*</span></label>
-                  <input id="add-name" value={name} onChange={(e) => setName(e.target.value)} type="text" placeholder="Ví dụ: Tool auto farm XYZ" className="mt-2 h-12 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--background)] px-4 text-sm text-[var(--foreground)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--primary)]" />
+                  <label htmlFor="add-name" className="block text-sm font-black text-[var(--foreground)]">{t(lang, "chrome.addProduct.nameLabel")} <span className="text-red-600">*</span></label>
+                  <input id="add-name" value={name} onChange={(e) => setName(e.target.value)} type="text" placeholder={t(lang, "chrome.addProduct.namePh")} className="mt-2 h-12 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--background)] px-4 text-sm text-[var(--foreground)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--primary)]" />
                 </div>
                 <div>
-                  <label htmlFor="add-summary" className="block text-sm font-black text-[var(--foreground)]">Tóm tắt ngắn <span className="text-red-600">*</span></label>
-                  <input id="add-summary" value={summary} onChange={(e) => setSummary(e.target.value)} type="text" placeholder="Mô tả sản phẩm trong một câu ngắn" className="mt-2 h-12 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--background)] px-4 text-sm text-[var(--foreground)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--primary)]" />
+                  <label htmlFor="add-summary" className="block text-sm font-black text-[var(--foreground)]">{t(lang, "chrome.addProduct.summaryLabel")} <span className="text-red-600">*</span></label>
+                  <input id="add-summary" value={summary} onChange={(e) => setSummary(e.target.value)} type="text" placeholder={t(lang, "chrome.addProduct.summaryPh")} className="mt-2 h-12 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--background)] px-4 text-sm text-[var(--foreground)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--primary)]" />
                 </div>
                 <div>
-                  <span className="block text-sm font-black text-[var(--foreground)]">Mô tả chi tiết</span>
+                  <span className="block text-sm font-black text-[var(--foreground)]">{t(lang, "chrome.addProduct.descLabel")}</span>
                   <div className="mt-2 overflow-hidden rounded-xl border border-[var(--border-strong)] bg-[var(--background)] focus-within:border-[var(--primary)]">
-                    <div className="flex flex-wrap items-center gap-0.5 border-b border-[var(--border-strong)] bg-[var(--surface)] p-1.5" role="toolbar" aria-label="Định dạng mô tả">
-                      <button type="button" aria-label="In đậm" onMouseDown={(e) => { e.preventDefault(); exec("bold"); }} className={toolbarBtn}><Bold size={16} /></button>
-                      <button type="button" aria-label="In nghiêng" onMouseDown={(e) => { e.preventDefault(); exec("italic"); }} className={toolbarBtn}><Italic size={16} /></button>
-                      <button type="button" aria-label="Gạch chân" onMouseDown={(e) => { e.preventDefault(); exec("underline"); }} className={toolbarBtn}><Underline size={16} /></button>
+                    <div className="flex flex-wrap items-center gap-0.5 border-b border-[var(--border-strong)] bg-[var(--surface)] p-1.5" role="toolbar" aria-label={t(lang, "chrome.addProduct.toolbar")}>
+                      <button type="button" aria-label={t(lang, "chrome.addProduct.bold")} onMouseDown={(e) => { e.preventDefault(); exec("bold"); }} className={toolbarBtn}><Bold size={16} /></button>
+                      <button type="button" aria-label={t(lang, "chrome.addProduct.italic")} onMouseDown={(e) => { e.preventDefault(); exec("italic"); }} className={toolbarBtn}><Italic size={16} /></button>
+                      <button type="button" aria-label={t(lang, "chrome.addProduct.underline")} onMouseDown={(e) => { e.preventDefault(); exec("underline"); }} className={toolbarBtn}><Underline size={16} /></button>
                       <span className="mx-1 h-5 w-px bg-[var(--border-strong)]" />
-                      <button type="button" aria-label="Gạch đầu dòng" onMouseDown={(e) => { e.preventDefault(); exec("insertUnorderedList"); }} className={toolbarBtn}><List size={16} /></button>
-                      <button type="button" aria-label="Đánh số" onMouseDown={(e) => { e.preventDefault(); exec("insertOrderedList"); }} className={toolbarBtn}><ListOrdered size={16} /></button>
+                      <button type="button" aria-label={t(lang, "chrome.addProduct.bullet")} onMouseDown={(e) => { e.preventDefault(); exec("insertUnorderedList"); }} className={toolbarBtn}><List size={16} /></button>
+                      <button type="button" aria-label={t(lang, "chrome.addProduct.numbered")} onMouseDown={(e) => { e.preventDefault(); exec("insertOrderedList"); }} className={toolbarBtn}><ListOrdered size={16} /></button>
                       <span className="mx-1 h-5 w-px bg-[var(--border-strong)]" />
-                      <button type="button" aria-label="Căn trái" onMouseDown={(e) => { e.preventDefault(); exec("justifyLeft"); }} className={toolbarBtn}><AlignLeft size={16} /></button>
-                      <button type="button" aria-label="Căn giữa" onMouseDown={(e) => { e.preventDefault(); exec("justifyCenter"); }} className={toolbarBtn}><AlignCenter size={16} /></button>
-                      <button type="button" aria-label="Căn phải" onMouseDown={(e) => { e.preventDefault(); exec("justifyRight"); }} className={toolbarBtn}><AlignRight size={16} /></button>
+                      <button type="button" aria-label={t(lang, "chrome.addProduct.alignLeft")} onMouseDown={(e) => { e.preventDefault(); exec("justifyLeft"); }} className={toolbarBtn}><AlignLeft size={16} /></button>
+                      <button type="button" aria-label={t(lang, "chrome.addProduct.alignCenter")} onMouseDown={(e) => { e.preventDefault(); exec("justifyCenter"); }} className={toolbarBtn}><AlignCenter size={16} /></button>
+                      <button type="button" aria-label={t(lang, "chrome.addProduct.alignRight")} onMouseDown={(e) => { e.preventDefault(); exec("justifyRight"); }} className={toolbarBtn}><AlignRight size={16} /></button>
                       <span className="mx-1 h-5 w-px bg-[var(--border-strong)]" />
-                      <button type="button" aria-label="Hoàn tác" onMouseDown={(e) => { e.preventDefault(); exec("undo"); }} className={toolbarBtn}><Undo size={16} /></button>
-                      <button type="button" aria-label="Làm lại" onMouseDown={(e) => { e.preventDefault(); exec("redo"); }} className={toolbarBtn}><Redo size={16} /></button>
+                      <button type="button" aria-label={t(lang, "chrome.addProduct.undo")} onMouseDown={(e) => { e.preventDefault(); exec("undo"); }} className={toolbarBtn}><Undo size={16} /></button>
+                      <button type="button" aria-label={t(lang, "chrome.addProduct.redo")} onMouseDown={(e) => { e.preventDefault(); exec("redo"); }} className={toolbarBtn}><Redo size={16} /></button>
                     </div>
                     <div
                       ref={descRef}
@@ -154,8 +166,8 @@ export default function AddProductDialog({ open, onClose }: { open: boolean; onC
                       suppressContentEditableWarning
                       role="textbox"
                       aria-multiline="true"
-                      aria-label="Mô tả chi tiết (hỗ trợ Markdown)"
-                      data-placeholder="Mô tả chi tiết sản phẩm… Hỗ trợ Markdown."
+                      aria-label={t(lang, "chrome.addProduct.descAria")}
+                      data-placeholder={t(lang, "chrome.addProduct.descPh")}
                       onInput={(e) => setDescHtml((e.target as HTMLDivElement).innerHTML)}
                       className="min-h-32 w-full px-4 py-3 text-sm leading-6 text-[var(--foreground)] outline-none empty:before:content-[attr(data-placeholder)] empty:before:text-[var(--muted)]"
                     />
@@ -163,37 +175,37 @@ export default function AddProductDialog({ open, onClose }: { open: boolean; onC
                 </div>
                 <div className="grid gap-5 sm:grid-cols-2">
                   <div>
-                    <label htmlFor="add-category" className="block text-sm font-black text-[var(--foreground)]">Danh mục</label>
+                    <label htmlFor="add-category" className="block text-sm font-black text-[var(--foreground)]">{t(lang, "chrome.addProduct.categoryLabel")}</label>
                     <select id="add-category" value={category} onChange={(e) => setCategory(e.target.value)} className="mt-2 h-12 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--background)] px-3 text-sm text-[var(--foreground)] outline-none focus:border-[var(--primary)]">
-                      {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                      {CATEGORIES.map((c) => <option key={c.vi} value={c.vi}>{c[lang]}</option>)}
                     </select>
                   </div>
                   <div>
-                    <label htmlFor="add-badge" className="block text-sm font-black text-[var(--foreground)]">Nhãn badge</label>
+                    <label htmlFor="add-badge" className="block text-sm font-black text-[var(--foreground)]">{t(lang, "chrome.addProduct.badgeLabel")}</label>
                     <input id="add-badge" value={badge} onChange={(e) => setBadge(e.target.value)} type="text" placeholder="HOT" className="mt-2 h-12 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--background)] px-4 text-sm text-[var(--foreground)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--primary)]" />
                   </div>
                   <div>
-                    <label htmlFor="add-price" className="block text-sm font-black text-[var(--foreground)]">Giá bán (VND)</label>
-                    <input id="add-price" value={price} onChange={(e) => setPrice(e.target.value.replace(/[^\d]/g, ""))} type="text" inputMode="numeric" placeholder="Ví dụ: 99000 (để trống = miễn phí)" className="mt-2 h-12 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--background)] px-4 text-sm text-[var(--foreground)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--primary)]" />
+                    <label htmlFor="add-price" className="block text-sm font-black text-[var(--foreground)]">{t(lang, "chrome.addProduct.priceLabel")}</label>
+                    <input id="add-price" value={price} onChange={(e) => setPrice(e.target.value.replace(/[^\d]/g, ""))} type="text" inputMode="numeric" placeholder={t(lang, "chrome.addProduct.pricePh")} className="mt-2 h-12 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--background)] px-4 text-sm text-[var(--foreground)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--primary)]" />
                   </div>
                   <div>
-                    <label htmlFor="add-stock" className="block text-sm font-black text-[var(--foreground)]">Tồn kho</label>
-                    <input id="add-stock" value={stock} onChange={(e) => setStock(e.target.value.replace(/[^\d]/g, ""))} type="text" inputMode="numeric" placeholder="Để trống = không giới hạn" className="mt-2 h-12 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--background)] px-4 text-sm text-[var(--foreground)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--primary)]" />
+                    <label htmlFor="add-stock" className="block text-sm font-black text-[var(--foreground)]">{t(lang, "chrome.addProduct.stockLabel")}</label>
+                    <input id="add-stock" value={stock} onChange={(e) => setStock(e.target.value.replace(/[^\d]/g, ""))} type="text" inputMode="numeric" placeholder={t(lang, "chrome.addProduct.stockPh")} className="mt-2 h-12 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--background)] px-4 text-sm text-[var(--foreground)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--primary)]" />
                   </div>
                 </div>
                 <div>
-                  <span className="block text-sm font-black text-[var(--foreground)]">Ảnh bìa</span>
+                  <span className="block text-sm font-black text-[var(--foreground)]">{t(lang, "chrome.addProduct.coverLabel")}</span>
                   <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) setCoverFile(f); e.target.value = ""; }} />
                   <div className="mt-2 flex flex-col gap-2 sm:flex-row">
                     <button type="button" onClick={() => fileRef.current?.click()} className="neo-button-secondary h-12 shrink-0">
-                      <ImagePlus size={17} /> {coverFile ? coverFile.name : "Tải ảnh lên"}
+                      <ImagePlus size={17} /> {coverFile ? coverFile.name : t(lang, "chrome.addProduct.uploadCover")}
                     </button>
-                    <input value={coverUrl} onChange={(e) => setCoverUrl(e.target.value)} type="url" placeholder="Hoặc dán URL ảnh bìa…" className="h-12 min-w-0 flex-1 rounded-xl border border-[var(--border-strong)] bg-[var(--background)] px-4 text-sm text-[var(--foreground)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--primary)]" />
+                    <input value={coverUrl} onChange={(e) => setCoverUrl(e.target.value)} type="url" placeholder={t(lang, "chrome.addProduct.coverUrlPh")} className="h-12 min-w-0 flex-1 rounded-xl border border-[var(--border-strong)] bg-[var(--background)] px-4 text-sm text-[var(--foreground)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--primary)]" />
                   </div>
                 </div>
                 <div className="flex items-center justify-between gap-3 pt-1">
-                  <button type="button" onClick={onClose} className="neo-button-secondary h-12">Hủy</button>
-                  <button type="button" onClick={nextFromStep1} className="neo-button h-12 px-6">Tiếp tục <ArrowRight size={17} /></button>
+                  <button type="button" onClick={onClose} className="neo-button-secondary h-12">{t(lang, "chrome.common.cancel")}</button>
+                  <button type="button" onClick={nextFromStep1} className="neo-button h-12 px-6">{t(lang, "chrome.addProduct.continue")} <ArrowRight size={17} /></button>
                 </div>
               </div>
             )}
@@ -201,42 +213,42 @@ export default function AddProductDialog({ open, onClose }: { open: boolean; onC
             {step === 2 && (
               <div className="mt-6 space-y-5">
                 <div>
-                  <span className="block text-sm font-black text-[var(--foreground)]">Cách bàn giao cho người mua</span>
-                  <div className="mt-2 grid gap-2.5 sm:grid-cols-2" role="radiogroup" aria-label="Cách bàn giao">
+                  <span className="block text-sm font-black text-[var(--foreground)]">{t(lang, "chrome.addProduct.deliveryLabel")}</span>
+                  <div className="mt-2 grid gap-2.5 sm:grid-cols-2" role="radiogroup" aria-label={t(lang, "chrome.addProduct.deliveryAria")}>
                     {DELIVERY_METHODS.map((m) => (
                       <button key={m.key} type="button" role="radio" aria-checked={delivery === m.key} onClick={() => setDelivery(m.key)} className={`rounded-2xl border-2 p-4 text-left transition ${delivery === m.key ? "border-[var(--primary)] bg-[var(--primary-light)]" : "border-[var(--border-strong)] bg-[var(--surface)] hover:border-[var(--primary)]"}`}>
-                        <span className="block text-sm font-black text-[var(--foreground)]">{m.label}</span>
-                        <span className="mt-0.5 block text-xs leading-5 text-[var(--muted)]">{m.desc}</span>
+                        <span className="block text-sm font-black text-[var(--foreground)]">{m.label[lang]}</span>
+                        <span className="mt-0.5 block text-xs leading-5 text-[var(--muted)]">{m.desc[lang]}</span>
                       </button>
                     ))}
                   </div>
                 </div>
                 <div>
-                  <label htmlFor="add-delivery-note" className="block text-sm font-black text-[var(--foreground)]">Ghi chú bàn giao</label>
-                  <textarea id="add-delivery-note" value={deliveryNote} onChange={(e) => setDeliveryNote(e.target.value)} rows={4} placeholder="Hướng dẫn người mua nhận hàng, thời gian bàn giao, lưu ý…" className="mt-2 w-full resize-y rounded-xl border border-[var(--border-strong)] bg-[var(--background)] px-4 py-3 text-sm leading-6 text-[var(--foreground)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--primary)]" />
+                  <label htmlFor="add-delivery-note" className="block text-sm font-black text-[var(--foreground)]">{t(lang, "chrome.addProduct.deliveryNoteLabel")}</label>
+                  <textarea id="add-delivery-note" value={deliveryNote} onChange={(e) => setDeliveryNote(e.target.value)} rows={4} placeholder={t(lang, "chrome.addProduct.deliveryNotePh")} className="mt-2 w-full resize-y rounded-xl border border-[var(--border-strong)] bg-[var(--background)] px-4 py-3 text-sm leading-6 text-[var(--foreground)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--primary)]" />
                 </div>
                 <div className="flex items-center justify-between gap-3 pt-1">
-                  <button type="button" onClick={() => setStep(1)} className="neo-button-secondary h-12"><ArrowLeft size={17} /> Quay lại</button>
-                  <button type="button" onClick={() => setStep(3)} className="neo-button h-12 px-6">Tiếp tục <ArrowRight size={17} /></button>
+                  <button type="button" onClick={() => setStep(1)} className="neo-button-secondary h-12"><ArrowLeft size={17} /> {t(lang, "chrome.addProduct.back")}</button>
+                  <button type="button" onClick={() => setStep(3)} className="neo-button h-12 px-6">{t(lang, "chrome.addProduct.continue")} <ArrowRight size={17} /></button>
                 </div>
               </div>
             )}
 
             {step === 3 && (
               <div className="mt-6">
-                <h3 className="text-base font-black text-[var(--foreground)]">Xác nhận thông tin đăng bán</h3>
+                <h3 className="text-base font-black text-[var(--foreground)]">{t(lang, "chrome.addProduct.confirmTitle")}</h3>
                 <dl className="mt-4 divide-y divide-[var(--border-strong)]">
                   {[
-                    { label: "Tên sản phẩm", value: name },
-                    { label: "Tóm tắt ngắn", value: summary },
-                    { label: "Mô tả chi tiết", value: descText || "—" },
-                    { label: "Danh mục", value: category },
-                    { label: "Nhãn badge", value: badge || "—" },
-                    { label: "Giá bán", value: price ? `${Number(price).toLocaleString("vi-VN")}₫` : "Miễn phí" },
-                    { label: "Tồn kho", value: stock ? `${Number(stock)}` : "Không giới hạn" },
-                    { label: "Ảnh bìa", value: coverFile ? coverFile.name : coverUrl || "Chưa có" },
-                    { label: "Cách bàn giao", value: DELIVERY_METHODS.find((m) => m.key === delivery)?.label ?? delivery },
-                    { label: "Ghi chú bàn giao", value: deliveryNote || "—" },
+                    { label: t(lang, "chrome.addProduct.nameLabel"), value: name },
+                    { label: t(lang, "chrome.addProduct.summaryLabel"), value: summary },
+                    { label: t(lang, "chrome.addProduct.descLabel"), value: descText || "—" },
+                    { label: t(lang, "chrome.addProduct.categoryLabel"), value: CATEGORIES.find((c) => c.vi === category)?.[lang] ?? category },
+                    { label: t(lang, "chrome.addProduct.badgeLabel"), value: badge || "—" },
+                    { label: t(lang, "chrome.addProduct.priceLabel"), value: price ? `${Number(price).toLocaleString(lang === "en" ? "en-US" : "vi-VN")}₫` : t(lang, "chrome.addProduct.free") },
+                    { label: t(lang, "chrome.addProduct.stockLabel"), value: stock ? `${Number(stock)}` : t(lang, "chrome.addProduct.unlimited") },
+                    { label: t(lang, "chrome.addProduct.coverLabel"), value: coverFile ? coverFile.name : coverUrl || t(lang, "chrome.addProduct.noCover") },
+                    { label: t(lang, "chrome.addProduct.deliveryLabel"), value: DELIVERY_METHODS.find((m) => m.key === delivery)?.label[lang] ?? delivery },
+                    { label: t(lang, "chrome.addProduct.deliveryNoteLabel"), value: deliveryNote || "—" },
                   ].map((row) => (
                     <div key={row.label} className="grid gap-1 py-3 first:pt-0 sm:grid-cols-[180px_1fr] sm:gap-4">
                       <dt className="text-sm text-[var(--muted)]">{row.label}</dt>
@@ -245,8 +257,8 @@ export default function AddProductDialog({ open, onClose }: { open: boolean; onC
                   ))}
                 </dl>
                 <div className="mt-6 flex items-center justify-between gap-3">
-                  <button type="button" onClick={() => setStep(2)} className="neo-button-secondary h-12"><ArrowLeft size={17} /> Quay lại</button>
-                  <button type="button" onClick={submit} className="neo-button h-12 px-6">Đăng bán sản phẩm</button>
+                  <button type="button" onClick={() => setStep(2)} className="neo-button-secondary h-12"><ArrowLeft size={17} /> {t(lang, "chrome.addProduct.back")}</button>
+                  <button type="button" onClick={submit} className="neo-button h-12 px-6">{t(lang, "chrome.addProduct.submit")}</button>
                 </div>
               </div>
             )}

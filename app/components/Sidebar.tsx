@@ -6,7 +6,7 @@ import { Suspense, useEffect, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { BookOpen, ChevronDown, Coins, Dices, Gamepad2, Globe, GraduationCap, History, Home, KeyRound, MessageCircle, MessageSquare, MessagesSquare, Moon, Package, Plug, ShieldCheck, Store, Sun, Wallet, Wrench } from "lucide-react";
 import { useSession } from "./useSession";
-import { setLang, t, useLang, type Lang } from "./language";
+import { setLang, t, tf, useLang, type Lang } from "./language";
 import { applyTheme, isDarkNow } from "./theme";
 import { fetchCmsSettings, type CmsSidebarGroup, type CmsSidebarItem } from "@/app/lib/cms";
 
@@ -252,7 +252,16 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const [hoverGroup, setHoverGroup] = useState<string | null>(null);
   const isGroupOpen = (href: string) => (openGroups[href] ?? false) || hoverGroup === href;
   const toggleGroup = (href: string) => setOpenGroups((m) => ({ ...m, [href]: !(m[href] ?? false) }));
-  const [dark, setDark] = useState(() => isDarkNow());
+  // Khởi tạo = true (giá trị SSR của isDarkNow() khi không có window) rồi
+  // đồng bộ sau mount: tránh hydration mismatch khi theme đã lưu là light
+  // (server render icon Sun, client render icon Moon) — giống Topbar.
+  const [dark, setDark] = useState(true);
+  useEffect(() => {
+    const sync = () => setDark(isDarkNow());
+    sync();
+    window.addEventListener("gz-theme-change", sync);
+    return () => window.removeEventListener("gz-theme-change", sync);
+  }, []);
   // Mục đang xem = href dài nhất khớp pathname (khớp đúng hoặc tiền tố).
   // Cách cũ (tiền tố từng mục) làm "Sản phẩm" (/store) sáng cả khi đang ở
   // /store/acc-game, /store/tui-mu, /store/cong-dong — người dùng tưởng bị
@@ -275,7 +284,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
     <div className="flex h-full flex-col">
       {/* Logo: h-16, border-b border-border, px-4 — đúng chunk gốc. */}
       <div className="flex h-16 shrink-0 items-center border-b border-border px-4">
-        <Link href="/" onClick={onNavigate} className="flex h-full items-center gap-2.5 outline-none" aria-label="Về trang chủ">
+        <Link href="/" onClick={onNavigate} className="flex h-full items-center gap-2.5 outline-none" aria-label={t(lang, "chrome.sidebar.home")}>
           <span className="relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-xl bg-primary text-white shadow-[var(--elevation-card)]">
             <Image src="/logo.png" alt="GumballZ Hub" fill sizes="40px" className="object-cover" />
           </span>
@@ -290,7 +299,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           </span>
         </Link>
       </div>
-      <nav aria-label="Điều hướng chính" className="flex flex-1 flex-col overflow-y-auto p-3">
+      <nav aria-label={t(lang, "chrome.sidebar.navMain")} className="flex flex-1 flex-col overflow-y-auto p-3">
         {groups.map((group, gi) => (
           <div key={group.label} className={cx(gi > 0 && "mt-4")}>
             <p className="flex h-10 items-center px-3 text-xs font-medium uppercase tracking-wide text-muted">{group.label}</p>
@@ -319,7 +328,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
                         </Link>
                         <button
                           type="button"
-                          aria-label={open ? `Thu gọn ${item.label}` : `Mở rộng ${item.label}`}
+                          aria-label={tf(lang, open ? "chrome.sidebar.collapse" : "chrome.sidebar.expand", { item: item.label })}
                           aria-expanded={open}
                           aria-controls={submenuId}
                           onClick={() => toggleGroup(item.href)}
@@ -392,6 +401,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 
 export default function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   const pathname = usePathname();
+  const lang = useLang();
   const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
@@ -436,7 +446,7 @@ export default function Sidebar({ open, onClose }: { open: boolean; onClose: () 
       />
       {/* Một aside duy nhất (desktop + mobile), trượt bằng translate — giống gốc. */}
       <aside
-        aria-label="Điều hướng chính"
+        aria-label={t(lang, "chrome.sidebar.navMain")}
         inert={isMobile && !open ? true : undefined}
         className={cx(
           "fixed inset-y-0 left-0 z-50 flex h-dvh w-64 max-w-[calc(100vw-56px)] flex-col bg-surface transition-transform ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none lg:translate-x-0 lg:shadow-none",

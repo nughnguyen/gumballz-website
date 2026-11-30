@@ -7,44 +7,48 @@ import { ChevronRight, Menu, Moon, Plus, Sun } from "lucide-react";
 import AccountMenu, { NotificationsBell } from "./AccountMenu";
 import { useSession } from "./useSession";
 import { useToast } from "./Toast";
-import { setLang, t, useLang } from "./language";
+import { setLang, t, useLang, type Lang } from "./language";
 import { applyTheme, isDarkNow } from "./theme";
 
-const crumbs: Record<string, string> = {
-  "/": "Trang chủ",
-  "/store": "Cửa hàng",
-  "/keys": "Key",
-  "/docs": "Tài liệu API",
-  "/account": "Tài khoản",
-  "/profile": "Hồ sơ",
-  "/orders": "Đơn dịch vụ",
-  "/orders/new": "Đặt dịch vụ",
-  "/history": "Lịch sử mua",
-  "/login": "Đăng nhập",
-  "/register": "Đăng ký",
-  "/contact": "Liên hệ",
-  "/lucky-wheel": "Vòng quay may mắn",
-  "/payment": "Thanh toán",
-  "/downloads": "Tải xuống",
-  "/privacy": "Chính sách bảo mật",
-  "/terms": "Điều khoản dịch vụ",
-  "/tools": "Thư viện Tool",
-  "/roblox": "Roblox",
-  "/minecraft": "Minecraft",
-  "/courses": "Khoá học",
-  "/rent-api": "Thuê API",
-  "/forum": "Diễn đàn",
-  "/messages": "Tin nhắn",
-  "/assistant": "Trợ lý AI",
-  "/my-shop": "Gian hàng của tôi",
+const crumbKeys: Record<string, string> = {
+  "/": "chrome.crumb.home",
+  "/store": "chrome.crumb.store",
+  "/keys": "chrome.crumb.keys",
+  "/docs": "chrome.crumb.docs",
+  "/docs/api": "chrome.crumb.docsApi",
+  "/docs/mc": "chrome.crumb.docsMc",
+  "/docs/roblox": "chrome.crumb.docsRoblox",
+  "/account": "chrome.crumb.account",
+  "/profile": "chrome.crumb.profile",
+  "/orders": "chrome.crumb.orders",
+  "/orders/new": "chrome.crumb.ordersNew",
+  "/history": "chrome.crumb.history",
+  "/login": "chrome.crumb.login",
+  "/register": "chrome.crumb.register",
+  "/contact": "chrome.crumb.contact",
+  "/lucky-wheel": "chrome.crumb.luckyWheel",
+  "/payment": "chrome.crumb.payment",
+  "/downloads": "chrome.crumb.downloads",
+  "/privacy": "chrome.crumb.privacy",
+  "/terms": "chrome.crumb.terms",
+  "/tools": "chrome.crumb.tools",
+  "/roblox": "chrome.crumb.roblox",
+  "/minecraft": "chrome.crumb.minecraft",
+  "/courses": "chrome.crumb.courses",
+  "/rent-api": "chrome.crumb.rentApi",
+  "/forum": "chrome.crumb.forum",
+  "/messages": "chrome.crumb.messages",
+  "/assistant": "chrome.crumb.assistant",
+  "/my-shop": "chrome.crumb.myShop",
 };
 
-function currentLabel(pathname: string) {
-  if (crumbs[pathname]) return crumbs[pathname];
-  if (pathname.startsWith("/store")) return "Cửa hàng";
-  if (pathname.startsWith("/keys")) return "Key";
-  if (pathname.startsWith("/docs")) return "Tài liệu API";
-  if (pathname.startsWith("/account")) return "Tài khoản";
+function currentLabel(pathname: string, lang: Lang) {
+  const key = crumbKeys[pathname];
+  if (key) return t(lang, key);
+  if (pathname.startsWith("/store")) return t(lang, "chrome.crumb.store");
+  if (pathname.startsWith("/keys")) return t(lang, "chrome.crumb.keys");
+  if (pathname.startsWith("/docs")) return t(lang, "chrome.crumb.docs");
+  if (pathname.startsWith("/account")) return t(lang, "chrome.crumb.account");
   return "GumballZ Hub";
 }
 
@@ -58,16 +62,20 @@ export default function Topbar({ onMenu }: { onMenu: () => void }) {
   const { account, email, loggedIn } = useSession();
   const { toast } = useToast();
   const lang = useLang();
-  const label = currentLabel(pathname);
+  const label = currentLabel(pathname, lang);
   const isHome = pathname === "/";
   const [bellOpen, setBellOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [dark, setDark] = useState(() => isDarkNow());
+  // Khởi tạo = true (giá trị SSR của isDarkNow() khi không có window) rồi
+  // đồng bộ sau mount: tránh hydration mismatch khi theme đã lưu là light
+  // (server render icon Sun, client render icon Moon).
+  const [dark, setDark] = useState(true);
 
   // Đồng bộ icon khi theme đổi từ nơi khác (vd: mục Giao diện trong
   // AccountMenu) — applyTheme phát sự kiện gz-theme-change.
   useEffect(() => {
     const sync = () => setDark(isDarkNow());
+    sync();
     window.addEventListener("gz-theme-change", sync);
     return () => window.removeEventListener("gz-theme-change", sync);
   }, []);
@@ -75,16 +83,16 @@ export default function Topbar({ onMenu }: { onMenu: () => void }) {
   // Breadcrumb theo chunk gốc: mục đầu "Trang chủ" + mục hiện tại;
   // mục không phải cuối ẩn trên mobile, mục cuối text-base font-semibold.
   const items = isHome
-    ? [{ label: "Trang chủ", href: "/" }]
+    ? [{ label: t(lang, "chrome.crumb.home"), href: "/" }]
     : [
-        { label: "Trang chủ", href: "/" },
+        { label: t(lang, "chrome.crumb.home"), href: "/" },
         { label, href: pathname },
       ];
 
   function toggleLang() {
     const next = lang === "vi" ? "en" : "vi";
     setLang(next);
-    toast(next === "en" ? "English UI is on the way" : "Đã chuyển sang Tiếng Việt", { kind: "info", message: next === "en" ? "Topbar and sidebar are now in English. Full English UI is coming soon — prices stay in VND." : "Giao diện đã chuyển sang Tiếng Việt." });
+    toast(t(next, "chrome.topbar.langSwitchedTitle"), { kind: "info", message: t(next, "chrome.topbar.langSwitchedMsg") });
   }
 
   function toggleTheme() {
@@ -141,7 +149,7 @@ export default function Topbar({ onMenu }: { onMenu: () => void }) {
         <button
           type="button"
           onClick={toggleTheme}
-          aria-label={dark ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối"}
+          aria-label={dark ? t(lang, "chrome.topbar.themeLight") : t(lang, "chrome.topbar.themeDark")}
           title={t(lang, "menu.theme")}
           className={`${iconBtn} max-sm:hidden`}
         >

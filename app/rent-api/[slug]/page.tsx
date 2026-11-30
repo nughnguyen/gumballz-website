@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, BookOpen, Check, ChevronRight, CircleCheck, Clock, KeyRound, ShoppingBag, Sparkles, Video, Zap } from "lucide-react";
 import { API_PLATFORMS, formatVnd, type ApiPlatform } from "../../lib/chocode/apis";
 import { useSession } from "../../components/useSession";
+import { t, tf, tOr, useLang } from "../../components/language";
 
 type Endpoint = { id: string; title: string; method: string; url: string; platform: string; category: string; description: string; baseUrl: string };
 
@@ -38,6 +39,7 @@ function formatDateVi(d: Date): string {
 }
 
 export default function ApiDetailPage({ params }: { params: Promise<{ slug: string }> }) {
+  const lang = useLang();
   const [slug, setSlug] = useState<string | null>(null);
   const [term, setTerm] = useState<number>(1);
   const [endpoints, setEndpoints] = useState<Endpoint[]>([]);
@@ -94,9 +96,9 @@ export default function ApiDetailPage({ params }: { params: Promise<{ slug: stri
           <div className="mb-4 grid size-12 place-items-center rounded-xl bg-background text-muted">
             <KeyRound className="h-6 w-6" aria-hidden="true" />
           </div>
-          <h3 className="mb-1 text-base font-semibold text-foreground">API không tồn tại hoặc chưa mở bán</h3>
+          <h3 className="mb-1 text-base font-semibold text-foreground">{t(lang, "rentapi.notFound")}</h3>
           <div className="mt-4 flex items-center justify-center">
-            <Link href="/rent-api" className="chocode-btn-secondary chocode-btn text-sm">Xem các API khác</Link>
+            <Link href="/rent-api" className="chocode-btn-secondary chocode-btn text-sm">{t(lang, "rentapi.viewOtherApis")}</Link>
           </div>
         </div>
       </main>
@@ -115,11 +117,11 @@ export default function ApiDetailPage({ params }: { params: Promise<{ slug: stri
       <nav aria-label="Breadcrumb" className="flex min-w-0 items-center overflow-hidden">
         <ol className="flex min-w-0 items-center">
           <li className="hidden min-w-0 items-center sm:flex">
-            <Link href="/" className="max-w-[100px] shrink-0 truncate text-sm font-medium text-muted transition-colors hover:text-foreground sm:max-w-[160px]">Trang chủ</Link>
+            <Link href="/" className="max-w-[100px] shrink-0 truncate text-sm font-medium text-muted transition-colors hover:text-foreground sm:max-w-[160px]">{t(lang, "nav.home")}</Link>
           </li>
           <li className="hidden min-w-0 items-center sm:flex">
             <ChevronRight size={14} className="mx-1 hidden h-3.5 w-3.5 shrink-0 text-muted sm:block" aria-hidden="true" />
-            <Link href="/rent-api" className="max-w-[100px] shrink-0 truncate text-sm font-medium text-muted transition-colors hover:text-foreground sm:max-w-[160px]">Thuê API</Link>
+            <Link href="/rent-api" className="max-w-[100px] shrink-0 truncate text-sm font-medium text-muted transition-colors hover:text-foreground sm:max-w-[160px]">{t(lang, "nav.rentApi")}</Link>
           </li>
           <li className="flex min-w-0 items-center">
             <ChevronRight size={14} className="mx-1 hidden h-3.5 w-3.5 shrink-0 text-muted sm:block" aria-hidden="true" />
@@ -129,7 +131,7 @@ export default function ApiDetailPage({ params }: { params: Promise<{ slug: stri
       </nav>
       <Link href="/rent-api" className="group inline-flex w-fit items-center gap-1.5 text-sm text-muted outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-[var(--ring-focus)]">
         <ArrowLeft size={16} className="transition-transform group-hover:-translate-x-0.5 motion-reduce:transition-none" aria-hidden="true" />
-        Tất cả API
+        {t(lang, "rentapi.allApis")}
       </Link>
 
       <section className={`${CARD_PLAIN} p-0`}>
@@ -139,10 +141,10 @@ export default function ApiDetailPage({ params }: { params: Promise<{ slug: stri
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-xl font-semibold text-foreground">{platform.name}</h1>
-                <span className="inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-xs font-medium bg-success-bg text-success">Đang bán</span>
+                <span className="inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-xs font-medium bg-success-bg text-success">{t(lang, "rentapi.onSale")}</span>
                 <span className="inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-xs font-medium bg-neutral-bg text-neutral">{platform.group}</span>
               </div>
-              <p className="mt-1 max-w-2xl text-sm text-muted [text-wrap:pretty]">{platform.description}</p>
+              <p className="mt-1 max-w-2xl text-sm text-muted [text-wrap:pretty]">{tOr(lang, `rentapi.${platform.slug}.desc`, platform.description)}</p>
               <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5">
                 {platform.highlights.map((h) => (
                   <li key={h} className="inline-flex items-center gap-1.5 text-sm text-foreground">
@@ -156,7 +158,7 @@ export default function ApiDetailPage({ params }: { params: Promise<{ slug: stri
           <div className="flex shrink-0 flex-wrap gap-2">
             <Link href="/docs" className="chocode-btn-secondary chocode-btn text-sm">
               <BookOpen size={16} aria-hidden="true" />
-              Tài liệu &amp; chạy thử
+              {t(lang, "rentapi.docsTry")}
             </Link>
           </div>
         </div>
@@ -165,17 +167,17 @@ export default function ApiDetailPage({ params }: { params: Promise<{ slug: stri
       {/* Gốc Chocode chỉ hiện mục này khi đã đăng nhập (gói Free mặc định hoặc gói đang dùng).
           Chưa đăng nhập thì không có mục này. Số liệu thật theo gói vẫn cần API subscription — xem báo cáo. */}
       {loggedIn && (
-        <section aria-label="Gói hiện tại" className={`${CARD_PLAIN} flex flex-col gap-4 p-5`}>
+        <section aria-label={t(lang, "rentapi.currentPlan")} className={`${CARD_PLAIN} flex flex-col gap-4 p-5`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <p className="text-xs text-muted">Gói hiện tại</p>
+              <p className="text-xs text-muted">{t(lang, "rentapi.currentPlan")}</p>
               <p className="text-lg font-semibold text-foreground">Free</p>
             </div>
-            <span className="inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-xs font-medium bg-primary-light text-primary">Miễn phí</span>
+            <span className="inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-xs font-medium bg-primary-light text-primary">{t(lang, "rentapi.freeWord")}</span>
           </div>
           <div className="flex flex-col gap-1.5">
             <div className="flex items-baseline justify-between gap-2 text-xs">
-              <span className="text-muted">Đã dùng</span>
+              <span className="text-muted">{t(lang, "rentapi.used")}</span>
               <span className="tabular-nums text-foreground">
                 <span className="font-semibold">0</span>
                 <span className="text-muted"> / {new Intl.NumberFormat("vi-VN").format(free.requestsPerMonth)}</span>
@@ -187,9 +189,9 @@ export default function ApiDetailPage({ params }: { params: Promise<{ slug: stri
           </div>
           <div className="grid grid-cols-1 divide-y divide-border rounded-xl bg-background sm:grid-cols-3 sm:divide-x sm:divide-y-0">
             {[
-              { icon: Clock, label: "Làm mới lượt", value: formatDateVi(nextMonthStart) },
-              { icon: KeyRound, label: "Tốc độ", value: `${free.rateLimitPerMin} lượt/phút` },
-              { icon: CircleCheck, label: "Tháng này từ", value: formatDateVi(monthStart) },
+              { icon: Clock, label: t(lang, "rentapi.refreshAt"), value: formatDateVi(nextMonthStart) },
+              { icon: KeyRound, label: t(lang, "rentapi.speed"), value: tf(lang, "rentapi.perMin", { n: free.rateLimitPerMin }) },
+              { icon: CircleCheck, label: t(lang, "rentapi.thisMonthFrom"), value: formatDateVi(monthStart) },
             ].map(({ icon: Icon, label, value }) => (
               <div key={label} className="flex items-center gap-2.5 px-3 py-3">
                 <Icon size={16} className="size-4 shrink-0 text-muted" aria-hidden="true" />
@@ -203,13 +205,13 @@ export default function ApiDetailPage({ params }: { params: Promise<{ slug: stri
         </section>
       )}
 
-      <section aria-label="Chọn gói" className="flex flex-col gap-4">
+      <section aria-label={t(lang, "rentapi.choosePlan")} className="flex flex-col gap-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h2 className="text-lg font-semibold text-foreground">Chọn gói</h2>
-            <p className="text-sm text-muted">Mua là kích hoạt ngay trên API key của bạn. Mua nhiều tháng được giảm giá.</p>
+            <h2 className="text-lg font-semibold text-foreground">{t(lang, "rentapi.choosePlan")}</h2>
+            <p className="text-sm text-muted">{t(lang, "rentapi.choosePlanSub")}</p>
           </div>
-          <div className="grid w-full grid-cols-4 gap-1 rounded-xl bg-surface p-1 shadow-[var(--elevation-card)] ring-1 ring-[var(--card-ring)] sm:inline-flex sm:w-auto" role="radiogroup" aria-label="Số tháng">
+          <div className="grid w-full grid-cols-4 gap-1 rounded-xl bg-surface p-1 shadow-[var(--elevation-card)] ring-1 ring-[var(--card-ring)] sm:inline-flex sm:w-auto" role="radiogroup" aria-label={t(lang, "rentapi.monthsLabel")}>
             {MONTHS.map((m) => {
               const discount = m === 1 ? 0 : platform.cycleDiscounts[m as 3 | 6 | 12] ?? 0;
               const active = term === m;
@@ -222,7 +224,7 @@ export default function ApiDetailPage({ params }: { params: Promise<{ slug: stri
                   onClick={() => setTerm(m)}
                   className={`inline-flex h-12 cursor-pointer flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg px-1 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--ring-focus)] sm:h-9 sm:flex-row sm:gap-1.5 sm:px-3 ${active ? "bg-primary text-primary-foreground" : "text-muted hover:bg-item-hover hover:text-foreground"}`}
                 >
-                  {m} tháng
+                  {tf(lang, "rentapi.months", { m })}
                   {discount > 0 && (
                     <span className={`rounded-md px-1.5 py-0.5 text-xs tabular-nums ${active ? "bg-primary-hover text-primary-foreground" : "bg-success-bg text-success"}`}>-{discount}%</span>
                   )}
@@ -255,13 +257,13 @@ export default function ApiDetailPage({ params }: { params: Promise<{ slug: stri
                 <p className="mt-1 text-sm text-muted [text-wrap:pretty]">{plan.description}</p>
                 <div className="mt-4 flex items-baseline gap-1">
                   {plan.priceMonthly === 0 ? (
-                    <span className="text-2xl font-semibold text-foreground">Miễn phí</span>
+                    <span className="text-2xl font-semibold text-foreground">{t(lang, "rentapi.freeWord")}</span>
                   ) : plan.priceMonthly < 0 ? (
-                    <span className="text-2xl font-semibold text-foreground">Liên hệ</span>
+                    <span className="text-2xl font-semibold text-foreground">{t(lang, "rentapi.contactPrice")}</span>
                   ) : (
                     <>
                       <span className="text-2xl font-semibold tabular-nums text-foreground">{formatVnd(monthly)}</span>
-                      <span className="text-sm text-muted">/tháng</span>
+                      <span className="text-sm text-muted">{t(lang, "rentapi.perMonth")}</span>
                     </>
                   )}
                 </div>
@@ -269,27 +271,27 @@ export default function ApiDetailPage({ params }: { params: Promise<{ slug: stri
                   {plan.priceMonthly > 0 && term > 1 ? (
                     <>
                       {termDiscount > 0 && <span className="mr-1 line-through">{formatVnd(plan.priceMonthly * term)}</span>}
-                      Trả {formatVnd(total)} cho {term} tháng
+                      {tf(lang, "rentapi.payFor", { total: formatVnd(total), term })}
                     </>
                   ) : plan.priceMonthly === 0 ? (
-                    "Mặc định cho mọi API key, làm mới mỗi tháng"
+                    t(lang, "rentapi.freeNote")
                   ) : plan.priceMonthly < 0 ? (
-                    "Báo giá theo nhu cầu"
+                    t(lang, "rentapi.quoteNote")
                   ) : (
-                    "Thanh toán bằng số dư ví"
+                    t(lang, "rentapi.payWallet")
                   )}
                 </p>
                 <div className="mt-4 grid grid-cols-2 gap-2 rounded-xl bg-background p-3 text-xs">
                   <div>
-                    <p className="text-muted">Hạn mức</p>
+                    <p className="text-muted">{t(lang, "rentapi.limit")}</p>
                     <p className="mt-0.5 font-medium tabular-nums text-foreground">
-                      {plan.requestsPerMonth === 0 ? "Không giới hạn" : `${new Intl.NumberFormat("vi-VN").format(plan.requestsPerMonth)} lượt/tháng`}
+                      {plan.requestsPerMonth === 0 ? t(lang, "rentapi.unlimited") : tf(lang, "rentapi.perMonthCount", { n: new Intl.NumberFormat("vi-VN").format(plan.requestsPerMonth) })}
                     </p>
                   </div>
                   <div>
-                    <p className="text-muted">Tốc độ</p>
+                    <p className="text-muted">{t(lang, "rentapi.speed")}</p>
                     <p className="mt-0.5 font-medium tabular-nums text-foreground">
-                      {plan.rateLimitPerMin === 0 ? "Không giới hạn tốc độ" : `${plan.rateLimitPerMin} lượt/phút`}
+                      {plan.rateLimitPerMin === 0 ? t(lang, "rentapi.unlimitedSpeed") : tf(lang, "rentapi.perMin", { n: plan.rateLimitPerMin })}
                     </p>
                   </div>
                 </div>
@@ -302,11 +304,11 @@ export default function ApiDetailPage({ params }: { params: Promise<{ slug: stri
                   ))}
                 </ul>
                 {plan.id === "free" ? (
-                  <Link href="/login" className="chocode-btn-secondary chocode-btn mt-5 w-full justify-center text-sm">Đăng nhập để dùng</Link>
+                  <Link href="/login" className="chocode-btn-secondary chocode-btn mt-5 w-full justify-center text-sm">{t(lang, "rentapi.loginToUse")}</Link>
                 ) : plan.priceMonthly < 0 ? (
-                  <Link href="/contact" className="chocode-btn-secondary chocode-btn mt-5 w-full justify-center text-sm">Liên hệ báo giá</Link>
+                  <Link href="/contact" className="chocode-btn-secondary chocode-btn mt-5 w-full justify-center text-sm">{t(lang, "rentapi.contactQuote")}</Link>
                 ) : (
-                  <Link href="/contact" className={`chocode-btn mt-5 w-full justify-center text-sm ${highlighted ? "" : "chocode-btn-secondary"}`}>Mua gói</Link>
+                  <Link href="/contact" className={`chocode-btn mt-5 w-full justify-center text-sm ${highlighted ? "" : "chocode-btn-secondary"}`}>{t(lang, "rentapi.buyPlan")}</Link>
                 )}
               </article>
             );
@@ -314,30 +316,30 @@ export default function ApiDetailPage({ params }: { params: Promise<{ slug: stri
         </div>
       </section>
 
-      <div lang="vi" className="flex flex-col gap-3">
-        <section aria-label={`Giới thiệu ${platform.name}`} className={CARD}>
-          <h2 className="text-lg font-semibold text-foreground">Thuê {platform.name} trên GumballZ</h2>
+      <div lang={lang} className="flex flex-col gap-3">
+        <section aria-label={tf(lang, "rentapi.aboutPlatform", { name: platform.name })} className={CARD}>
+          <h2 className="text-lg font-semibold text-foreground">{tf(lang, "rentapi.rentOn", { name: platform.name })}</h2>
           <p className="mt-2 text-sm text-muted [text-wrap:pretty]">
-            <b className="text-foreground">{platform.name}</b> của GumballZ là cổng RESTful JSON để lập trình viên và người bán kết nối với{" "}
-            <b className="text-foreground">{platform.introPlatformName}</b> từ hệ thống của mình, gồm {platform.introEndpointCount} endpoint chia thành {platform.introGroupCount} nhóm. Giá thuê từ {formatVnd(platform.fromPrice)}/tháng. Gói Free có {new Intl.NumberFormat("vi-VN").format(platform.freeQuota)} lượt/tháng, {platform.freeRate} lượt/phút.
+            <b className="text-foreground">{platform.name}</b> {t(lang, "rentapi.introA")}{" "}
+            <b className="text-foreground">{platform.introPlatformName}</b> {t(lang, "rentapi.introB")} {platform.introEndpointCount} {t(lang, "rentapi.introC")} {platform.introGroupCount} {t(lang, "rentapi.introD")} {formatVnd(platform.fromPrice)}{t(lang, "rentapi.introE")} {new Intl.NumberFormat("vi-VN").format(platform.freeQuota)} {t(lang, "rentapi.introF")} {platform.freeRate} {t(lang, "rentapi.introG")}
           </p>
           <p className="mt-2 text-sm text-muted [text-wrap:pretty]">
-            GumballZ là dịch vụ độc lập, không phải đại diện chính thức của {platform.introPlatformName}.
+            {tf(lang, "rentapi.independent", { name: platform.introPlatformName })}
           </p>
         </section>
 
-        <section aria-label={`Cách gọi ${platform.name}`} className={CARD}>
-          <h2 className="text-lg font-semibold text-foreground">Cách gọi {platform.name}</h2>
+        <section aria-label={tf(lang, "rentapi.howToCall", { name: platform.name })} className={CARD}>
+          <h2 className="text-lg font-semibold text-foreground">{tf(lang, "rentapi.howToCall", { name: platform.name })}</h2>
           <p className="mt-2 text-sm text-muted [text-wrap:pretty]">
-            Tạo API key, gửi key trong header <code className="font-mono text-foreground">X-API-Key</code> và gọi tới{" "}
-            <code className="break-all font-mono text-foreground">{platform.baseUrl}</code>. Tham số và dữ liệu mẫu của từng endpoint nằm trong{" "}
-            <Link href="/docs" className="font-medium text-primary underline">tài liệu API</Link>.
+            {t(lang, "rentapi.howA")} <code className="font-mono text-foreground">X-API-Key</code> {t(lang, "rentapi.howB")}{" "}
+            <code className="break-all font-mono text-foreground">{platform.baseUrl}</code>{t(lang, "rentapi.howC")}{" "}
+            <Link href="/docs" className="font-medium text-primary underline">{t(lang, "rentapi.howDocsLink")}</Link>.
           </p>
         </section>
 
         {endpointsLoaded && groups.length > 0 && (
-          <section aria-label={`Danh sách endpoint ${platform.name}`} className={CARD}>
-            <h2 className="text-lg font-semibold text-foreground">Danh sách endpoint {platform.name}</h2>
+          <section aria-label={tf(lang, "rentapi.endpointList", { name: platform.name })} className={CARD}>
+            <h2 className="text-lg font-semibold text-foreground">{tf(lang, "rentapi.endpointList", { name: platform.name })}</h2>
             <div className="mt-3 divide-y divide-border">
               {groups.map((g) => (
                 <details key={g.name} className="py-3">
@@ -359,8 +361,8 @@ export default function ApiDetailPage({ params }: { params: Promise<{ slug: stri
           </section>
         )}
         {!endpointsLoaded && (
-          <section aria-label={`Danh sách endpoint ${platform.name}`} className={CARD}>
-            <h2 className="text-lg font-semibold text-foreground">Danh sách endpoint {platform.name}</h2>
+          <section aria-label={tf(lang, "rentapi.endpointList", { name: platform.name })} className={CARD}>
+            <h2 className="text-lg font-semibold text-foreground">{tf(lang, "rentapi.endpointList", { name: platform.name })}</h2>
             <div className="mt-3 h-24 animate-pulse rounded-xl bg-skeleton" />
           </section>
         )}

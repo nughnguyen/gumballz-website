@@ -18,6 +18,7 @@ import {
 import Link from 'next/link';
 import { supabase } from "@/app/utils/supabaseClient";
 import { extractPayosQrContent } from "@/app/utils/payosQrContent";
+import { useLang, t } from "@/app/components/language";
 
 const BANK_1 = {
   id: "",
@@ -41,6 +42,7 @@ if (BANK_2.id && BANK_2.account) {
 const MOMO_PHONE = "";
 
 function PaymentCard() {
+  const lang = useLang();
   const router = useRouter();
   const searchParams = useSearchParams();
   const amount = searchParams.get("amount") || "0";
@@ -100,13 +102,13 @@ function PaymentCard() {
         cache: "no-store",
       });
       const data = await response.json();
-      if (!response.ok || !data.success) throw new Error(data.error || "Chưa tạo được thanh toán payOS.");
+      if (!response.ok || !data.success) throw new Error(data.error || t(lang, "pay.errPayosPayment"));
       if (data.payable && typeof data.checkoutUrl === "string") {
         setPayosCheckoutUrl(data.checkoutUrl);
         if (typeof data.qrCode === "string") setPayosQrCode(data.qrCode);
       }
     } catch (error: unknown) {
-      setPayosError(error instanceof Error ? error.message : "payOS hiện chưa sẵn sàng.");
+      setPayosError(error instanceof Error ? error.message : t(lang, "pay.payosNotReady"));
     } finally {
       setPayosLoading(false);
     }
@@ -250,11 +252,11 @@ function PaymentCard() {
         body: JSON.stringify({ transactionId: txId, content }),
       });
       const result = await response.json();
-      if (!response.ok || !result.success) throw new Error(result.error || "Không gửi được yêu cầu duyệt.");
+      if (!response.ok || !result.success) throw new Error(result.error || t(lang, "coiz.errReview"));
       setManualReviewRequested(true);
-      setManualReviewMessage("Đã gửi yêu cầu. Admin sẽ kiểm tra sao kê và cập nhật đơn trong tài khoản của bạn.");
+      setManualReviewMessage(t(lang, "pay.reviewSentMain"));
     } catch (error) {
-      setManualReviewMessage(error instanceof Error ? error.message : "Không gửi được yêu cầu. Vui lòng thử lại.");
+      setManualReviewMessage(error instanceof Error ? error.message : t(lang, "pay.errReviewRetry"));
     } finally {
       setManualReviewBusy(false);
     }
@@ -280,45 +282,45 @@ function PaymentCard() {
                     animate={{ scale: 1, opacity: 1 }}
                     className="space-y-6 text-center"
                   >
-                    <div className="w-20 h-20 bg-green-100 border-[3px] border-slate-900 rounded-full flex items-center justify-center mx-auto shadow-[3px_3px_0px_0px_#1E293B]">
-                      <Check className="w-10 h-10 text-green-600" />
+                    <div className="w-20 h-20 bg-[var(--success-bg)] border border-[var(--border-strong)] rounded-full flex items-center justify-center mx-auto shadow-[var(--elevation-card)]">
+                      <Check className="w-10 h-10 text-[var(--success)]" />
                     </div>
                     <div>
-                      <h2 className="text-2xl font-black text-slate-900 mb-2">Thanh toán thành công!</h2>
-                      <p className="text-[var(--muted)] font-medium">Hệ thống đã xác nhận giao dịch của bạn</p>
+                      <h2 className="text-2xl font-black text-[var(--foreground)] mb-2">{t(lang, "pay.success")}</h2>
+                      <p className="text-[var(--muted)] font-medium">{t(lang, "pay.confirmed")}</p>
                     </div>
 
                     {generatedKey && (
                       <div className="clay-card p-6 bg-gradient-to-br from-purple-50 to-white space-y-4">
                         <div className="flex items-center gap-2 text-purple-600 font-bold">
-                          <Key className="w-5 h-5" /> VIP Key của bạn
+                          <Key className="w-5 h-5" /> {t(lang, "pay.yourVipKey")}
                         </div>
                         <div className="flex items-center gap-3">
-                          <div className="min-w-0 flex-grow break-all bg-[var(--secondary)] border-[3px] border-slate-900 p-4 rounded-xl font-mono text-lg font-black text-slate-900 shadow-[2px_2px_0px_0px_#1E293B]">
+                          <div className="min-w-0 flex-grow break-all bg-[var(--secondary)] border border-[var(--border-strong)] p-4 rounded-xl font-mono text-lg font-black text-[var(--foreground)] shadow-[var(--elevation-card)]">
                             {generatedKey}
                           </div>
                           <button
                             onClick={() => handleCopy(generatedKey, "gen-key")}
-                            className="p-4 bg-purple-500 border-[3px] border-slate-900 rounded-xl text-white shadow-[3px_3px_0px_0px_#1E293B] hover:shadow-[2px_2px_0px_0px_#1E293B] hover:translate-x-px hover:translate-y-px transition-all"
+                            className="p-4 bg-purple-500 border border-[var(--border-strong)] rounded-xl text-white shadow-[var(--elevation-card)] hover:shadow-[var(--elevation-card)] hover:translate-x-px hover:translate-y-px transition-all"
                           >
                             {copied === "gen-key" ? <Check /> : <Copy />}
                           </button>
                         </div>
-                        <p className="text-xs text-[var(--muted)] font-bold">Copy và dán vào Mod Menu để kích hoạt</p>
+                        <p className="text-xs text-[var(--muted)] font-bold">{t(lang, "pay.pasteToActivate")}</p>
 
                       </div>
                     )}
                     <Link href="/" className="clay-button w-full flex items-center justify-center gap-2">
-                      Về trang chủ <ExternalLink className="w-5 h-5" />
+                      {t(lang, "keys.home")} <ExternalLink className="w-5 h-5" />
                     </Link>
                   </motion.div>
                 ) : (
                   <div className="space-y-4">
-                    <h3 className="font-black text-slate-900 text-lg text-center flex items-center justify-center gap-2">
-                      <CreditCard className="w-5 h-5 text-cyan-500" />
-                      Mã QR Thanh Toán
+                    <h3 className="font-black text-[var(--foreground)] text-lg text-center flex items-center justify-center gap-2">
+                      <CreditCard className="w-5 h-5 text-[var(--primary)]" />
+                      {t(lang, "pay.qrTitle")}
                     </h3>
-                    <p className="text-center text-xs font-black uppercase tracking-wide text-[var(--primary)]">{payosQrCode && selectedBank.automatic !== false ? "QR payOS · xác nhận tự động" : "QR chuyển khoản ngân hàng"}</p>
+                    <p className="text-center text-xs font-black uppercase tracking-wide text-[var(--primary)]">{payosQrCode && selectedBank.automatic !== false ? t(lang, "pay.qrPayos") : t(lang, "pay.qrBank")}</p>
                     <motion.div
                       className="relative"
                       initial={{ scale: 0.9, opacity: 0 }}
@@ -326,7 +328,7 @@ function PaymentCard() {
                       transition={{ duration: 0.3 }}
                     >
                       <div
-                        className={`p-4 bg-[var(--surface)] border-[3px] border-slate-900 rounded-2xl shadow-[4px_4px_0px_0px_#1E293B] hover:shadow-[2px_2px_0px_0px_#1E293B] hover:translate-x-[2px] hover:translate-y-[2px] transition-all cursor-pointer ${isExpired ? "opacity-20 grayscale" : ""}`}
+                        className={`p-4 bg-[var(--surface)] border border-[var(--border-strong)] rounded-2xl shadow-[var(--elevation-card)] hover:shadow-[var(--elevation-card)] hover:translate-x-[2px] hover:translate-y-[2px] transition-all cursor-pointer ${isExpired ? "opacity-20 grayscale" : ""}`}
                       >
                         <img src={qrUrl} alt="QR" className="mx-auto aspect-square w-full max-w-[360px] object-contain" />
                       </div>
@@ -337,7 +339,7 @@ function PaymentCard() {
                           animate={{ scale: 1, rotate: -12 }}
                           transition={{ type: "spring", stiffness: 200 }}
                         >
-                          <span className="bg-red-500 text-white font-black px-6 py-3 rounded-xl border-[3px] border-slate-900 shadow-[4px_4px_0px_0px_#1E293B] tracking-widest">HẾT HẠN</span>
+                          <span className="bg-[var(--error-bg)] text-white font-black px-6 py-3 rounded-xl border border-[var(--border-strong)] shadow-[var(--elevation-card)] tracking-widest">{t(lang, "pay.expired")}</span>
                         </motion.div>
                       )}
                     </motion.div>
@@ -348,10 +350,10 @@ function PaymentCard() {
                         onClick={handleDownloadQR}
                         whileHover={{ scale: 1.02, y: -2 }}
                         whileTap={{ scale: 0.98 }}
-                        className="w-full py-3 bg-[var(--secondary)] border-[3px] border-slate-900 rounded-xl font-bold text-slate-900 shadow-[3px_3px_0px_0px_#1E293B] hover:shadow-[2px_2px_0px_0px_#1E293B] hover:translate-x-px hover:translate-y-px transition-all flex items-center justify-center gap-2"
+                        className="w-full py-3 bg-[var(--secondary)] border border-[var(--border-strong)] rounded-xl font-bold text-[var(--foreground)] shadow-[var(--elevation-card)] hover:shadow-[var(--elevation-card)] hover:translate-x-px hover:translate-y-px transition-all flex items-center justify-center gap-2"
                       >
                         <Download className="w-4 h-4" />
-                        Tải mã QR
+                        {t(lang, "pay.downloadQr2")}
                       </motion.button>
                     )}
                   </div>
@@ -360,13 +362,13 @@ function PaymentCard() {
 {status !== "success" && (
             <div className="grid min-w-0 gap-3 border-t-2 border-dashed border-slate-300 pt-4 sm:grid-cols-2 ">
               <div className="min-w-0">
-                <p className="text-[10px] font-black uppercase tracking-wide text-[var(--muted)]">Số tiền thanh toán</p>
+                <p className="text-[10px] font-black uppercase tracking-wide text-[var(--muted)]">{t(lang, "pay.amountToPay")}</p>
                 <p className="break-words text-xl font-black leading-tight text-[var(--primary)]">{formattedAmount}</p>
               </div>
               {timeLeft !== null && (
                 <div className="flex min-w-0 items-center gap-2 sm:justify-self-end">
-                  <Clock className={`h-4 w-4 ${timeLeft < 60 ? "animate-pulse text-red-600" : "text-[var(--primary)]"}`} />
-                  <div><p className="text-[10px] font-bold text-[var(--muted)]">Hết hạn sau</p><p className="font-mono text-lg font-black leading-tight">{formatTime(timeLeft)}</p></div>
+                  <Clock className={`h-4 w-4 ${timeLeft < 60 ? "animate-pulse text-[var(--error)]" : "text-[var(--primary)]"}`} />
+                  <div><p className="text-[10px] font-bold text-[var(--muted)]">{t(lang, "pay.expiresInShort")}</p><p className="font-mono text-lg font-black leading-tight">{formatTime(timeLeft)}</p></div>
                 </div>
               )}
                         </div>
@@ -376,22 +378,22 @@ function PaymentCard() {
             {/* Right Column: Payment Details */}
             {status !== "success" && (
               <div className={`h-full min-w-0 space-y-5 break-words ${isExpired ? "opacity-30" : ""}`}>
-                <h3 className="font-black text-slate-900 text-lg flex items-center gap-2">
-                  <ShieldCheck className="w-5 h-5 text-cyan-500" />
-                  Thông Tin Chuyển Khoản
+                <h3 className="font-black text-[var(--foreground)] text-lg flex items-center gap-2">
+                  <ShieldCheck className="w-5 h-5 text-[var(--primary)]" />
+                  {t(lang, "pay.bankInfoTitle")}
                 </h3>
 
-                {payosCheckoutUrl && selectedBank.automatic !== false && <div className="border-[3px] border-slate-900 bg-[var(--primary-light)] p-4 shadow-[4px_4px_0_#1e293b]"><p className="text-sm font-black">Thanh toán tự động qua payOS</p><p className="mt-1 text-xs font-semibold">PayOS hỗ trợ chuyển khoản Napas 24/7 và tự xác nhận giao dịch.</p><button type="button" onClick={() => location.assign(payosCheckoutUrl)} className="clay-button mt-3 w-full">Mở trang thanh toán payOS <ExternalLink size={16}/></button></div>}
-                {!payosCheckoutUrl && method === "Banking" && selectedBank.automatic !== false && <button type="button" onClick={() => void requestPayosLink()} disabled={payosLoading} className="clay-button w-full disabled:opacity-60">{payosLoading ? <>Đang kết nối payOS… <Loader2 className="w-4 h-4 animate-spin" /></> : <>Thanh toán qua PayOS (tự động xác nhận) <ExternalLink size={16} /></>}</button>}
-                {payosError && <p role="status" className="border-2 border-[var(--border-strong)] bg-[var(--background)] p-3 text-xs font-bold">{payosError} Bạn vẫn có thể chuyển khoản theo thông tin bên dưới.</p>}
+                {payosCheckoutUrl && selectedBank.automatic !== false && <div className="border border-[var(--border-strong)] bg-[var(--primary-light)] p-4 shadow-[var(--elevation-card)]"><p className="text-sm font-black">{t(lang, "pay.payosAuto")}</p><p className="mt-1 text-xs font-semibold">{t(lang, "pay.payosNapasTx")}</p><button type="button" onClick={() => location.assign(payosCheckoutUrl)} className="clay-button mt-3 w-full">{t(lang, "pay.openPayosPage")} <ExternalLink size={16}/></button></div>}
+                {!payosCheckoutUrl && method === "Banking" && selectedBank.automatic !== false && <button type="button" onClick={() => void requestPayosLink()} disabled={payosLoading} className="clay-button w-full disabled:opacity-60">{payosLoading ? <>{t(lang, "pay.connectingPayos")} <Loader2 className="w-4 h-4 animate-spin" /></> : <>{t(lang, "pay.payViaPayos")} <ExternalLink size={16} /></>}</button>}
+                {payosError && <p role="status" className="border-2 border-[var(--border-strong)] bg-[var(--background)] p-3 text-xs font-bold">{payosError}{t(lang, "pay.payosErrSuffix2")}</p>}
 
                 <div className="min-w-0 space-y-4">
-                  {banks.length > 1 && <select aria-label="Chọn tài khoản nhận tiền" value={selectedBank.account} onChange={(event) => { const bank = banks.find((item) => item.account === event.target.value); if (bank) setSelectedBank({ ...bank, note: bank.note || "", automatic: bank.automatic !== false }); }} className="w-full border-[3px] border-slate-900 bg-[var(--surface)] p-3 font-bold">{banks.map((bank) => <option key={`${bank.id}-${bank.account}`} value={bank.account}>{bank.id} · {bank.account} · {bank.name}</option>)}</select>}{selectedBank.note && <p className="border-2 border-cyan-300 bg-cyan-50 p-3 text-sm font-semibold">{selectedBank.note}</p>}<p className="text-xs font-black uppercase">{selectedBank.automatic === false ? "Tài khoản này cần admin đối chiếu thủ công" : "Giao dịch tự động"}</p><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                    <div className="min-w-0 border-2 border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2"><DetailRow label="Ngân hàng" value={selectedBank.id} stacked /></div>
+                  {banks.length > 1 && <select aria-label={t(lang, "pay.chooseAccount")} value={selectedBank.account} onChange={(event) => { const bank = banks.find((item) => item.account === event.target.value); if (bank) setSelectedBank({ ...bank, note: bank.note || "", automatic: bank.automatic !== false }); }} className="w-full border border-[var(--border-strong)] bg-[var(--surface)] p-3 font-bold">{banks.map((bank) => <option key={`${bank.id}-${bank.account}`} value={bank.account}>{bank.id} · {bank.account} · {bank.name}</option>)}</select>}{selectedBank.note && <p className="border-2 border-cyan-300 bg-cyan-50 p-3 text-sm font-semibold">{selectedBank.note}</p>}<p className="text-xs font-black uppercase">{selectedBank.automatic === false ? t(lang, "pay.manualAccount") : t(lang, "pay.autoTx")}</p><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                    <div className="min-w-0 border-2 border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2"><DetailRow label={t(lang, "pay.bank")} value={selectedBank.id} stacked /></div>
 
-                    <div className="min-w-0 border-2 border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2"><DetailRow label="Chủ tài khoản" value={selectedBank.name} stacked /></div>
+                    <div className="min-w-0 border-2 border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2"><DetailRow label={t(lang, "pay.holder")} value={selectedBank.name} stacked /></div>
                   <div className="min-w-0 border-2 border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2"><DetailRow
-                    label="Số tài khoản"
+                    label={t(lang, "pay.accountNo")}
                     value={selectedBank.account}
                     onCopy={() => handleCopy(selectedBank.account, "acc")}
                     copied={copied === "acc"}
@@ -400,18 +402,18 @@ function PaymentCard() {
                   <div className="grid gap-3 border-t-2 border-dashed border-[var(--border-strong)] pt-4 xl:grid-cols-[minmax(0,1fr)_minmax(260px,0.8fr)] xl:items-start">
                     <div className="min-w-0">
                     <DetailRow
-                      label="Nội dung CK"
+                      label={t(lang, "pay.contentShort")}
                       value={displayContent}
                       highlight
                       onCopy={() => handleCopy(displayContent, "content")}
                       copied={copied === "content"}
                       isMono
                     />
-                    {payosQrCode && selectedBank.automatic !== false && <p className="mt-2 text-xs font-semibold text-[var(--muted)]">Mã CS… ở đầu là mã đối soát payOS tự thêm vào — vẫn là đơn này, cứ chuyển đúng nội dung trên là được.</p>}
-                    </div><div className="p-3 bg-red-50 border-2 border-red-200 rounded-xl">
+                    {payosQrCode && selectedBank.automatic !== false && <p className="mt-2 text-xs font-semibold text-[var(--muted)]">{t(lang, "pay.payosCodeNote")}</p>}
+                    </div><div className="p-3 bg-[var(--error-bg)] border-2 border-[var(--border-strong)] rounded-xl">
                       <p className="text-xs text-red-700 font-bold flex items-center gap-2">
                         <AlertCircle className="w-4 h-4" />
-                        Nhập chính xác nội dung để hệ thống đối chiếu và xử lý đúng đơn hàng sau khi xác nhận thanh toán.
+                        {t(lang, "pay.exactContentMain")}
                       </p>
                     </div>
                   </div>
@@ -419,15 +421,15 @@ function PaymentCard() {
 
                 <div className="text-center pt-4">
                   <div className="inline-flex items-center gap-2 text-[var(--muted)] font-bold">
-                    <Loader2 className="w-5 h-5 animate-spin text-cyan-500" />
-                    <span className="text-sm">Đang chờ thanh toán...</span>
+                    <Loader2 className="w-5 h-5 animate-spin text-[var(--primary)]" />
+                    <span className="text-sm">{t(lang, "pay.waitingPayment")}</span>
                   </div>
                 </div>
 
                 {txId && method === "Banking" && !status.startsWith("success") && <div className="border-t-2 border-dashed border-slate-300 pt-4">
-                  {manualReviewRequested ? <div role="status" aria-live="polite" className="border-[3px] border-slate-900 bg-[var(--background)] p-4 shadow-[3px_3px_0_#1e293b]"><p className="font-black">Đang chờ Admin duyệt</p><p className="mt-1 text-sm font-semibold">Yêu cầu thanh toán của bạn đã được gửi. Đơn sẽ được xử lý sau khi Admin đối chiếu sao kê.</p></div> : <button type="button" disabled={manualReviewBusy} onClick={() => void requestManualReview()} className="clay-button mt-3 w-full disabled:opacity-60">{manualReviewBusy ? "Đang gửi yêu cầu…" : "Tôi đã chuyển khoản — yêu cầu Admin duyệt"}</button>}
+                  {manualReviewRequested ? <div role="status" aria-live="polite" className="border border-[var(--border-strong)] bg-[var(--background)] p-4 shadow-[var(--elevation-card)]"><p className="font-black">{t(lang, "pay.waitingAdminTitle")}</p><p className="mt-1 text-sm font-semibold">{t(lang, "pay.waitingAdminDesc")}</p></div> : <button type="button" disabled={manualReviewBusy} onClick={() => void requestManualReview()} className="clay-button mt-3 w-full disabled:opacity-60">{manualReviewBusy ? t(lang, "pay.sendingRequest") : t(lang, "pay.iPaidReview")}</button>}
                   {manualReviewMessage && <p role="status" className="mt-2 text-sm font-bold">{manualReviewMessage}</p>}
-                  {manualReviewRequested && <Link href="/account" className="mt-3 inline-flex items-center gap-1 text-sm font-black underline">Theo dõi trong tài khoản <ExternalLink size={14}/></Link>}
+                  {manualReviewRequested && <Link href="/account" className="mt-3 inline-flex items-center gap-1 text-sm font-black underline">{t(lang, "pay.trackInAccount")} <ExternalLink size={14}/></Link>}
                 </div>}
               </div>
             )}
@@ -440,7 +442,7 @@ function PaymentCard() {
         <div className="mt-8 text-center">
           <div className="clay-card inline-block px-6 py-3">
             <p className="text-[var(--muted)] text-xs font-mono">
-              Transaction ID: <span className="text-slate-900 font-bold">{content}</span>
+              Transaction ID: <span className="text-[var(--foreground)] font-bold">{content}</span>
             </p>
           </div>
         </div>
@@ -463,7 +465,7 @@ function DetailRow({ label, value, highlight = false, onCopy, copied, isMono = f
       <div className={`flex min-w-0 gap-2 ${stacked ? "flex-col items-start" : "items-center justify-between"}`}>
         <span className="shrink-0 text-[var(--muted)] text-xs font-bold uppercase">{label}</span>
         <div className={`flex min-w-0 items-center gap-2 ${stacked ? "w-full" : ""}`}>
-          <span className={`min-w-0 break-all font-bold ${stacked ? "flex-1 text-left" : "text-right"} ${highlight ? "text-cyan-500" : "text-slate-900"} ${isMono ? "font-mono" : ""}`}>
+          <span className={`min-w-0 break-all font-bold ${stacked ? "flex-1 text-left" : "text-right"} ${highlight ? "text-[var(--primary)]" : "text-[var(--foreground)]"} ${isMono ? "font-mono" : ""}`}>
             {value}
           </span>
           {onCopy && (
@@ -471,7 +473,7 @@ function DetailRow({ label, value, highlight = false, onCopy, copied, isMono = f
               onClick={onCopy}
               className="p-2 hover:bg-[var(--secondary)] rounded-lg transition-colors"
             >
-              {copied ? <Check className="w-4 h-4 text-green-600" /> : <Copy className="w-4 h-4 text-slate-400" />}
+              {copied ? <Check className="w-4 h-4 text-[var(--success)]" /> : <Copy className="w-4 h-4 text-[var(--muted)]" />}
             </button>
           )}
         </div>
@@ -481,12 +483,13 @@ function DetailRow({ label, value, highlight = false, onCopy, copied, isMono = f
 }
 
 export default function PaymentPage() {
+  const lang = useLang();
   return <Suspense fallback={
     <div className="min-h-screen bg-[var(--background)] flex items-center justify-center">
       <div className="clay-card px-8 py-4">
         <div className="flex items-center gap-3">
-          <Loader2 className="w-6 h-6 animate-spin text-cyan-500" />
-          <span className="font-bold text-slate-900">Đang tải...</span>
+          <Loader2 className="w-6 h-6 animate-spin text-[var(--primary)]" />
+          <span className="font-bold text-[var(--foreground)]">{t(lang, "pay.loading")}</span>
         </div>
       </div>
     </div>
