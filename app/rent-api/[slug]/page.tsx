@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, BookOpen, Check, ChevronRight, CircleCheck, Clock, KeyRound, ShoppingBag, Sparkles, Video, Zap } from "lucide-react";
 import { API_PLATFORMS, formatVnd, type ApiPlatform } from "../../lib/chocode/apis";
+import { fetchCmsSettings, type CmsApiPlatform } from "@/app/lib/cms";
+import { PlatformLogo } from "../../components/PlatformLogo";
 import { useSession } from "../../components/useSession";
 import { t, tf, tOr, useLang } from "../../components/language";
 
@@ -25,15 +27,6 @@ const ACCENTS = {
   "tiktok-app": { tile: "bg-danger-bg text-danger", text: "text-danger", ring: "ring-danger", icon: Video },
 } as const;
 
-function PlatformTile({ slug, size = "size-11" }: { slug: keyof typeof ACCENTS; size?: string }) {
-  const { tile, icon: Icon } = ACCENTS[slug];
-  return (
-    <span className={`grid ${size} shrink-0 place-items-center rounded-xl ${tile}`}>
-      <Icon size={20} aria-hidden="true" />
-    </span>
-  );
-}
-
 function formatDateVi(d: Date): string {
   return d.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" });
 }
@@ -53,6 +46,26 @@ export default function ApiDetailPage({ params }: { params: Promise<{ slug: stri
   }, [params]);
 
   const platform: ApiPlatform | undefined = API_PLATFORMS.find((p) => p.slug === slug);
+  // Logo do admin tải lên trong CMS (cms_rent_apis); không có thì dùng icon mặc định.
+  const [logoUrl, setLogoUrl] = useState<string | undefined>(undefined);
+
+  useEffect(() => {
+    if (!slug) return;
+    let alive = true;
+    void fetchCmsSettings(["cms_rent_apis"])
+      .then((settings) => {
+        if (!alive) return;
+        const raw = settings["cms_rent_apis"] as { platforms?: unknown } | undefined;
+        const found = Array.isArray(raw?.platforms)
+          ? (raw.platforms as CmsApiPlatform[]).find((p) => p.slug === slug)
+          : undefined;
+        if (found?.logoUrl) setLogoUrl(found.logoUrl);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [slug]);
 
   useEffect(() => {
     if (!platform) return;
@@ -137,7 +150,7 @@ export default function ApiDetailPage({ params }: { params: Promise<{ slug: stri
       <section className={`${CARD_PLAIN} p-0`}>
         <div className="flex flex-col gap-5 p-5 sm:p-6 lg:flex-row lg:items-start lg:justify-between">
           <div className="flex min-w-0 gap-4">
-            <PlatformTile slug={platform.slug} size="size-14" />
+            <PlatformLogo logoUrl={logoUrl} slug={platform.slug} size="size-14" />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-xl font-semibold text-foreground">{platform.name}</h1>

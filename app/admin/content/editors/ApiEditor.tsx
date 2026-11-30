@@ -3,6 +3,9 @@
 // đã có chỉ hiển thị (không sửa) để không gãy link /rent-api/[slug].
 "use client";
 
+import { useState } from "react";
+import { Trash2, Upload } from "lucide-react";
+import { supabase } from "@/app/utils/supabaseClient";
 import type { CmsApiPlatform } from "@/app/lib/cms";
 
 const field = "neo-field mt-1 w-full";
@@ -32,6 +35,43 @@ export function ApiEditor({
   onChange: (v: CmsApiPlatform[]) => void;
 }) {
   const groups = Array.from(new Set([...KNOWN_GROUPS, ...value.map((p) => p.group).filter(Boolean)]));
+  const [uploadingIndex, setUploadingIndex] = useState<number | null>(null);
+  const [logoError, setLogoError] = useState("");
+  const [logoErrorIndex, setLogoErrorIndex] = useState<number | null>(null);
+
+  async function uploadLogo(index: number, fileList: FileList | null) {
+    const file = fileList?.[0];
+    if (!file) return;
+    if (file.size > 10 * 1024 * 1024 || !["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setLogoError("Chỉ nhận ảnh JPG, PNG hoặc WebP, tối đa 10MB.");
+      setLogoErrorIndex(index);
+      return;
+    }
+    setUploadingIndex(index);
+    setLogoError("");
+    setLogoErrorIndex(null);
+    try {
+      const { data } = await supabase.auth.getSession();
+      if (!data.session) throw new Error("Phiên đăng nhập đã hết hạn.");
+      const response = await fetch("/api/admin/rent-api/logo", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${data.session.access_token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ files: [{ type: file.type, size: file.size }] }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.error || "Không tải được logo.");
+      const upload = result.uploads?.[0] as { path: string; token: string; url: string } | undefined;
+      if (!upload) throw new Error("Không nhận được thông tin upload từ máy chủ.");
+      const { error } = await supabase.storage.from("game-account-screenshots").uploadToSignedUrl(upload.path, upload.token, file, { contentType: file.type });
+      if (error) throw new Error(`Không tải được logo lên Supabase Storage: ${error.message}`);
+      update(index, { logoUrl: upload.url });
+    } catch (cause) {
+      setLogoError(cause instanceof Error ? cause.message : "Không tải được logo.");
+      setLogoErrorIndex(index);
+    } finally {
+      setUploadingIndex(null);
+    }
+  }
 
   function update(index: number, patch: Partial<CmsApiPlatform>) {
     onChange(value.map((p, i) => (i === index ? { ...p, ...patch } : p)));
@@ -109,6 +149,46 @@ export function ApiEditor({
             </button>
           </div>
           <p className="text-xs font-semibold text-[var(--muted)]">Slug: {p.slug} (không sửa)</p>
+          <div className="space-y-2">
+            <p className={label}>Logo ứng dụng</p>
+            {p.logoUrl ? (
+              <div className="flex items-center gap-3">
+                <img src={p.logoUrl} alt={`Logo ${p.name || "API"}`} className="size-16 shrink-0 rounded-xl border border-[var(--border-strong)] bg-[var(--background)] object-contain p-1" />
+                <button type="button" onClick={() => update(i, { logoUrl: undefined })} className="neo-button-danger inline-flex min-h-9 shrink-0 items-center gap-1.5 px-3 py-1 text-sm">
+                  <Trash2 size={15} /> Xoá logo
+                </button>
+              </div>
+            ) : null}
+            <input
+              value={p.logoUrl || ""}
+              onChange={(e) => update(i, { logoUrl: e.target.value ? e.target.value : undefined })}
+              placeholder="Dán URL logo https://…"
+              className={field}
+            />
+            <div>
+              <label className="neo-button-secondary inline-flex min-h-9 cursor-pointer items-center gap-1.5 px-3 py-1 text-sm">
+                <Upload size={15} /> Tải logo từ máy
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className="sr-only"
+                  onChange={(e) => {
+                    void uploadLogo(i, e.target.files);
+                    e.currentTarget.value = "";
+                  }}
+                />
+              </label>
+            </div>
+            <p className="text-xs font-semibold text-[var(--muted)]">
+              JPG, PNG hoặc WebP · tối đa 10MB · PNG nền trong suốt hiển thị đẹp nhất. Để trống sẽ dùng icon mặc định.
+            </p>
+            {uploadingIndex === i && <p className="text-xs font-bold text-[var(--muted)]">Đang tải logo…</p>}
+            {logoErrorIndex === i && logoError && (
+              <p role="alert" className="text-xs font-bold text-[var(--danger)]">
+                {logoError}
+              </p>
+            )}
+          </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className={label}>
               Tên nền tảng

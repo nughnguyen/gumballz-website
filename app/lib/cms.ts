@@ -38,7 +38,7 @@ export type CmsHeroSlide = {
 };
 
 // ApiPlatform nhưng slug mở (admin có thể thêm nền tảng mới) + cờ ẩn.
-export type CmsApiPlatform = Omit<ApiPlatform, "slug"> & { slug: string; hidden?: boolean };
+export type CmsApiPlatform = Omit<ApiPlatform, "slug"> & { slug: string; hidden?: boolean; logoUrl?: string };
 
 export type CmsCourse = ChocodeCourse & { hidden?: boolean };
 
@@ -415,6 +415,7 @@ function validateApiPlatforms(value: Record<string, unknown>): string | null {
       reqStr(p, "introPlatformName", MAX_STR, `Tên nền tảng giới thiệu của ${n.toLowerCase()}`),
       reqNum(p, "freeQuota", `Hạn mức miễn phí của ${n.toLowerCase()}`),
       reqNum(p, "freeRate", `Tốc độ miễn phí của ${n.toLowerCase()}`),
+      optUrl(p, "logoUrl", `Logo của ${n.toLowerCase()}`),
       optBool(p, "hidden", `Cờ ẩn của ${n.toLowerCase()}`),
     ]);
     if (err) return err;

@@ -2,8 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, BookOpen, KeyRound, Mail, MessageCircle, Search, ShoppingBag, Sparkles, UserRound, Video } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BookOpen, KeyRound, Mail, MessageCircle, Search, UserRound } from "lucide-react";
 import HeroCarousel, { API_SLIDES } from "../components/HeroCarousel";
+import { PlatformLogo } from "../components/PlatformLogo";
 import { API_FAQ, API_PLATFORMS, formatVnd } from "../lib/chocode/apis";
 import { fetchCmsSettings, type CmsApiPlatform } from "@/app/lib/cms";
 import { t, tf, tOr, useLang } from "../components/language";
@@ -14,27 +15,6 @@ const GROUPS = ["Tất cả", "AI Suite", "E-commerce API", "Social API"] as con
 // shadow-card / ring-card chưa có trong globals.css nên dùng token var tương đương.
 const CARD = "rounded-2xl bg-surface shadow-[var(--elevation-card)] ring-1 ring-[var(--card-ring)]";
 const CARD_HOVER = "transition-shadow duration-200 hover:shadow-[var(--elevation-card-hover)]";
-
-// Màu accent theo từng nền tảng — theo trang chi tiết gốc của Chocode
-// (muse = blue, shopee = amber, shopee-affiliate = rose, tiktok-app = rose).
-// Logo thật của Chocode là ảnh /platforms/*.webp|svg, repo mình chưa có file đó
-// nên tạm dùng tile màu + icon (xem báo cáo cuối).
-const ACCENTS = {
-  muse: { tile: "bg-primary-light text-primary", icon: Sparkles },
-  shopee: { tile: "bg-warning-bg text-warning", icon: ShoppingBag },
-  "shopee-affiliate": { tile: "bg-danger-bg text-danger", icon: ShoppingBag },
-  "tiktok-app": { tile: "bg-danger-bg text-danger", icon: Video },
-} as const;
-
-function PlatformTile({ slug, size = "size-11" }: { slug: string; size?: string }) {
-  // Slug mới do admin thêm (không nằm trong 4 slug gốc) dùng tile mặc định.
-  const { tile, icon: Icon } = (ACCENTS as Record<string, (typeof ACCENTS)[keyof typeof ACCENTS]>)[slug] ?? ACCENTS.muse;
-  return (
-    <span className={`grid ${size} shrink-0 place-items-center rounded-xl ${tile}`}>
-      <Icon size={20} aria-hidden="true" />
-    </span>
-  );
-}
 
 export default function RentApiPage() {
   const lang = useLang();
@@ -120,7 +100,7 @@ export default function RentApiPage() {
                   <div className={`flex h-full flex-col rounded-2xl bg-surface shadow-[var(--elevation-card)] ring-1 ring-[var(--card-ring)] ${CARD_HOVER}`}>
                     <div className="flex flex-1 flex-col p-5">
                       <div className="flex items-start gap-3">
-                        <PlatformTile slug={p.slug} />
+                        <PlatformLogo logoUrl={p.logoUrl} slug={p.slug} />
                         <div className="min-w-0 flex-1">
                           <h2 className="truncate text-base font-semibold text-foreground">{p.name}</h2>
                           <p className="text-xs text-muted">{p.group}</p>
