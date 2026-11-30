@@ -10,7 +10,7 @@ import HeroCarousel, { type HeroSlide } from "../components/HeroCarousel";
 import RecentSales from "./RecentSales";
 
 /* ------------------------------------------------------------------ */
-/* Restyle theo đúng /products của chocode.com.vn (chunk page-16d16dff, */
+/* Restyle theo đúng /products gốc (chunk page-16d16dff, */
 /* card r4 + grid _Z trong chunk 2236, hero .hs 3 slide):               */
 /*  - hero carousel .hs (violet/blue/sky), search + select danh mục +  */
 /*    nút Đăng bán, hàng đếm + select sắp xếp + toggle lưới/danh sách  */
@@ -54,7 +54,7 @@ const finalPrice = (p: Product) => Math.round(p.price_vnd * (100 - (p.discount_p
 
 /* Hero .hs cho /store — copy 3 slide của /products gốc, chỉ đổi tên
    thương hiệu + nội dung thành GumballZ thật (không bịa giá/sản phẩm).
-   Màu RIÊNG của cửa hàng (không clone Chocode): hs-amber / hs-rose /
+   Màu RIÊNG của cửa hàng: hs-amber / hs-rose /
    hs-emerald — CSS ở app/store-hero-draft.css, coordinator gộp vào
    globals.css lúc cuối; hero trang chủ giữ nguyên hs-blue/violet/sky. */
 type HeroStep = { icon: ReactNode; title: string; from: string; to: string; href: string };
@@ -254,9 +254,9 @@ export default function StoreCatalog() {
   function actionButton(p: Product, className: string) {
     const alreadyBought = p.category === "tool" && purchased.includes(p.id);
     const inStock = p.stock_count === null || p.stock_count > 0;
-    if (p.category === "coiz") return <Link href="/store/coiz" className={`neo-button-secondary chocode-btn-sm ${className}`}><span>{t(lang, "store.topUpNow")}</span><ArrowUpRight size={14} aria-hidden="true" /></Link>;
-    if (alreadyBought) return <button type="button" onClick={() => void downloadPurchased(p.id)} disabled={busy === `download:${p.id}`} className={`neo-button chocode-btn-sm ${className}`}>{busy === `download:${p.id}` ? <><LoaderCircle className="animate-spin" size={14} /> {t(lang, "store.downloading")}</> : <>{t(lang, "store.download")} <Download size={14} /></>}</button>;
-    return <button type="button" onClick={() => void buy(p)} disabled={!inStock || busy === p.id} className={`neo-button-secondary chocode-btn-sm ${className}`}>{busy === p.id ? <><LoaderCircle className="animate-spin" size={14} /> {t(lang, "store.creatingOrder")}</> : <><ShoppingBag size={14} aria-hidden="true" /><span>{p.price_vnd === 0 ? t(lang, "store.getNow") : t(lang, "store.buyNow")}</span></>}</button>;
+    if (p.category === "coiz") return <Link href="/store/coiz" className={`neo-button-secondary hub-btn-sm ${className}`}><span>{t(lang, "store.topUpNow")}</span><ArrowUpRight size={14} aria-hidden="true" /></Link>;
+    if (alreadyBought) return <button type="button" onClick={() => void downloadPurchased(p.id)} disabled={busy === `download:${p.id}`} className={`neo-button hub-btn-sm ${className}`}>{busy === `download:${p.id}` ? <><LoaderCircle className="animate-spin" size={14} /> {t(lang, "store.downloading")}</> : <>{t(lang, "store.download")} <Download size={14} /></>}</button>;
+    return <button type="button" onClick={() => void buy(p)} disabled={!inStock || busy === p.id} className={`neo-button-secondary hub-btn-sm ${className}`}>{busy === p.id ? <><LoaderCircle className="animate-spin" size={14} /> {t(lang, "store.creatingOrder")}</> : <><ShoppingBag size={14} aria-hidden="true" /><span>{p.price_vnd === 0 ? t(lang, "store.getNow") : t(lang, "store.buyNow")}</span></>}</button>;
   }
 
   return (
@@ -402,11 +402,11 @@ export default function StoreCatalog() {
           <nav aria-label={t(lang, "store.pagination")} className="flex flex-col items-center justify-between gap-3 sm:flex-row">
             <p className="text-sm tabular-nums text-muted">{tf(lang, "store.showing", { a: (currentPage - 1) * PAGE_SIZE + 1, b: Math.min(currentPage * PAGE_SIZE, shown.length), n: shown.length })}</p>
             <div className="flex max-w-full flex-wrap items-center justify-center gap-1.5">
-              <button type="button" onClick={() => setPage(Math.max(1, currentPage - 1))} disabled={currentPage <= 1} className="neo-button-secondary chocode-btn-sm"><ChevronLeft size={14} aria-hidden="true" /><span>{t(lang, "store.prevPage")}</span></button>
+              <button type="button" onClick={() => setPage(Math.max(1, currentPage - 1))} disabled={currentPage <= 1} className="neo-button-secondary hub-btn-sm"><ChevronLeft size={14} aria-hidden="true" /><span>{t(lang, "store.prevPage")}</span></button>
               {Array.from({ length: pageCount }, (_, i) => i + 1).map(n => (
                 <button key={n} type="button" onClick={() => setPage(n)} aria-current={currentPage === n ? "page" : undefined} className={`grid size-8 cursor-pointer place-items-center rounded-lg text-xs font-medium tabular-nums outline-none transition-colors ${currentPage === n ? "bg-secondary text-foreground" : "text-muted hover:bg-item-hover hover:text-foreground"}`}>{n}</button>
               ))}
-              <button type="button" onClick={() => setPage(Math.min(pageCount, currentPage + 1))} disabled={currentPage >= pageCount} className="neo-button-secondary chocode-btn-sm"><span>{t(lang, "store.nextPage")}</span><ChevronRight size={14} aria-hidden="true" /></button>
+              <button type="button" onClick={() => setPage(Math.min(pageCount, currentPage + 1))} disabled={currentPage >= pageCount} className="neo-button-secondary hub-btn-sm"><span>{t(lang, "store.nextPage")}</span><ChevronRight size={14} aria-hidden="true" /></button>
             </div>
           </nav>
         )}

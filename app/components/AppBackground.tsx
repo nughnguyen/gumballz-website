@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 
 /**
- * Nền toàn trang kiểu Chocode: 4 lớp cố định nằm dưới nội dung (z-0).
+ * Nền toàn trang: 4 lớp cố định nằm dưới nội dung (z-0).
  * - .app-pattern: lưới chấm mờ, nhạt dần xuống dưới.
  * - .app-glow: 2 quầng sáng xanh dương trôi chậm.
  * - .app-spotlight: lưới đốm xanh chỉ lộ rõ trong vòng tròn 240px quanh chuột

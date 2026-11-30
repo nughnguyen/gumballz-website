@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   reactCompiler: true,
   poweredByHeader: false,
   images: {
-    // Ảnh bìa khoá học (clone từ Chocode) nằm trên Cloudinary.
+    // Ảnh bìa khoá học nằm trên Cloudinary.
     remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com", pathname: "/**" }],
   },
   outputFileTracingIncludes: {

@@ -24,7 +24,7 @@ export default function AssistantPage() {
 
   return (
     <main className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6">
-      <section aria-label={t(lang, "asst.pageLabel")} className="chocode-card flex h-[calc(100dvh-11rem)] min-h-[560px] flex-col overflow-hidden">
+      <section aria-label={t(lang, "asst.pageLabel")} className="hub-card flex h-[calc(100dvh-11rem)] min-h-[560px] flex-col overflow-hidden">
         <header className="flex items-center gap-2 border-b border-[var(--border-strong)] p-3 sm:p-4">
           <button
             type="button"

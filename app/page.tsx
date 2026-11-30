@@ -30,7 +30,7 @@ export default function HomePage() {
         <FeaturedProducts />
       </section>
 
-      <section aria-labelledby="contact-title" className="chocode-card p-5 sm:p-7">
+      <section aria-labelledby="contact-title" className="hub-card p-5 sm:p-7">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 id="contact-title" className="flex items-center gap-2 text-lg font-black uppercase tracking-tight text-[var(--foreground)] sm:text-xl">
@@ -38,7 +38,7 @@ export default function HomePage() {
             </h2>
             <p className="mt-1 text-sm text-[var(--muted)]"><T k="home.contactSub" /></p>
           </div>
-          <Link href="/contact" className="chocode-btn fx-btn text-sm"><T k="home.contactNow" /> <ArrowRight size={16} /></Link>
+          <Link href="/contact" className="hub-btn fx-btn text-sm"><T k="home.contactNow" /> <ArrowRight size={16} /></Link>
         </div>
         <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {contacts.map(({ labelKey, value, valueKey, href, icon: Icon, tone }) => {

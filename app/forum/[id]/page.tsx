@@ -5,7 +5,7 @@ import { T } from "@/app/components/language";
 export default function ForumPostPage() {
   return (
     <main className="mx-auto w-full max-w-7xl space-y-5 px-4 py-5 sm:px-6">
-      <section aria-label="Bài viết chưa có" className="chocode-card flex flex-col items-center p-10 text-center sm:p-14">
+      <section aria-label="Bài viết chưa có" className="hub-card flex flex-col items-center p-10 text-center sm:p-14">
         <span className="grid size-16 place-items-center rounded-2xl bg-[var(--primary-light)] text-[var(--primary)]">
           <MessagesSquare size={30} />
         </span>

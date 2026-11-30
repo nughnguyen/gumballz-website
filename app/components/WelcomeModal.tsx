@@ -6,8 +6,8 @@ import { X } from "lucide-react";
 import { useSession } from "./useSession";
 import { t, useLang } from "./language";
 
-// Modal chào mừng kiểu Chocode: hiện sau ~3 phút duyệt site, 1 lần/phiên,
-// chỉ khi chưa đăng nhập. Nội dung theo đúng mẫu Chocode, đổi tên thương hiệu.
+// Modal chào mừng: hiện sau ~3 phút duyệt site, 1 lần/phiên,
+// chỉ khi chưa đăng nhập. Nội dung theo đúng mẫu gốc, đổi tên thương hiệu.
 export default function WelcomeModal() {
   const { loggedIn } = useSession();
   const lang = useLang();
@@ -45,8 +45,8 @@ export default function WelcomeModal() {
           <li>🔑 <b className="text-[var(--foreground)]">{t(lang, "chrome.welcome.payLabel")}</b> {t(lang, "chrome.welcome.payText")}</li>
         </ul>
         <div className="mt-6 flex flex-col gap-2">
-          <Link href="/store" onClick={dismiss} className="chocode-btn w-full justify-center">{t(lang, "chrome.welcome.explore")}</Link>
-          <Link href="/register" onClick={dismiss} className="chocode-btn-secondary w-full justify-center">{t(lang, "chrome.loginGate.registerAccount")}</Link>
+          <Link href="/store" onClick={dismiss} className="hub-btn w-full justify-center">{t(lang, "chrome.welcome.explore")}</Link>
+          <Link href="/register" onClick={dismiss} className="hub-btn-secondary w-full justify-center">{t(lang, "chrome.loginGate.registerAccount")}</Link>
           <button type="button" onClick={dismiss} className="py-1 text-sm font-bold text-[var(--muted)] transition hover:text-[var(--foreground)]">{t(lang, "chrome.common.dismiss")}</button>
         </div>
       </div>

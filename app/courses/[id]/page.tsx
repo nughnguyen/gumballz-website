@@ -12,10 +12,10 @@ import {
   Paperclip,
   Play,
 } from "lucide-react";
-import { COURSES, type ChocodeCourse } from "../../lib/chocode/course";
+import { COURSES, type CatalogCourse } from "../../lib/catalog/course";
 import { t, tf, useLang } from "../../components/language";
 
-// Thẻ gốc Chocode (/courses/[id], chunk page-ed6e4be452aeb05c):
+// Thẻ gốc (/courses/[id], chunk page-ed6e4be452aeb05c):
 // rounded-2xl bg-surface shadow-card ring-1 ring-card.
 // shadow-card / ring-card chưa có trong globals.css nên dùng token sẵn có:
 // --elevation-card và --color-card-ring.
@@ -24,7 +24,7 @@ const CARD =
 const CHIP_SUCCESS =
   "inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-xs font-medium bg-success-bg text-success";
 
-// Trình phát video gốc Chocode: YouTube -> embed, Loom -> embed,
+// Trình phát video gốc: YouTube -> embed, Loom -> embed,
 // Vimeo -> player, còn lại -> <video controls controlsList="nodownload">.
 function LessonVideo({ videoUrl, title }: { videoUrl: string; title: string }) {
   const yt = videoUrl.match(
@@ -81,14 +81,14 @@ export default function CourseDetailPage({ params }: { params: Promise<{ id: str
   const [done, setDone] = useState<Record<number, boolean>>({});
   // Đọc khoá học từ CMS (admin thêm/sửa ở /admin/content); lỗi/trống thì
   // fallback dữ liệu cứng — nếu không, khoá học mới thêm ở admin sẽ 404 ở đây.
-  const [cmsCourses, setCmsCourses] = useState<ChocodeCourse[] | null>(null);
+  const [cmsCourses, setCmsCourses] = useState<CatalogCourse[] | null>(null);
   useEffect(() => {
     let alive = true;
     void fetch("/api/cms?keys=cms_courses", { cache: "no-store" })
       .then((r) => r.json())
       .then((d) => {
         const list = (d?.settings?.cms_courses as { courses?: unknown } | undefined)?.courses;
-        if (alive && Array.isArray(list) && list.length > 0) setCmsCourses(list as ChocodeCourse[]);
+        if (alive && Array.isArray(list) && list.length > 0) setCmsCourses(list as CatalogCourse[]);
       })
       .catch(() => {});
     return () => { alive = false; };
@@ -156,7 +156,7 @@ export default function CourseDetailPage({ params }: { params: Promise<{ id: str
       <main className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6">
         <div className={`${CARD} mx-auto flex w-full max-w-md flex-col items-center gap-3 p-6 text-center`}>
           <p className="text-sm text-muted">{t(lang, "course.notFound")}</p>
-          <Link href="/courses" className="chocode-btn-secondary">
+          <Link href="/courses" className="hub-btn-secondary">
             {t(lang, "course.backToLibrary")}
           </Link>
         </div>

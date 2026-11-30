@@ -11,7 +11,7 @@ export type { CmsHomeAction } from "@/app/lib/cms";
 export type CmsHomeActions = { title: string; titleEn?: string; actions: CmsHomeAction[] };
 
 // Nội dung cứng hiện tại — chép y nguyên nhãn/link. Màu icon theo vị trí,
-// đo từ SVG gốc trên chocode.com.vn (a.css/b.css + home.html, /tmp/chocode2):
+// đo từ SVG gốc (a.css/b.css + home.html):
 // Tool/Script #22C55E, Website #00D8FF, MMO Tool #F59E0B, Bot #5865F2,
 // Automation #ff4f5e, Khác #3B82F6. Ô icon nền bg-background như gốc.
 export const DEFAULT_HOME_ACTIONS: CmsHomeActions = {
@@ -117,7 +117,7 @@ export default function HomeSearch() {
           </label>
           <button type="submit" className="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-border-strong bg-surface px-4 text-sm font-medium text-foreground outline-none transition-colors hover:bg-button-hover md:h-10">{t(lang, "home.searchBtn")}</button>
         </form>
-        {/* QUIRK CỐ TÌNH SAO CHÉP TỪ CHOCODE (quan sát thật 29/11, đã đăng nhập):
+        {/* QUIRK CỐ TÌNH GIỮ THEO MẪU GỐC (quan sát thật 29/11, đã đăng nhập):
             khối "Bạn cần làm gì hôm nay?" bên họ vẫn hiện dòng mời đăng nhập +
             nút "Đăng nhập" DÙ NGƯỜI DÙNG ĐÃ ĐĂNG NHẬP (lỗi hiển thị bên họ).
             Dòng này hiện CẢ khi chưa đăng nhập (lúc đó là CTA đúng) lẫn khi đã

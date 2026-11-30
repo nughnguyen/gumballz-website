@@ -39,7 +39,7 @@ export default function KeyLookup() {
   }
 
   const label = result?.status === "active" ? t(lang, "chrome.keyLookup.statusActive") : result?.status === "expired" ? t(lang, "chrome.keyLookup.statusExpired") : t(lang, "chrome.keyLookup.statusInactive");
-  return <section className="chocode-card p-5 sm:p-7" aria-labelledby="key-lookup-title">
+  return <section className="hub-card p-5 sm:p-7" aria-labelledby="key-lookup-title">
     <div className="flex items-start gap-3"><span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[var(--primary-light)] text-[var(--primary)]"><KeyRound size={21}/></span><div><p className="text-xs font-black uppercase tracking-[.16em]">KEY STATUS</p><h2 id="key-lookup-title" className="mt-1 text-2xl font-black">{t(lang, "chrome.keyLookup.title")}</h2><p className="mt-1 text-sm text-[var(--muted)]">{t(lang, "chrome.keyLookup.subtitle")}</p></div></div>
     <form onSubmit={lookup} className="mt-5"><label htmlFor="key-lookup-input" className="mb-2 block text-sm font-extrabold">{t(lang, "chrome.keyLookup.keyLabel")}</label><div className="flex flex-col gap-3 sm:flex-row"><input id="key-lookup-input" name="key" autoComplete="off" spellCheck={false} value={key} onChange={event => setKey(event.target.value)} placeholder={t(lang, "chrome.keyLookup.placeholder")} className="neo-field min-w-0 flex-1 font-mono text-sm"/><button type="button" onClick={pasteKey} className="neo-button-secondary shrink-0"><ClipboardPaste size={17}/> {t(lang, "chrome.keyLookup.paste")}</button></div>
       <button type="submit" disabled={busy || !key.trim()} className="neo-button mt-4 w-full sm:w-auto"><Search size={17}/>{busy ? t(lang, "chrome.keyLookup.checking") : t(lang, "chrome.keyLookup.check")}</button>

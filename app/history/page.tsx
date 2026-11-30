@@ -8,7 +8,7 @@ import { fetchCmsSettings } from "@/app/lib/cms";
 import LoginGate from "@/app/components/LoginGate";
 import { useLang, t, tf, type Lang } from "@/app/components/language";
 
-// Trang "Đã mua" kiểu Chocode (/purchases): danh sách sản phẩm đã mua + tab
+// Trang "Đã mua" (/purchases): danh sách sản phẩm đã mua + tab
 // "Tra cứu giao dịch" giữ lại form tra cứu cũ (public, không cần đăng nhập).
 // Dữ liệu đã mua lấy thật từ /api/account/purchases — cùng API và cùng shape
 // Purchase như /account. Không bịa sản phẩm, không đổi API.
@@ -61,7 +61,7 @@ function typeLabel(lang: Lang, type?: string): string {
   return map[type || ""] || t(lang, "history.typeProduct");
 }
 
-// Viên trạng thái kiểu Chocode (StatusBadge gốc): h-6, rounded-lg, px-2,
+// Viên trạng thái (StatusBadge gốc): h-6, rounded-lg, px-2,
 // text-xs font-medium; màu theo map RS của gốc (pending = neutral,
 // success/completed = success, failed = neutral vì gốc không có trạng thái failed).
 function statusPill(lang: Lang, status: string): { label: string; pill: string } {
@@ -89,12 +89,12 @@ function purchaseTitle(purchase: Purchase, lang: Lang) {
   );
 }
 
-// Nút phụ kiểu Chocode (trang gốc): h-10, rounded-xl, border, nền surface.
-const CHOCODE_BUTTON =
+// Nút phụ (trang gốc): h-10, rounded-xl, border, nền surface.
+const HUB_BUTTON =
   "inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-border-strong bg-surface px-4 text-sm font-medium text-foreground outline-none transition-colors hover:bg-button-hover";
 
-// Ô tìm kiếm kiểu Chocode (trang gốc): h-11 (md:h-10), rounded-xl, icon trái.
-const CHOCODE_INPUT =
+// Ô tìm kiếm (trang gốc): h-11 (md:h-10), rounded-xl, icon trái.
+const HUB_INPUT =
   "h-11 w-full rounded-xl border border-border-strong bg-surface pl-10 pr-3 text-base text-foreground outline-none transition-shadow placeholder:text-muted focus:border-[var(--border-focus)] focus:ring-2 focus:ring-[var(--ring-focus)] md:h-10 md:text-sm";
 
 export default function HistoryPage() {
@@ -308,7 +308,7 @@ export default function HistoryPage() {
       <div className="page-in flex flex-col gap-6">
         <h1 className="sr-only">{t(lang, "history.gateTitle")}</h1>
 
-        {/* Tab chuyển giữa danh sách đã mua (kiểu Chocode) và tra cứu giao dịch (cũ). */}
+        {/* Tab chuyển giữa danh sách đã mua và tra cứu giao dịch (cũ). */}
         <div role="tablist" aria-label={t(lang, "history.tabsAria")} className="flex flex-wrap gap-2">
           <button
             type="button"
@@ -353,7 +353,7 @@ export default function HistoryPage() {
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder={t(lang, "history.searchPurchased")}
-                    className={CHOCODE_INPUT}
+                    className={HUB_INPUT}
                   />
                 </label>
                 {/* Skeleton kiểu gốc: 4 dòng, mỗi dòng 2 thanh pulse. */}
@@ -412,14 +412,14 @@ export default function HistoryPage() {
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder={t(lang, "history.searchPurchased")}
-                    className={CHOCODE_INPUT}
+                    className={HUB_INPUT}
                   />
                 </label>
                 <section className="overflow-hidden rounded-2xl bg-surface shadow-[var(--elevation-card)] ring-1 ring-[var(--card-ring)]">
                   {loadError ? (
                     <div className="flex flex-wrap items-center gap-3 p-4 sm:px-5">
                       <p className="min-w-0 flex-1 text-sm text-muted">{t(lang, "history.errLoad")}</p>
-                      <button type="button" onClick={() => window.location.reload()} className={CHOCODE_BUTTON}>
+                      <button type="button" onClick={() => window.location.reload()} className={HUB_BUTTON}>
                         <RefreshCw aria-hidden="true" className="size-4" />
                         {t(lang, "history.retry")}
                       </button>
@@ -432,7 +432,7 @@ export default function HistoryPage() {
                           : t(lang, "history.noPurchases")}
                       </p>
                       {productPurchases.length === 0 && (
-                        <Link href="/store" className={CHOCODE_BUTTON}>
+                        <Link href="/store" className={HUB_BUTTON}>
                           {t(lang, "history.viewProducts")}
                         </Link>
                       )}
@@ -579,7 +579,7 @@ export default function HistoryPage() {
                                 )}
                                 <div className="mt-3 flex flex-wrap gap-2">
                                   {p.status === "success" && p.metadata?.type === "product" && (
-                                    <button type="button" onClick={() => void download(p.id)} className={CHOCODE_BUTTON}>
+                                    <button type="button" onClick={() => void download(p.id)} className={HUB_BUTTON}>
                                       <Download size={15} /> {t(lang, "wallet.downloadProduct")}
                                     </button>
                                   )}
@@ -608,7 +608,7 @@ export default function HistoryPage() {
           </>
         ) : (
           <>
-            {/* Tra cứu giao dịch: logic cũ, chỉ đổi giao diện sang ngôn ngữ thẻ Chocode. */}
+            {/* Tra cứu giao dịch: logic cũ, chỉ đổi giao diện sang ngôn ngữ thẻ chung. */}
             <section className="overflow-hidden rounded-2xl bg-surface shadow-[var(--elevation-card)] ring-1 ring-[var(--card-ring)]">
               <div className="p-4 sm:p-5">
                 <h2 className="text-base font-bold text-foreground">{t(lang, "history.lookupTitle")}</h2>
@@ -627,7 +627,7 @@ export default function HistoryPage() {
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
                       placeholder={t(lang, "history.lookupPh")}
-                      className={`${CHOCODE_INPUT} font-mono`}
+                      className={`${HUB_INPUT} font-mono`}
                     />
                   </label>
                   <button

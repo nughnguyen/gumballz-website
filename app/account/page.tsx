@@ -64,7 +64,7 @@ export default function AccountPage() {
   const [historyBusy, setHistoryBusy] = useState(false);
   const [historyMessage, setHistoryMessage] = useState("");
   const [historyRefreshing, setHistoryRefreshing] = useState(false);
-  // Bố cục ví kiểu Chocode: tab Nạp tiền / Rút tiền / Lịch sử.
+  // Bố cục ví: tab Nạp tiền / Rút tiền / Lịch sử.
   const [walletTab, setWalletTab] = useState<"deposit" | "withdraw" | "history">("deposit");
   const [depositSub, setDepositSub] = useState<"wallet" | "discord" | "minecraft">("wallet");
   const [historyQuery, setHistoryQuery] = useState("");
@@ -354,7 +354,7 @@ export default function AccountPage() {
   const displayMcCode = mcOrder ? (mcPayosQrCode ? (extractPayosQrContent(mcPayosQrCode) ?? mcOrder.orderCode) : mcOrder.orderCode) : "";
 
 
-  // Class thẻ kiểu Chocode gốc: rounded-2xl bg-surface shadow-card ring-1 ring-card
+  // Class thẻ gốc: rounded-2xl bg-surface shadow-card ring-1 ring-card
   // (shadow-card / ring-card chưa có trong globals.css của repo nên dùng token var tương đương).
   const card = "rounded-2xl bg-surface p-6 shadow-[var(--elevation-card)] ring-1 ring-[var(--card-ring)] sm:p-8";
   const cardSm = "rounded-2xl bg-surface p-5 shadow-[var(--elevation-card)] ring-1 ring-[var(--card-ring)]";
@@ -374,7 +374,7 @@ export default function AccountPage() {
     );
   }
 
-  // Login-gate y hệt gốc Chocode /wallet (chỉ đổi tên + link đăng nhập GumballZ).
+  // Login-gate y hệt gốc /wallet (chỉ đổi tên + link đăng nhập GumballZ).
   if (authState === "guest") {
     return (
       <main className="mx-auto w-full max-w-7xl px-4 py-4 sm:px-6 sm:py-6">

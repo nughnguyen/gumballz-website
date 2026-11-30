@@ -153,7 +153,7 @@ export default function AccountMenu({ email, open, onToggle, onClose, onOpenNoti
 
   // Đồng bộ nhãn giao diện với chế độ hiện tại mỗi lần mở menu: theme có thể đã
   // đổi từ nút theme trên Topbar/Sidebar trong lúc menu đóng, nhãn cũ sẽ lệch
-  // (quan sát thật: menu Chocode hiển thị "Giao diện Sáng" đúng chế độ hiện tại).
+  // (quan sát thật: menu hiển thị "Giao diện Sáng" đúng chế độ hiện tại).
   useEffect(() => {
     if (open) setMode(readThemeMode());
   }, [open]);
@@ -164,7 +164,7 @@ export default function AccountMenu({ email, open, onToggle, onClose, onOpenNoti
     applyTheme(m);
   }
 
-  // Gốc Chocode chỉ có Sáng/Tối (toggle 2 nấc). GumballZ giữ thêm chế độ Hệ thống
+  // Gốc chỉ có Sáng/Tối (toggle 2 nấc). GumballZ giữ thêm chế độ Hệ thống
   // nên hàng này xoay vòng Sáng → Tối → Hệ thống, vẫn một hàng như gốc.
   function cycleTheme() {
     pickTheme(themeOrder[(themeOrder.indexOf(mode) + 1) % themeOrder.length]);

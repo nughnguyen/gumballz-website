@@ -3,7 +3,7 @@
 // sidebar, chế độ trang Đã mua, khoá học, tool, tài liệu, liên hệ) đều lưu
 // trong bảng site_settings (key/value) và đọc qua /api/cms.
 // Các giá trị mặc định cho courses/tools/apis lấy từ dữ liệu đã có trong
-// app/lib/chocode/* — KHÔNG nhân đôi dữ liệu. Defaults cho slides/sidebar/
+// app/lib/catalog/* — KHÔNG nhân đôi dữ liệu. Defaults cho slides/sidebar/
 // actions/docs nằm ở file component (nơi render), không nằm ở đây.
 //
 // Ghi chú: file này thay thế bản placeholder Agent 4 tạo tạm (29/11) — bản đó
@@ -11,12 +11,12 @@
 // bằng anon key. Bản chính này theo đúng contract đợt ADMIN CMS: 14 key,
 // fetchCmsSettings chỉ qua /api/cms, lỗi → {}.
 import { getServerSupabase } from "@/app/utils/supabaseServer";
-import { API_PLATFORMS } from "@/app/lib/chocode/apis";
-import type { ApiPlatform } from "@/app/lib/chocode/apis";
-import { COURSES } from "@/app/lib/chocode/course";
-import type { ChocodeCourse } from "@/app/lib/chocode/course";
-import { TOOLS } from "@/app/lib/chocode/tools";
-import type { ChocodeTool } from "@/app/lib/chocode/tools";
+import { API_PLATFORMS } from "@/app/lib/catalog/apis";
+import type { ApiPlatform } from "@/app/lib/catalog/apis";
+import { COURSES } from "@/app/lib/catalog/course";
+import type { CatalogCourse } from "@/app/lib/catalog/course";
+import { TOOLS } from "@/app/lib/catalog/tools";
+import type { CatalogTool } from "@/app/lib/catalog/tools";
 
 // ---------------------------------------------------------------------------
 // Types (contract cố định — các agent khác cũng dùng, đừng đổi tên)
@@ -40,9 +40,9 @@ export type CmsHeroSlide = {
 // ApiPlatform nhưng slug mở (admin có thể thêm nền tảng mới) + cờ ẩn.
 export type CmsApiPlatform = Omit<ApiPlatform, "slug"> & { slug: string; hidden?: boolean; logoUrl?: string };
 
-export type CmsCourse = ChocodeCourse & { hidden?: boolean };
+export type CmsCourse = CatalogCourse & { hidden?: boolean };
 
-export type CmsTool = ChocodeTool & { hidden?: boolean };
+export type CmsTool = CatalogTool & { hidden?: boolean };
 
 export type CmsHomeAction = { label: string; labelEn?: string; href: string; icon: string; hidden?: boolean };
 

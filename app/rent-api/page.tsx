@@ -5,13 +5,13 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, BookOpen, KeyRound, Mail, MessageCircle, Search, UserRound } from "lucide-react";
 import HeroCarousel, { API_SLIDES } from "../components/HeroCarousel";
 import { PlatformLogo } from "../components/PlatformLogo";
-import { API_FAQ, API_PLATFORMS, formatVnd } from "../lib/chocode/apis";
+import { API_FAQ, API_PLATFORMS, formatVnd } from "../lib/catalog/apis";
 import { fetchCmsSettings, type CmsApiPlatform } from "@/app/lib/cms";
 import { t, tf, tOr, useLang } from "../components/language";
 
 const GROUPS = ["Tất cả", "AI Suite", "E-commerce API", "Social API"] as const;
 
-// Thẻ kiểu Chocode gốc: rounded-2xl bg-surface shadow-card ring-1 ring-card.
+// Thẻ gốc: rounded-2xl bg-surface shadow-card ring-1 ring-card.
 // shadow-card / ring-card chưa có trong globals.css nên dùng token var tương đương.
 const CARD = "rounded-2xl bg-surface shadow-[var(--elevation-card)] ring-1 ring-[var(--card-ring)]";
 const CARD_HOVER = "transition-shadow duration-200 hover:shadow-[var(--elevation-card-hover)]";
@@ -157,7 +157,7 @@ export default function RentApiPage() {
       </section>
 
       <section aria-label={t(lang, "rentapi.contactLabel")} className={`overflow-hidden ${CARD}`}>
-        {/* Gốc Chocode: khối này nằm trong footer chung, div trong có border-b
+        {/* Gốc: khối này nằm trong footer chung, div trong có border-b
             ngăn với lưới link footer bên dưới. Trang mình chỉ có khối liên hệ
             nên bỏ border-b để khỏi double-border ở đáy thẻ. */}
         <div className="bg-background/50 p-3.5 sm:p-5">

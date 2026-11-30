@@ -120,7 +120,7 @@ export default function IndividualAccountShop(){
                 {shownItems.length > 0 ? (
                   <div className="stagger mt-4 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                     {shownItems.map((item) => (
-                      <Link key={item.id} href={`/store/acc-game/nguon/${item.slug}`} className="chocode-card group overflow-hidden">
+                      <Link key={item.id} href={`/store/acc-game/nguon/${item.slug}`} className="hub-card group overflow-hidden">
                         <div className="aspect-[16/9] bg-[var(--background)]">
                           {item.cover_image_url ? (
                             <img src={item.cover_image_url} alt={item.title} className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transform-none" />
@@ -148,7 +148,7 @@ export default function IndividualAccountShop(){
                 <h2 className="text-2xl font-black text-[var(--foreground)]">{t(lang, "gameacc.individualOffers")}</h2>
                 <div className="stagger mt-4 flex flex-col gap-3">
                   {offers.map((item) => (
-                    <article key={item.id} className="chocode-card flex flex-col gap-4 p-4 sm:flex-row sm:items-center">
+                    <article key={item.id} className="hub-card flex flex-col gap-4 p-4 sm:flex-row sm:items-center">
                       <div className="aspect-[16/9] w-full shrink-0 overflow-hidden rounded-xl bg-[var(--background)] sm:aspect-[16/10] sm:w-44">
                         {item.banner_image_url ? (
                           <img src={item.banner_image_url} alt={item.title} className="size-full object-cover" />
@@ -163,7 +163,7 @@ export default function IndividualAccountShop(){
                       </div>
                       <div className="flex shrink-0 items-center justify-between gap-3 sm:flex-col sm:items-end sm:justify-center">
                         <b className="text-xl font-black text-[var(--primary)]">{money(item.price_vnd)}</b>
-                        <Link className="chocode-btn-secondary fx-press" href={`/store/acc-game/${item.slug}`}>{t(lang, "gameacc.viewDetail")} <ArrowRight size={15} /></Link>
+                        <Link className="hub-btn-secondary fx-press" href={`/store/acc-game/${item.slug}`}>{t(lang, "gameacc.viewDetail")} <ArrowRight size={15} /></Link>
                       </div>
                     </article>
                   ))}

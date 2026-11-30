@@ -147,7 +147,7 @@ export default function OrdersPage() {
             {loaded ? tf(lang, "orders.count", { n: requests.length }) : t(lang, "orders.loadingList")}
           </p>
         </div>
-        <Link href="/orders/new" className="chocode-btn"><Plus size={17} /> {t(lang, "orders.placeOrder")}</Link>
+        <Link href="/orders/new" className="hub-btn"><Plus size={17} /> {t(lang, "orders.placeOrder")}</Link>
       </div>
 
       <div className="relative mt-5">
@@ -209,7 +209,7 @@ export default function OrdersPage() {
             </p>
           )}
           {requests.length === 0 && (
-            <Link href="/orders/new" className="chocode-btn mx-auto mt-5 w-fit"><Plus size={17} /> {t(lang, "orders.placeNow")}</Link>
+            <Link href="/orders/new" className="hub-btn mx-auto mt-5 w-fit"><Plus size={17} /> {t(lang, "orders.placeNow")}</Link>
           )}
         </section>
       ) : (

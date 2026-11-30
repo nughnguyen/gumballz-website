@@ -5,13 +5,13 @@ import Link from "next/link";
 import { Check, X } from "lucide-react";
 import { readLang, t, useLang, type Lang } from "./language";
 
-// Port 1:1 của SystemAnnouncementModal bên Chocode (chunk 4658, module 34658),
+// Port 1:1 của SystemAnnouncementModal gốc (chunk 4658, module 34658),
 // chỉ đổi thương hiệu sang GumballZ. Ảnh promotion: 3 ảnh mỗi ngôn ngữ
 // (/banners/promo-vi-*.webp, promo-en-*.webp, 768x1024), xoay vòng mỗi lần
 // modal hiện (key GUMBALLZ_promo_idx); ảnh cũ noti_banner.webp làm fallback.
 // Link cộng đồng trỏ /contact (chưa có URL Telegram/Facebook thật của
 // GumballZ) — không bịa link.
-// Hành vi đúng Chocode: hiện sau 1.2s, đóng thì "snooze" 120s rồi hiện lại,
+// Hành vi đúng gốc: hiện sau 1.2s, đóng thì "snooze" 120s rồi hiện lại,
 // tick "Không hiển thị lại" thì ẩn hẳn cho tới khi có thông báo mới.
 const HIDE_KEY = "GUMBALLZ_announcement_hide_forever";
 const SNOOZE_KEY = "GUMBALLZ_announcement_snooze_until";

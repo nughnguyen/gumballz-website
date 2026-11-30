@@ -191,7 +191,7 @@ export default function NewOrderPage() {
   if (submitted) {
     return (
       <main className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6">
-        <section aria-label={t(lang, "orders.createdTitle")} className="chocode-card mx-auto flex max-w-2xl flex-col items-center p-10 text-center sm:p-14">
+        <section aria-label={t(lang, "orders.createdTitle")} className="hub-card mx-auto flex max-w-2xl flex-col items-center p-10 text-center sm:p-14">
           <span className="grid size-16 place-items-center rounded-2xl bg-emerald-100 text-emerald-600">
             <CheckCircle2 size={32} />
           </span>
@@ -234,7 +234,7 @@ export default function NewOrderPage() {
 
       <div className="mt-4 grid items-start gap-5 lg:grid-cols-[1fr_320px]">
         <div className="min-w-0 space-y-5">
-          <section aria-label={t(lang, "orders.progressAria")} className="chocode-card p-5 sm:p-6">
+          <section aria-label={t(lang, "orders.progressAria")} className="hub-card p-5 sm:p-6">
             <ol className="flex items-center">
               {STEPS.map((stepKey, i) => {
                 const label = t(lang, stepKey);
@@ -274,7 +274,7 @@ export default function NewOrderPage() {
           </section>
 
           {step === 1 && (
-            <section aria-label={t(lang, "orders.chooseType")} className="chocode-card p-5 sm:p-6">
+            <section aria-label={t(lang, "orders.chooseType")} className="hub-card p-5 sm:p-6">
               <h2 className="text-base font-black text-[var(--foreground)]">{t(lang, "orders.chooseType")}</h2>
               <div className="mt-4 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label={t(lang, "orders.serviceType")}>
                 {SERVICE_TYPES.map(({ key, labelKey, descKey, icon: Icon }) => {
@@ -341,7 +341,7 @@ export default function NewOrderPage() {
           )}
 
           {step === 2 && (
-            <section aria-label={t(lang, "orders.requestInfo")} className="chocode-card p-5 sm:p-6">
+            <section aria-label={t(lang, "orders.requestInfo")} className="hub-card p-5 sm:p-6">
               <div className="space-y-5">
                 <div>
                   <label htmlFor="order-budget" className="block text-sm font-black text-[var(--foreground)]">
@@ -476,7 +476,7 @@ export default function NewOrderPage() {
           )}
 
           {step === 3 && (
-            <section aria-label={t(lang, "orders.confirmInfo")} className="chocode-card p-5 sm:p-6">
+            <section aria-label={t(lang, "orders.confirmInfo")} className="hub-card p-5 sm:p-6">
               <h2 className="text-base font-black text-[var(--foreground)]">{t(lang, "orders.confirmInfo")}</h2>
               <dl className="mt-4 divide-y divide-[var(--border-strong)]">
                 {[
@@ -521,7 +521,7 @@ export default function NewOrderPage() {
           )}
         </div>
 
-        <aside aria-label={t(lang, "orders.summary")} className="chocode-card sticky top-24 p-5 lg:top-24">
+        <aside aria-label={t(lang, "orders.summary")} className="hub-card sticky top-24 p-5 lg:top-24">
           <h2 className="text-base font-black text-[var(--foreground)]">{t(lang, "orders.summary")}</h2>
           <dl className="mt-4 divide-y divide-[var(--border-strong)]">
             {summaryRows.map((row) => (
@@ -537,7 +537,7 @@ export default function NewOrderPage() {
         </aside>
       </div>
 
-      <section aria-label={t(lang, "orders.contactChannels")} className="chocode-card mt-5 p-5 sm:p-6">
+      <section aria-label={t(lang, "orders.contactChannels")} className="hub-card mt-5 p-5 sm:p-6">
         <p className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[var(--foreground)]">
           <span className="size-2 rounded-full bg-emerald-500" /> {t(lang, "orders.contactChannels")}
         </p>

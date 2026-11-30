@@ -4,7 +4,7 @@
 "use client";
 
 import type { CmsCourse } from "@/app/lib/cms";
-import type { CourseChapter, CourseLesson } from "@/app/lib/chocode/course";
+import type { CourseChapter, CourseLesson } from "@/app/lib/catalog/course";
 
 const field = "neo-field mt-1 w-full";
 const label = "text-sm font-bold";

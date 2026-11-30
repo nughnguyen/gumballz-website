@@ -16,7 +16,7 @@ function cmsContactText(value: unknown, field: "email" | "url"): string | undefi
   return undefined;
 }
 
-// Footer thiết kế riêng của GumballZ — KHÔNG theo bố cục 4 cột của Chocode.
+// Footer thiết kế riêng của GumballZ — KHÔNG theo bố cục 4 cột gốc.
 // Bố cục mới: dải CTA "bầu trời đêm" (tái dùng .night-sky của hero) → hàng thương
 // hiệu + thẻ liên hệ → danh mục link dạng "chips" theo hàng ngang → thanh bản
 // quyền → chữ watermark GUMBALLZ khổ lớn. Toàn bộ link/bản quyền/liên hệ giữ
@@ -77,7 +77,7 @@ export async function Footer(){
   ];
   return <footer className="bg-[var(--background)]">
     <div className="mx-auto max-w-7xl px-5 pt-8 md:px-10">
-      {/* Dải CTA: nền bầu trời đêm của hero, khác hẳn footer phẳng của Chocode. */}
+      {/* Dải CTA: nền bầu trời đêm của hero, khác hẳn footer phẳng gốc. */}
       <div className="night-sky relative overflow-hidden rounded-3xl shadow-[var(--elevation-card)]">
         <div aria-hidden="true" className="dots-bg absolute inset-0 opacity-60" />
         <div aria-hidden="true" className="absolute -right-16 -top-24 size-64 rounded-full border-[var(--border-strong)] opacity-60" />
@@ -89,8 +89,8 @@ export async function Footer(){
             <p className="mt-1.5 text-sm leading-6 text-[var(--muted)]"><T k="chrome.footer.ctaDesc" /></p>
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-3">
-            <Link href="/rent-api" className="chocode-btn"><T k="chrome.footer.rentApiNow" /></Link>
-            <Link href="/orders/new" className="chocode-btn-secondary"><T k="chrome.footer.orderCustom" /></Link>
+            <Link href="/rent-api" className="hub-btn"><T k="chrome.footer.rentApiNow" /></Link>
+            <Link href="/orders/new" className="hub-btn-secondary"><T k="chrome.footer.orderCustom" /></Link>
           </div>
         </div>
       </div>
@@ -108,15 +108,15 @@ export async function Footer(){
             <span className="inline-flex items-center gap-2 rounded-full bg-[var(--primary-light)] px-3 py-1.5 text-xs font-bold text-[var(--primary)]"><T k="chrome.footer.badgeNoCookie" /></span>
           </div>
         </div>
-        <div className="chocode-card p-4 sm:p-5">
+        <div className="hub-card p-4 sm:p-5">
           <h2 className="text-xs font-bold uppercase tracking-[.16em] text-[var(--muted)]"><T k="chrome.footer.contactHeading" /></h2>
           <a href={`mailto:${email}`} className="mt-2 block break-all text-sm font-bold text-[var(--foreground)] hover:text-[var(--primary)]">{email}</a>
           <p className="mt-1.5 text-sm leading-6 text-[var(--muted)]"><T k="chrome.footer.contactDesc" /></p>
-          <Link href="/contact" className="chocode-btn-secondary mt-3"><T k="chrome.footer.contactPage" /></Link>
+          <Link href="/contact" className="hub-btn-secondary mt-3"><T k="chrome.footer.contactPage" /></Link>
         </div>
       </div>
 
-      {/* Danh mục link dạng chips theo hàng ngang — thay cho 3 cột dọc của Chocode. */}
+      {/* Danh mục link dạng chips theo hàng ngang — thay cho 3 cột dọc gốc. */}
       <nav aria-label="Danh mục liên kết" className="space-y-5 border-t border-[var(--border-strong)] py-6">
         {groups.map((g) => (
           <section key={g.titleKey}>

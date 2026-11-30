@@ -22,7 +22,7 @@ export type LoginGateProps = {
 };
 
 /**
- * Màn hình bắt đăng nhập dùng chung, kiểu Chocode: thẻ bo rounded-2xl,
+ * Màn hình bắt đăng nhập dùng chung: thẻ bo rounded-2xl,
  * border mỏng var(--border-strong), nền var(--surface), shadow mềm
  * --elevation-card, art gradient + sao/sao băng, 2 CTA Đăng nhập / Đăng ký.
  * Giữ nguyên ?next= redirect sang /login và /register.
@@ -43,10 +43,10 @@ export default function LoginGate({ icon: Icon, title, description, next, benefi
           <p className="mt-0.5 text-xs leading-5 text-[var(--muted)]">{description}</p>
         </div>
         <div className="flex shrink-0 flex-wrap gap-2">
-          <Link href={loginHref} className="chocode-btn fx-press">
+          <Link href={loginHref} className="hub-btn fx-press">
             <LogIn size={15} /> {t(lang, "chrome.loginGate.login")}
           </Link>
-          <Link href={registerHref} className="chocode-btn-secondary fx-press">
+          <Link href={registerHref} className="hub-btn-secondary fx-press">
             <UserPlus size={15} /> {t(lang, "chrome.loginGate.register")}
           </Link>
         </div>
@@ -86,10 +86,10 @@ export default function LoginGate({ icon: Icon, title, description, next, benefi
             </ul>
           )}
           <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
-            <Link href={loginHref} className="chocode-btn fx-press fx-shine justify-center">
+            <Link href={loginHref} className="hub-btn fx-press fx-shine justify-center">
               <LogIn size={16} /> {t(lang, "chrome.loginGate.loginNow")}
             </Link>
-            <Link href={registerHref} className="chocode-btn-secondary fx-press justify-center">
+            <Link href={registerHref} className="hub-btn-secondary fx-press justify-center">
               <UserPlus size={16} /> {t(lang, "chrome.loginGate.registerAccount")}
             </Link>
           </div>

@@ -14,7 +14,7 @@ import { T } from "@/app/components/language";
 // được chuyển tiếp sang /docs/api giữ nguyên query để không phá link sẵn có.
 // Nguồn dữ liệu: CMS (cms_docs), lỗi/trống → fallback DEFAULT_DOC_SECTIONS.
 // Admin chỉ quản lý MỤC/nhóm — KHÔNG sửa từng endpoint trong 1.268 endpoint
-// (public/data/chocode-endpoints.json không đụng).
+// (public/data/rent-api-endpoints.json không đụng).
 const LEGACY_PARAMS = ["platform", "endpoint", "article"];
 
 const PLATFORM_LINKS = [
@@ -28,7 +28,7 @@ const PLATFORM_LINKS = [
 // app/lib/cms.ts (trang /admin/content dùng cùng giá trị làm điểm xuất phát).
 // Riêng mục API: mô tả lưu phần đầu ("…Taobao, Muse"); trang render chèn
 // " — N endpoint" rồi nối phần cuối ", mẫu code đầy đủ, …" để giữ đúng vị
-// trí số đếm như trước (số đếm đọc từ public/data/chocode-endpoints.json).
+// trí số đếm như trước (số đếm đọc từ public/data/rent-api-endpoints.json).
 export const DEFAULT_DOC_SECTIONS: CmsDocSection[] = CMS_DEFAULTS.cms_docs.sections;
 
 // Đọc CMS (cms_docs); lỗi/trống → fallback dữ liệu cứng. Trang dynamic để
@@ -46,7 +46,7 @@ async function loadSections(): Promise<CmsDocSection[]> {
 
 async function getApiStats(): Promise<{ total: number; counts: Record<string, number> }> {
   try {
-    const raw = await fs.readFile(path.join(process.cwd(), "public", "data", "chocode-endpoints.json"), "utf8");
+    const raw = await fs.readFile(path.join(process.cwd(), "public", "data", "rent-api-endpoints.json"), "utf8");
     const all = JSON.parse(raw) as { platform: string }[];
     const counts: Record<string, number> = {};
     for (const e of all) counts[e.platform] = (counts[e.platform] || 0) + 1;
@@ -71,7 +71,7 @@ function DocSectionCard({
 
   if (section.id === "api") {
     return (
-      <article className="chocode-card flex flex-col p-5 sm:p-6">
+      <article className="hub-card flex flex-col p-5 sm:p-6">
         <span className="grid size-11 place-items-center rounded-xl bg-[#0077B6] text-white shadow-[var(--elevation-card)]">
           <Plug size={20} />
         </span>
@@ -92,7 +92,7 @@ function DocSectionCard({
             </Link>
           ))}
         </div>
-        <Link href={section.href} className="chocode-btn mt-5 justify-center text-sm">
+        <Link href={section.href} className="hub-btn mt-5 justify-center text-sm">
           <T k="docpage.apiOpen" /> <ArrowRight size={16} />
         </Link>
       </article>
@@ -101,7 +101,7 @@ function DocSectionCard({
 
   if (section.id === "mc") {
     return (
-      <article className="chocode-card flex flex-col p-5 sm:p-6">
+      <article className="hub-card flex flex-col p-5 sm:p-6">
         <span className="grid size-11 place-items-center rounded-xl bg-[#059669] text-white shadow-[var(--elevation-card)]">
           <Boxes size={20} />
         </span>
@@ -110,7 +110,7 @@ function DocSectionCard({
         <p className="mt-4 text-xs font-bold leading-5 text-[var(--muted)]">
           <T k="docpage.mcTopics" />
         </p>
-        <Link href={section.href} className="chocode-btn mt-5 justify-center text-sm">
+        <Link href={section.href} className="hub-btn mt-5 justify-center text-sm">
           <T k="docpage.mcOpen" /> <ArrowRight size={16} />
         </Link>
       </article>
@@ -119,7 +119,7 @@ function DocSectionCard({
 
   if (section.id === "roblox") {
     return (
-      <article className="chocode-card flex flex-col p-5 sm:p-6">
+      <article className="hub-card flex flex-col p-5 sm:p-6">
         <span className="grid size-11 place-items-center rounded-xl bg-[#0284c7] text-white shadow-[var(--elevation-card)]">
           <Gamepad2 size={20} />
         </span>
@@ -128,7 +128,7 @@ function DocSectionCard({
         <p className="mt-4 text-xs font-bold leading-5 text-[var(--muted)]">
           Window · Tabs &amp; Sections · UI Elements
         </p>
-        <Link href={section.href} className="chocode-btn mt-5 justify-center text-sm">
+        <Link href={section.href} className="hub-btn mt-5 justify-center text-sm">
           <T k="docpage.robloxOpen" /> <ArrowRight size={16} />
         </Link>
       </article>
@@ -137,13 +137,13 @@ function DocSectionCard({
 
   // Mục do admin thêm (id lạ): thẻ chung — tiêu đề + mô tả + nút mở link.
   return (
-    <article className="chocode-card flex flex-col p-5 sm:p-6">
+    <article className="hub-card flex flex-col p-5 sm:p-6">
       <span className="grid size-11 place-items-center rounded-xl bg-[var(--primary)] text-white shadow-[var(--elevation-card)]">
         <Icon size={20} />
       </span>
       <h2 className="mt-4 text-xl font-black text-[var(--foreground)]">{section.title}</h2>
       <p className="mt-2 flex-1 text-sm leading-6 text-[var(--muted)]">{section.description}</p>
-      <Link href={section.href} className="chocode-btn mt-5 justify-center text-sm">
+      <Link href={section.href} className="hub-btn mt-5 justify-center text-sm">
         <T k="docpage.openPrefix" /> {section.title} <ArrowRight size={16} />
       </Link>
     </article>
@@ -186,7 +186,7 @@ export default async function DocsHubPage({
       </header>
 
       {sections.length === 0 ? (
-        <p className="chocode-card mt-6 p-5 text-sm font-semibold text-[var(--muted)]">
+        <p className="hub-card mt-6 p-5 text-sm font-semibold text-[var(--muted)]">
           <T k="docpage.hubEmpty" />
         </p>
       ) : (

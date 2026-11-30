@@ -8,7 +8,7 @@ import type { StrDict } from "../language";
 // KHÔNG dịch ở đây: nội dung CMS (chữ carousel, mục "Bạn cần làm gì
 // hôm nay?", danh mục sidebar), dữ liệu thật từ Supabase (tên sản
 // phẩm/tài khoản, mô tả sản phẩm), mô tả tool (excerpt/descriptionHtml
-// trong app/lib/chocode/tools.ts), nội dung pháp lý.
+// trong app/lib/catalog/tools.ts), nội dung pháp lý.
 export const homeStoreStrings: StrDict = {
   // ---- Trang chủ: app/page.tsx ----
   "home.strip.from": { vi: "Từ {price}/tháng", en: "From {price}/month" },
