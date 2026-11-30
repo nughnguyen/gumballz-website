@@ -36,6 +36,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [showPaymentOptions, setShowPaymentOptions] = useState(false); const [walletBalance, setWalletBalance] = useState<number | null>(null); const [busy, setBusy] = useState(false); const [notice, setNotice] = useState(""); const [voucherCode, setVoucherCode] = useState("");
   const [purchaseSuccess, setPurchaseSuccess] = useState<null | { transactionId: string; amount: number; category: Product["category"] }>(null);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [tab, setTab] = useState<"desc" | "warranty">("desc");
   const [related, setRelated] = useState<Product[]>([]);
   const [reviewStars, setReviewStars] = useState(5);
@@ -103,7 +104,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
   const openPaymentOptions = useCallback(async (p: Product) => {
     setNotice("");
     if (p.category === "coiz") { router.push("/store/coiz"); return; }
-    if (p.price_vnd === 0) { await checkout(p, "banking"); return; }
+    setAcceptedTerms(false);
     setBusy(true);
     try {
       const { data: sessionData } = await supabase.auth.getSession();
@@ -395,8 +396,10 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
             <p className="mt-3 rounded-xl bg-background p-3 text-sm font-medium text-foreground">{tf(lang, "store.walletBalance", { amount: walletBalance === null ? "—" : currency(walletBalance) })}</p>
             {walletBalance !== null && walletBalance < price && <p className="mt-2 text-sm font-medium text-danger">{tf(lang, "store.walletShort", { amount: money(price - walletBalance, lang) })}</p>}
             {notice && <p role="status" className="mt-3 rounded-xl bg-background p-3 text-sm font-medium text-primary">{notice}</p>}
-            <button type="button" onClick={() => void checkout(product, "wallet")} disabled={busy} className="neo-button mt-5 w-full disabled:cursor-not-allowed disabled:opacity-50">{busy ? <><LoaderCircle size={17} className="animate-spin" /> {t(lang, "store.processing")}</> : t(lang, "store.payWallet")}</button>
-            <button type="button" onClick={() => void checkout(product, "banking")} disabled={busy} className="neo-button-secondary mt-3 w-full">{t(lang, "store.payBank")}</button>
+            <label className="mt-4 flex cursor-pointer items-start gap-2.5 text-sm font-medium text-foreground"><input type="checkbox" checked={acceptedTerms} onChange={e => setAcceptedTerms(e.target.checked)} className="mt-0.5 size-4 shrink-0 accent-[var(--primary)]" />{t(lang, "purchase.agreeTerms")}</label>
+            <p className="mt-2 text-xs font-medium text-muted">{t(lang, "purchase.agreeNote")} <Link href="/terms" target="_blank" className="font-bold text-primary underline">{t(lang, "purchase.termsLink")}</Link>.</p>
+            {product.price_vnd > 0 && <button type="button" onClick={() => void checkout(product, "wallet")} disabled={busy || !acceptedTerms} className="neo-button mt-5 w-full disabled:cursor-not-allowed disabled:opacity-50">{busy ? <><LoaderCircle size={17} className="animate-spin" /> {t(lang, "store.processing")}</> : t(lang, "store.payWallet")}</button>}
+            <button type="button" onClick={() => void checkout(product, "banking")} disabled={busy || !acceptedTerms} className={`neo-button-secondary w-full ${product.price_vnd > 0 ? "mt-3" : "mt-5"}`}>{t(lang, "store.payBank")}</button>
             <button type="button" onClick={() => setShowPaymentOptions(false)} disabled={busy} className="mt-4 w-full text-sm font-medium text-muted underline">{t(lang, "store.later")}</button>
           </section>
         </div>
