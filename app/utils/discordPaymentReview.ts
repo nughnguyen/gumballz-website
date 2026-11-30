@@ -14,9 +14,21 @@ type ReviewNotice = {
    *  NOT say the order is waiting for approval — there is nothing to approve. */
   autoCompleted?: boolean;
   /** Which channel auto-completed the payment (wording only). Defaults to
-   *  the iPhone webhook; PayOS completions pass "payos". */
-  autoCompletedVia?: "iphone" | "payos";
+   *  the iPhone webhook; other gateways pass their own key. */
+  autoCompletedVia?: "iphone" | "payos" | "sepay" | "vnpay" | "momo";
 };
+
+const AUTO_COMPLETED_VIA_LABEL: Record<NonNullable<ReviewNotice["autoCompletedVia"]>, string> = {
+  iphone: "webhook iPhone",
+  payos: "PayOS",
+  sepay: "SePay",
+  vnpay: "VNPay",
+  momo: "MoMo",
+};
+
+/** Vang gold — mau rieng cua thong bao mua acc game (sang trong, khac biet
+ *  mau vang thuong cua thong bao duyet don va mau xanh cua mua hang). */
+const GAME_ACCOUNT_ACCENT = 0xD4AF37;
 
 function cleanCell(value: string, maxLength = 120): string {
   return value.replace(/[\r\n`]/g, " ").replace(/\s+/g, " ").trim().slice(0, maxLength) || "—";
@@ -63,7 +75,7 @@ export function buildDiscordPaymentReviewPayload(notice: ReviewNotice) {
     ...(notice.pingAdmin === false ? [] : [{
       type: 10,
       content: notice.autoCompleted
-        ? `<@${ADMIN_DISCORD_ID}> Đơn đã tự động hoàn tất qua ${notice.autoCompletedVia === "payos" ? "PayOS" : "webhook iPhone"} — không cần duyệt.`
+        ? `<@${ADMIN_DISCORD_ID}> Đơn đã tự động hoàn tất qua ${AUTO_COMPLETED_VIA_LABEL[notice.autoCompletedVia ?? "iphone"]} — không cần duyệt.`
         : `<@${ADMIN_DISCORD_ID}> Có đơn giao dịch đang chờ bạn duyệt.`,
     }]),
     {
@@ -79,7 +91,7 @@ export function buildDiscordPaymentReviewPayload(notice: ReviewNotice) {
         {
           type: 10,
           content: `${notice.autoCompleted
-            ? `Thanh toán đã tự động hoàn tất qua ${notice.autoCompletedVia === "payos" ? "PayOS" : "webhook iPhone"}. Sản phẩm sẽ được giao khi khách kiểm tra giao dịch, ví nạp đã được cộng tiền.`
+            ? `Thanh toán đã tự động hoàn tất qua ${AUTO_COMPLETED_VIA_LABEL[notice.autoCompletedVia ?? "iphone"]}. Sản phẩm sẽ được giao khi khách kiểm tra giao dịch, ví nạp đã được cộng tiền.`
             : notice.status === "pending"
               ? "Có người vừa chuyển khoản. Vào trang admin để xử lý đơn."
               : "Trạng thái giao dịch đã được cập nhật trong trang admin."}${appUrl ? `\n[Mở trang Quản trị](${appUrl}/admin)` : ""}`,
@@ -141,7 +153,9 @@ const GAME_ACCOUNT_TYPE_LABELS: Record<string, string> = {
 };
 
 /** Discord cho admin khi có người vừa mua acc game: mã đơn, loại acc,
- *  mã giao dịch để đối chiếu. Dùng chung webhook review thanh toán. */
+ *  mã giao dịch để đối chiếu. Dùng chung webhook review thanh toán.
+ *  Mẫu RIÊNG sang trọng: viền vàng gold + vương miện, khác hẳn mẫu mua
+ *  sản phẩm thường (xanh lá) và mẫu duyệt đơn (vàng thường). */
 export function buildDiscordGameAccountPurchasePayload(notice: GameAccountPurchaseNotice) {
   const appUrl = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "");
   const bannerUrl = process.env.DISCORD_PAYMENT_REVIEW_BANNER_URL;
@@ -159,18 +173,18 @@ export function buildDiscordGameAccountPurchasePayload(notice: GameAccountPurcha
   const components: Array<Record<string, unknown>> = [
     {
       type: 10,
-      content: `<@${ADMIN_DISCORD_ID}> Có người vừa mua acc game${notice.fulfillment === "manual" ? " — cần bạn chuẩn bị acc để giao." : "."}`,
+      content: `<@${ADMIN_DISCORD_ID}> 👑 Có người vừa mua acc game${notice.fulfillment === "manual" ? " — cần bạn chuẩn bị acc để giao." : "."}`,
     },
     {
       type: 17,
-      accent_color: 0x35c9a5,
+      accent_color: GAME_ACCOUNT_ACCENT,
       components: [
         {
           type: 9,
-          components: [{ type: 10, content: "**GumballZ Hub**" }],
+          components: [{ type: 10, content: "**👑 GumballZ Hub**" }],
           ...(appUrl ? { accessory: { type: 11, media: { url: `${appUrl}/logo.png` }, description: "GumballZ Hub" } } : {}),
         },
-        { type: 10, content: "```\nĐơn mua tài khoản game\n```" },
+        { type: 10, content: "```\n👑 ĐƠN MUA TÀI KHOẢN GAME\n```" },
         {
           type: 10,
           content: notice.fulfillment === "manual"
@@ -184,7 +198,7 @@ export function buildDiscordGameAccountPurchasePayload(notice: GameAccountPurcha
         { type: 10, content: `**Mã giao dịch**\n\`\`\`\n${cleanCell(notice.transactionId, 80)}\n\`\`\`` },
         { type: 14, divider: true, spacing: 1 },
         ...(bannerUrl ? [{ type: 12, items: [{ media: { url: bannerUrl }, description: "GumballZ Hub" }] }] : []),
-        { type: 10, content: `-# GumballZ Hub · Mua acc game · ${time}` },
+        { type: 10, content: `-# 👑 GumballZ Hub · Tài khoản game cao cấp · ${time}` },
       ],
     },
   ];
@@ -210,5 +224,155 @@ export async function notifyGameAccountPurchase(notice: GameAccountPurchaseNotic
     if (!response.ok) console.error("Game account purchase Discord notification failed:", response.status);
   } catch (error) {
     console.error("Game account purchase Discord notification failed:", error);
+  }
+}
+
+export type ProductPurchaseNotice = {
+  userId: string | null;
+  userEmail?: string | null;
+  productTitle: string;
+  /** Loai san pham: key | game_account | external_game_account | product ... */
+  category?: string | null;
+  amount: number;
+  /** Ma don GZ... (transaction.description). */
+  orderCode: string;
+  transactionId: string;
+  /** Vi | Chuyen khoan. */
+  paidVia: string;
+  quantity?: number;
+  timestamp: string;
+};
+
+const PRODUCT_CATEGORY_LABELS: Record<string, string> = {
+  key: "Key",
+  game_account: "Tài khoản game",
+  external_game_account: "Acc ngoài",
+  product: "Sản phẩm",
+  tool: "Công cụ",
+  coiz: "Nạp Coiz",
+};
+
+/** Discord cho admin khi có người vừa mua sản phẩm thành công (trả ví,
+ *  sản phẩm miễn phí). Mẫu chuẩn viền xanh lá — khác mẫu acc game viền
+ *  vàng gold sang trọng. CHỈ GHI LOG, KHÔNG TAG ADMIN (sản phẩm giao tự
+ *  động, admin không cần xử lý gì). Dùng chung webhook review thanh toán. */
+export function buildDiscordProductPurchasePayload(notice: ProductPurchaseNotice) {
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "");
+  const bannerUrl = process.env.DISCORD_PAYMENT_REVIEW_BANNER_URL;
+  const time = displayTime(notice.timestamp);
+  const details = alignedRows([
+    ["Người mua", notice.userEmail || (notice.userId ? `Tài khoản ${notice.userId}` : "Khách")],
+    ["Sản phẩm", notice.productTitle],
+    ["Loại", PRODUCT_CATEGORY_LABELS[notice.category || ""] || notice.category || "Sản phẩm"],
+    ...(notice.quantity && notice.quantity > 1 ? [["Số lượng", String(notice.quantity)] as [string, string]] : []),
+    ["Số tiền", `${Number(notice.amount).toLocaleString("vi-VN")}đ`],
+    ["Thanh toán", notice.paidVia],
+    ["Thời gian", time],
+  ]);
+  const components: Array<Record<string, unknown>> = [
+    {
+      type: 17,
+      accent_color: 0x35c9a5,
+      components: [
+        {
+          type: 9,
+          components: [{ type: 10, content: "**GumballZ Hub**" }],
+          ...(appUrl ? { accessory: { type: 11, media: { url: `${appUrl}/logo.png` }, description: "GumballZ Hub" } } : {}),
+        },
+        { type: 10, content: "```\nĐơn mua hàng thành công\n```" },
+        {
+          type: 10,
+          content: `Khách đã thanh toán thành công và nhận sản phẩm ngay.${appUrl ? `\n[Mở trang Quản trị](${appUrl}/admin/orders)` : ""}`,
+        },
+        { type: 14, divider: true, spacing: 1 },
+        { type: 10, content: `\`\`\`\n${details}\n\`\`\`` },
+        { type: 10, content: `**Mã đơn**\n\`\`\`\n${cleanCell(notice.orderCode, 200)}\n\`\`\`` },
+        { type: 10, content: `**Mã giao dịch**\n\`\`\`\n${cleanCell(notice.transactionId, 80)}\n\`\`\`` },
+        { type: 14, divider: true, spacing: 1 },
+        ...(bannerUrl ? [{ type: 12, items: [{ media: { url: bannerUrl }, description: "GumballZ Hub" }] }] : []),
+        { type: 10, content: `-# GumballZ Hub · Mua hàng thành công · ${time}` },
+      ],
+    },
+  ];
+  return {
+    flags: COMPONENTS_V2_FLAG,
+    components,
+    allowed_mentions: { parse: [] },
+  };
+}
+
+/** Gửi thông báo mua sản phẩm thành công về Discord. Best-effort: không
+ *  bao giờ throw, không được làm hỏng luồng mua hàng. */
+export async function notifyProductPurchase(notice: ProductPurchaseNotice): Promise<void> {
+  const discordWebhookUrl = process.env.DISCORD_PAYMENT_REVIEW_WEBHOOK_URL;
+  if (!discordWebhookUrl) return;
+  try {
+    const response = await fetch(discordWebhookUrlWithComponents(discordWebhookUrl), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(buildDiscordProductPurchasePayload(notice)),
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) console.error("Product purchase Discord notification failed:", response.status);
+  } catch (error) {
+    console.error("Product purchase Discord notification failed:", error);
+  }
+}
+
+export type AutoCompletedTransactionNotice = {
+  userId: string | null;
+  amount: number;
+  orderCode: string;
+  transactionId: string;
+  metadata: Record<string, unknown>;
+  /** Cong thanh toan vua xac nhan: SePay | VNPay | MoMo. */
+  via: "sepay" | "vnpay" | "momo";
+};
+
+/** Discord cho don chuyen khoan vua duoc SePay/VNPay/MoMo xac nhan thanh
+ *  cong — giong webhook iPhone: don mua acc game gui mau vang gold sang
+ *  trong rieng, don khac gui mau duyet don tu dong hoan tat. Chi goi SAU
+ *  khi UPDATE da doi status pending -> success (coi nhu dedupe, tranh
+ *  thong bao trung khi webhook gui lap). Best-effort, khong bao gio throw. */
+export async function notifyAutoCompletedTransaction(notice: AutoCompletedTransactionNotice): Promise<void> {
+  const discordWebhookUrl = process.env.DISCORD_PAYMENT_REVIEW_WEBHOOK_URL;
+  if (!discordWebhookUrl) return;
+  try {
+    if (notice.metadata?.type === "game_account_offer_purchase") {
+      await notifyGameAccountPurchase({
+        userId: notice.userId,
+        amount: notice.amount,
+        orderCode: notice.orderCode,
+        transactionId: notice.transactionId,
+        offerTitle: typeof notice.metadata?.offer_title === "string" ? notice.metadata.offer_title : "Tài khoản game",
+        offerType: typeof notice.metadata?.offer_type === "string" ? notice.metadata.offer_type : "individual",
+        quantity: typeof notice.metadata?.quantity === "number" ? notice.metadata.quantity : 1,
+        packCode: typeof notice.metadata?.pack_code === "string" ? notice.metadata.pack_code : null,
+        paidVia: "Chuyển khoản",
+        fulfillment: notice.metadata?.fulfillment === "manual" ? "manual" : "auto",
+        timestamp: new Date().toISOString(),
+      });
+      return;
+    }
+    const response = await fetch(discordWebhookUrlWithComponents(discordWebhookUrl), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(
+        buildDiscordPaymentReviewPayload({
+          userId: notice.userId,
+          amount: notice.amount,
+          orderCode: notice.orderCode,
+          transactionId: notice.transactionId,
+          status: "approved",
+          autoCompleted: true,
+          autoCompletedVia: notice.via,
+          timestamp: new Date().toISOString(),
+        }),
+      ),
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) console.error(`${notice.via} webhook Discord notification failed:`, response.status);
+  } catch (error) {
+    console.error(`${notice.via} webhook Discord notification failed:`, error);
   }
 }

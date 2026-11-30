@@ -1,3 +1,4 @@
+import { notifyProductPurchase } from "@/app/utils/discordPaymentReview";
 import { NextResponse } from "next/server";
 import { serverSupabase } from "@/app/utils/supabaseServer";
 import { getAuthenticatedUser } from "@/app/utils/adminAuth";
@@ -37,5 +38,17 @@ export async function POST(request: Request) {
   if (!purchase?.purchase_transaction_id) {
     return NextResponse.json({ success: false, error: "Không thể hoàn tất thanh toán bằng ví." }, { status: 503 });
   }
+  const { data: tx } = await serverSupabase.from("transactions").select("description,amount").eq("id", purchase.purchase_transaction_id).maybeSingle();
+  await notifyProductPurchase({
+    userId: user.id,
+    userEmail: typeof user.email === "string" ? user.email : null,
+    productTitle: `Key ${category === "mod" ? "Mod" : "Roblox"} ${durationDays} ngày`,
+    category: "key",
+    amount: Number(tx?.amount) || 0,
+    orderCode: typeof tx?.description === "string" ? tx.description : "",
+    transactionId: purchase.purchase_transaction_id,
+    paidVia: "Ví",
+    timestamp: new Date().toISOString(),
+  });
   return NextResponse.json({ success: true, id: purchase.purchase_transaction_id });
 }

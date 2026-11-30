@@ -1,3 +1,4 @@
+import { notifyAutoCompletedTransaction } from "@/app/utils/discordPaymentReview";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { serverSupabase } from "@/app/utils/supabaseServer";
@@ -50,19 +51,29 @@ export async function POST(request: Request) {
     const token = match[1];
     const { data: transaction, error } = await serverSupabase
       .from("transactions")
-      .select("id,amount,metadata,created_at")
+      .select("id,user_id,description,amount,metadata,created_at")
       .eq("status", "pending")
       .ilike("description", `%${token}%`)
       .maybeSingle();
     if (error) return NextResponse.json({ message: "Transaction lookup failed", status: 1 }, { status: 500 });
     if (transaction && Number(transaction.amount) === amount) {
       const tooLate = Date.now() - new Date(transaction.created_at).getTime() > 10 * 60 * 1000;
-      const { error: updateError } = await serverSupabase.from("transactions").update({
+      const { data: flipped, error: updateError } = await serverSupabase.from("transactions").update({
         status: tooLate ? "late_payment" : "success",
         transaction_id: transId,
         metadata: { ...(transaction.metadata as Record<string, unknown>), bank_desc: description, source: "momo" },
-      }).eq("id", transaction.id).eq("status", "pending");
+      }).eq("id", transaction.id).eq("status", "pending").select("id").maybeSingle();
       if (updateError) return NextResponse.json({ message: "Transaction update failed", status: 1 }, { status: 500 });
+      if (flipped && !tooLate) {
+        await notifyAutoCompletedTransaction({
+          userId: typeof transaction.user_id === "string" ? transaction.user_id : null,
+          amount,
+          orderCode: typeof transaction.description === "string" ? transaction.description : token,
+          transactionId: transId,
+          metadata: (transaction.metadata || {}) as Record<string, unknown>,
+          via: "momo",
+        });
+      }
     }
 
     return NextResponse.json({ message: "Received", status: 0 });

@@ -1,3 +1,4 @@
+import { notifyAutoCompletedTransaction } from '@/app/utils/discordPaymentReview';
 import { NextResponse } from 'next/server';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { serverSupabase as supabase } from '@/app/utils/supabaseServer';
@@ -40,7 +41,7 @@ export async function GET(request: Request) {
         if (token) {
             const { data: pendingTxn } = await supabase
                 .from('transactions')
-                .select('id, metadata, amount')
+                .select('id, user_id, description, metadata, amount')
                 .eq('status', 'pending')
                 .ilike('description', `%${token}%`)
                 .maybeSingle();
@@ -49,12 +50,23 @@ export async function GET(request: Request) {
                 if ((pendingTxn.metadata as { type?: unknown })?.type === 'wallet_topup' && Number(pendingTxn.amount) !== amount) {
                     return NextResponse.json({ RspCode: '04', Message: 'Invalid amount' });
                 }
-                await supabase.from('transactions').update({
+                const { data: flipped, error: updateError } = await supabase.from('transactions').update({
                     status: 'success',
                     transaction_id: bankTranNo || txnRef,
                     amount: amount,
                     metadata: { ...(pendingTxn.metadata as object), bank_desc: description, source: 'vnpay' }
-                }).eq('id', pendingTxn.id);
+                }).eq('id', pendingTxn.id).eq('status', 'pending').select('id').maybeSingle();
+                if (updateError) console.error('VNPay transaction update failed:', updateError);
+                if (flipped) {
+                    await notifyAutoCompletedTransaction({
+                        userId: typeof pendingTxn.user_id === 'string' ? pendingTxn.user_id : null,
+                        amount,
+                        orderCode: typeof pendingTxn.description === 'string' ? pendingTxn.description : token,
+                        transactionId: bankTranNo || txnRef,
+                        metadata: (pendingTxn.metadata || {}) as Record<string, unknown>,
+                        via: 'vnpay',
+                    });
+                }
             } else {
                  const { data: existing } = await supabase
                     .from('transactions')
