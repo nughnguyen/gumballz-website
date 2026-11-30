@@ -38,7 +38,6 @@ const TITLES: Record<string, string> = {
   "/tools": "Thư viện Tool",
   "/rent-api": "Thuê API",
   "/docs": "Tài liệu",
-  "/docs/api": "Tài liệu API",
   "/docs/mc": "Tài liệu Minecraft",
   "/docs/roblox": "Tài liệu Roblox",
   "/roblox": "Roblox",

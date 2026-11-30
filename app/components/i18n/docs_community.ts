@@ -11,7 +11,7 @@ export const docsCommunityStrings: StrDict = {
   // ---- Tài liệu: hub + playground API + Minecraft + Roblox ----
   "docpage.hubBadge": { vi: "Trung tâm tài liệu", en: "Docs center" },
   "docpage.hubTitle": { vi: "Tài liệu", en: "Documentation" },
-  "docpage.hubIntro": { vi: "Tài liệu API, hướng dẫn mod Minecraft và thư viện Roblox của GumballZ Hub — chọn một mục bên dưới để xem.", en: "API docs, Minecraft mod guides, and the Roblox library from GumballZ Hub — pick a section below to read." },
+  "docpage.hubIntro": { vi: "Hướng dẫn mod Minecraft và thư viện Roblox của GumballZ Hub — chọn một mục bên dưới để xem.", en: "Minecraft mod guides and the Roblox library from GumballZ Hub — pick a section below to read." },
   "docpage.hubEmpty": { vi: "Chưa có mục tài liệu nào. Vui lòng quay lại sau.", en: "No doc sections yet. Please check back later." },
   "docpage.hubHelpPrefix": { vi: "Cần hỗ trợ thêm? Liên hệ qua", en: "Need more help? Contact us via the" },
   "docpage.hubHelpLink": { vi: "trang liên hệ", en: "contact page" },

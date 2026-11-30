@@ -176,7 +176,7 @@ export default function SidebarEditor({ value, onChange }: { value: CmsSidebar; 
                       </label>
                       <label className={labelCls}>
                         Link
-                        <input value={child.href} onChange={(e) => patchChild(gi, ii, ci, { href: e.target.value })} placeholder="/docs/api" className={field} />
+                        <input value={child.href} onChange={(e) => patchChild(gi, ii, ci, { href: e.target.value })} placeholder="/docs" className={field} />
                       </label>
                       <span className="flex items-center gap-2">
                         <button

@@ -61,11 +61,6 @@ export const DEFAULT_SIDEBAR: CmsSidebarGroup[] = [
         href: "/docs",
         icon: "book-open",
         children: [
-          { label: "Tài liệu API", labelEn: "API Docs", href: "/docs/api" },
-          { label: "TikTok API", href: "/docs/api?platform=tiktok" },
-          { label: "ChatGPT API", href: "/docs/api?platform=chatgpt" },
-          { label: "Gemini API", href: "/docs/api?platform=gemini" },
-          { label: "Shopee API", href: "/docs/api?platform=shopee" },
           { label: "Tài liệu Minecraft", labelEn: "Minecraft Docs", href: "/docs/mc" },
           { label: "Tài liệu Roblox", labelEn: "Roblox Docs", href: "/docs/roblox" },
         ],
