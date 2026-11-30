@@ -64,13 +64,14 @@ export async function POST(request: Request) {
         metadata: { ...(transaction.metadata as Record<string, unknown>), bank_desc: description, source: "momo" },
       }).eq("id", transaction.id).eq("status", "pending").select("id").maybeSingle();
       if (updateError) return NextResponse.json({ message: "Transaction update failed", status: 1 }, { status: 500 });
-      if (flipped && !tooLate) {
+      if (flipped) {
         await notifyAutoCompletedTransaction({
           userId: typeof transaction.user_id === "string" ? transaction.user_id : null,
           amount,
           orderCode: typeof transaction.description === "string" ? transaction.description : token,
           transactionId: transId,
           metadata: (transaction.metadata || {}) as Record<string, unknown>,
+          status: tooLate ? "late_payment" : "success",
           via: "momo",
         });
       }

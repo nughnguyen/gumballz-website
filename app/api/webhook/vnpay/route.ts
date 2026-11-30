@@ -64,6 +64,7 @@ export async function GET(request: Request) {
                         orderCode: typeof pendingTxn.description === 'string' ? pendingTxn.description : token,
                         transactionId: bankTranNo || txnRef,
                         metadata: (pendingTxn.metadata || {}) as Record<string, unknown>,
+                        status: 'success',
                         via: 'vnpay',
                     });
                 }

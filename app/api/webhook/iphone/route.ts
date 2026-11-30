@@ -101,11 +101,30 @@ const store: IphoneStore = {
 
 /** Discord notification for an auto-completed payment. Best-effort: a
  *  failure here must never fail the webhook itself. Đơn mua acc game gửi
- *  thông báo riêng (mã đơn, loại acc, mã giao dịch) thay cho mẫu chung. */
+ *  thông báo riêng (mã đơn, loại acc, mã giao dịch) thay cho mẫu chung.
+ *  Đơn đến muộn (late_payment) CẦN ADMIN KIỂM TRA nên tag admin + embed
+ *  vàng gold sang trọng; đơn hoàn tất đúng hạn chỉ ghi log (không tag). */
 async function notifyAutoCompleted(notice: AutoCompletedNotice): Promise<void> {
     const discordWebhookUrl = process.env.DISCORD_PAYMENT_REVIEW_WEBHOOK_URL;
     if (!discordWebhookUrl) return;
     try {
+        if (notice.status === 'late_payment') {
+            const response = await fetch(discordWebhookUrlWithComponents(discordWebhookUrl), {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(buildDiscordPaymentReviewPayload({
+                    userId: notice.userId,
+                    amount: notice.amount,
+                    orderCode: notice.orderCode,
+                    transactionId: notice.transactionId,
+                    status: 'late',
+                    timestamp: new Date().toISOString(),
+                })),
+                signal: AbortSignal.timeout(5000),
+            });
+            if (!response.ok) console.error('iPhone webhook Discord notification failed:', response.status);
+            return;
+        }
         if (notice.metadata?.type === 'game_account_offer_purchase') {
             await notifyGameAccountPurchase({
                 userId: notice.userId,
@@ -132,6 +151,7 @@ async function notifyAutoCompleted(notice: AutoCompletedNotice): Promise<void> {
                 transactionId: notice.transactionId,
                 status: 'approved',
                 autoCompleted: true,
+                pingAdmin: false,
                 timestamp: new Date().toISOString(),
             })),
             signal: AbortSignal.timeout(5000),

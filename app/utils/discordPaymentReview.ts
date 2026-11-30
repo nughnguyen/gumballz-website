@@ -7,7 +7,7 @@ type ReviewNotice = {
   amount: number;
   orderCode: string;
   transactionId: string;
-  status: "pending" | "approved" | "rejected";
+  status: "pending" | "approved" | "rejected" | "late";
   timestamp: string;
   pingAdmin?: boolean;
   /** Set for payments auto-completed by the iPhone webhook: the message must
@@ -26,9 +26,10 @@ const AUTO_COMPLETED_VIA_LABEL: Record<NonNullable<ReviewNotice["autoCompletedVi
   momo: "MoMo",
 };
 
-/** Vang gold — mau rieng cua thong bao mua acc game (sang trong, khac biet
- *  mau vang thuong cua thong bao duyet don va mau xanh cua mua hang). */
-const GAME_ACCOUNT_ACCENT = 0xD4AF37;
+/** Vang gold — mau sang trong cho moi thong bao CAN ADMIN XU LY (mua acc
+ *  game, don cho duyet, giao dich den muon). Khac mau vang thuong cua duyet
+ *  don (0xfacd33) va mau xanh la cua mua hang thanh cong (0x35c9a5). */
+const GOLD_ACCENT = 0xD4AF37;
 
 function cleanCell(value: string, maxLength = 120): string {
   return value.replace(/[\r\n`]/g, " ").replace(/\s+/g, " ").trim().slice(0, maxLength) || "—";
@@ -56,7 +57,8 @@ export function buildDiscordPaymentReviewPayload(notice: ReviewNotice) {
   const bannerUrl = process.env.DISCORD_PAYMENT_REVIEW_BANNER_URL;
   const time = displayTime(notice.timestamp);
   const states = {
-    pending: { title: "Đơn giao dịch đang chờ duyệt", footer: "Chờ duyệt", color: CONTAINER_ACCENT },
+    pending: { title: "👑 Đơn giao dịch đang chờ duyệt", footer: "Chờ duyệt", color: GOLD_ACCENT },
+    late: { title: "👑 Giao dịch đến muộn — cần kiểm tra", footer: "Đến muộn", color: GOLD_ACCENT },
     approved: {
       title: notice.autoCompleted ? "Đơn giao dịch đã tự động hoàn tất" : "Đơn giao dịch đã được duyệt",
       footer: notice.autoCompleted ? "Tự động hoàn tất" : "Đã duyệt",
@@ -76,7 +78,9 @@ export function buildDiscordPaymentReviewPayload(notice: ReviewNotice) {
       type: 10,
       content: notice.autoCompleted
         ? `<@${ADMIN_DISCORD_ID}> Đơn đã tự động hoàn tất qua ${AUTO_COMPLETED_VIA_LABEL[notice.autoCompletedVia ?? "iphone"]} — không cần duyệt.`
-        : `<@${ADMIN_DISCORD_ID}> Có đơn giao dịch đang chờ bạn duyệt.`,
+        : notice.status === "late"
+          ? `<@${ADMIN_DISCORD_ID}> Có giao dịch đến muộn cần bạn kiểm tra.`
+          : `<@${ADMIN_DISCORD_ID}> Có đơn giao dịch đang chờ bạn duyệt.`,
     }]),
     {
       type: 17,
@@ -92,7 +96,9 @@ export function buildDiscordPaymentReviewPayload(notice: ReviewNotice) {
           type: 10,
           content: `${notice.autoCompleted
             ? `Thanh toán đã tự động hoàn tất qua ${AUTO_COMPLETED_VIA_LABEL[notice.autoCompletedVia ?? "iphone"]}. Sản phẩm sẽ được giao khi khách kiểm tra giao dịch, ví nạp đã được cộng tiền.`
-            : notice.status === "pending"
+            : notice.status === "late"
+              ? "Tiền đã đến nhưng quá 10 phút so với lúc tạo đơn. Vào trang admin để kiểm tra và xử lý đơn."
+              : notice.status === "pending"
               ? "Có người vừa chuyển khoản. Vào trang admin để xử lý đơn."
               : "Trạng thái giao dịch đã được cập nhật trong trang admin."}${appUrl ? `\n[Mở trang Quản trị](${appUrl}/admin)` : ""}`,
         },
@@ -177,7 +183,7 @@ export function buildDiscordGameAccountPurchasePayload(notice: GameAccountPurcha
     },
     {
       type: 17,
-      accent_color: GAME_ACCOUNT_ACCENT,
+      accent_color: GOLD_ACCENT,
       components: [
         {
           type: 9,
@@ -325,19 +331,41 @@ export type AutoCompletedTransactionNotice = {
   orderCode: string;
   transactionId: string;
   metadata: Record<string, unknown>;
+  /** Trang thai vua flip: success (hoan tat) hay late_payment (den muon, can admin kiem tra). */
+  status: "success" | "late_payment";
   /** Cong thanh toan vua xac nhan: SePay | VNPay | MoMo. */
   via: "sepay" | "vnpay" | "momo";
 };
 
-/** Discord cho don chuyen khoan vua duoc SePay/VNPay/MoMo xac nhan thanh
- *  cong — giong webhook iPhone: don mua acc game gui mau vang gold sang
- *  trong rieng, don khac gui mau duyet don tu dong hoan tat. Chi goi SAU
- *  khi UPDATE da doi status pending -> success (coi nhu dedupe, tranh
- *  thong bao trung khi webhook gui lap). Best-effort, khong bao gio throw. */
+/** Discord cho don chuyen khoan vua duoc SePay/VNPay/MoMo xac nhan — giong webhook iPhone:
+ *  don den muon (late_payment) CAN ADMIN KIEM TRA nen tag admin + embed vang gold
+ *  sang trong; don hoan tat dung han chi ghi log (khong tag); don mua acc game
+ *  gui mau vang gold rieng. Chi goi SAU khi UPDATE da doi status pending ->
+ *  success/late_payment (coi nhu dedupe, tranh thong bao trung khi webhook gui
+ *  lap). Best-effort, khong bao gio throw. */
 export async function notifyAutoCompletedTransaction(notice: AutoCompletedTransactionNotice): Promise<void> {
   const discordWebhookUrl = process.env.DISCORD_PAYMENT_REVIEW_WEBHOOK_URL;
   if (!discordWebhookUrl) return;
   try {
+    if (notice.status === "late_payment") {
+      const response = await fetch(discordWebhookUrlWithComponents(discordWebhookUrl), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(
+          buildDiscordPaymentReviewPayload({
+            userId: notice.userId,
+            amount: notice.amount,
+            orderCode: notice.orderCode,
+            transactionId: notice.transactionId,
+            status: "late",
+            timestamp: new Date().toISOString(),
+          }),
+        ),
+        signal: AbortSignal.timeout(5000),
+      });
+      if (!response.ok) console.error(`${notice.via} webhook Discord notification failed:`, response.status);
+      return;
+    }
     if (notice.metadata?.type === "game_account_offer_purchase") {
       await notifyGameAccountPurchase({
         userId: notice.userId,
@@ -366,6 +394,7 @@ export async function notifyAutoCompletedTransaction(notice: AutoCompletedTransa
           status: "approved",
           autoCompleted: true,
           autoCompletedVia: notice.via,
+          pingAdmin: false,
           timestamp: new Date().toISOString(),
         }),
       ),

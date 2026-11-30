@@ -34,6 +34,7 @@ export async function notifyPayosCompleted(notice: PayosCompletedNotice): Promis
           status: "approved",
           autoCompleted: true,
           autoCompletedVia: "payos",
+          pingAdmin: false,
           timestamp: new Date().toISOString(),
         }),
       ),
