@@ -1,6 +1,6 @@
 // Editor quản lý mục tài liệu cho /admin/content — controlled component.
 // Chỉ quản lý MỤC/nhóm trên trang hub /docs, KHÔNG sửa từng endpoint trong
-// 1.268 endpoint (public/data/chocode-endpoints.json không đụng).
+// 1.268 endpoint (public/data/rent-api-endpoints.json không đụng).
 // Lưu ý: id "api" / "mc" / "roblox" giữ giao diện thẻ riêng của từng mục;
 // id khác hiện thẻ chung (tiêu đề + mô tả + nút mở link).
 "use client";

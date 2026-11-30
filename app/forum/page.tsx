@@ -23,7 +23,7 @@ export default function ForumPage() {
     <main className="mx-auto w-full max-w-7xl space-y-5 px-4 py-5 sm:px-6">
       <HeroCarousel slides={FORUM_SLIDES} label={t(lang, "forum.heroLabel")} />
 
-      <section aria-label={t(lang, "forum.searchLabel")} className="chocode-card p-4 sm:p-5">
+      <section aria-label={t(lang, "forum.searchLabel")} className="hub-card p-4 sm:p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <label className="relative flex-1">
             <span className="sr-only">{t(lang, "forum.searchLabel")}</span>
@@ -64,7 +64,7 @@ export default function ForumPage() {
         <p className="mt-4 text-xs font-semibold text-[var(--muted)]">{t(lang, "forum.stats")}</p>
       </section>
 
-      <section aria-label={t(lang, "forum.online")} className="chocode-card flex items-center gap-3 p-4 sm:p-5">
+      <section aria-label={t(lang, "forum.online")} className="hub-card flex items-center gap-3 p-4 sm:p-5">
         <span className="relative flex size-3 shrink-0">
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
           <span className="relative inline-flex size-3 rounded-full bg-emerald-500" />
@@ -74,7 +74,7 @@ export default function ForumPage() {
         <p className="text-sm text-[var(--muted)]">{t(lang, "forum.noOnline")}</p>
       </section>
 
-      <section aria-label={t(lang, "forum.postListLabel")} className="chocode-card flex flex-col items-center p-10 text-center sm:p-14">
+      <section aria-label={t(lang, "forum.postListLabel")} className="hub-card flex flex-col items-center p-10 text-center sm:p-14">
         <span className="grid size-16 place-items-center rounded-2xl bg-[var(--primary-light)] text-[var(--primary)]">
           <MessagesSquare size={30} />
         </span>

@@ -8,11 +8,11 @@ import { t, tf, useLang } from "./language";
 import { ArrowRight, Bell, BookOpen, Check, Headphones, Mail, MessageSquare, PenLine, ShieldCheck, ShoppingBag, Trophy, Zap, Clock } from "lucide-react";
 
 /* ------------------------------------------------------------------ */
-/* Cấu trúc theo đúng hero thật của chocode.com.vn (.hs / .hx / .hz):  */
+/* Cấu trúc theo đúng hero thật (.hs / .hx / .hz):  */
 /* 3 slide xếp chồng (grid-area 1/1), fade + scale, tự xoay 6.5s,     */
 /* cột phải (.hx-art / .hz-feed) chỉ hiện từ breakpoint 1024px.       */
-/* Tiêu đề trang chủ lấy đúng tiêu đề thật của Chocode, chỉ đổi tên    */
-/* thương hiệu ChoCode → GumballZ (theo ý user 29/11: giống 100%,     */
+/* Tiêu đề trang chủ lấy đúng tiêu đề thật, chỉ đổi tên    */
+/* thương hiệu gốc → GumballZ (theo ý user 29/11: giống 100%,     */
 /* khác mỗi cái tên). Mô tả/nút bấm vẫn là nội dung GumballZ thật.    */
 /* ------------------------------------------------------------------ */
 

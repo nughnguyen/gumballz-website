@@ -36,13 +36,13 @@ function GameAccountCard({ section }: { section: CmsGameAccountSection }) {
       section.icon ?? ""
     ] ?? Gamepad2;
   return (
-    <article className="chocode-card flex flex-col p-5 sm:p-6">
+    <article className="hub-card flex flex-col p-5 sm:p-6">
       <span className="grid size-11 place-items-center rounded-xl bg-[var(--primary)] text-white shadow-[var(--elevation-card)]">
         <Icon size={20} />
       </span>
       <h2 className="mt-4 text-xl font-black text-[var(--foreground)]">{section.title}</h2>
       <p className="mt-2 flex-1 text-sm leading-6 text-[var(--muted)]">{section.description}</p>
-      <Link href={section.href} className="chocode-btn mt-5 justify-center text-sm">
+      <Link href={section.href} className="hub-btn mt-5 justify-center text-sm">
         <T k="gameacc.openSection" v={{ title: section.title }} /> <ArrowRight size={16} />
       </Link>
     </article>
@@ -62,7 +62,7 @@ export default async function GameAccountsHubPage() {
       </header>
 
       {sections.length === 0 ? (
-        <p className="chocode-card mt-6 p-5 text-sm font-semibold text-[var(--muted)]">
+        <p className="hub-card mt-6 p-5 text-sm font-semibold text-[var(--muted)]">
           <T k="gameacc.hubEmpty" />
         </p>
       ) : (

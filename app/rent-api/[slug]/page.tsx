@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, BookOpen, Check, ChevronRight, CircleCheck, Clock, KeyRound, ShoppingBag, Sparkles, Video, Zap } from "lucide-react";
-import { API_PLATFORMS, formatVnd, type ApiPlatform } from "../../lib/chocode/apis";
+import { API_PLATFORMS, formatVnd, type ApiPlatform } from "../../lib/catalog/apis";
 import { fetchCmsSettings, type CmsApiPlatform } from "@/app/lib/cms";
 import { PlatformLogo } from "../../components/PlatformLogo";
 import { useSession } from "../../components/useSession";
@@ -11,14 +11,14 @@ import { t, tf, tOr, useLang } from "../../components/language";
 
 type Endpoint = { id: string; title: string; method: string; url: string; platform: string; category: string; description: string; baseUrl: string };
 
-// Thẻ kiểu Chocode gốc: rounded-2xl bg-surface shadow-card ring-1 ring-card.
+// Thẻ gốc: rounded-2xl bg-surface shadow-card ring-1 ring-card.
 // shadow-card / ring-card chưa có trong globals.css nên dùng token var tương đương.
 const CARD = "rounded-2xl bg-surface p-5 shadow-[var(--elevation-card)] ring-1 ring-[var(--card-ring)] sm:p-6";
 const CARD_PLAIN = "rounded-2xl bg-surface shadow-[var(--elevation-card)] ring-1 ring-[var(--card-ring)]";
 
 const MONTHS = [1, 3, 6, 12] as const;
 
-// Màu accent theo từng nền tảng — theo trang chi tiết gốc của Chocode
+// Màu accent theo từng nền tảng — theo trang chi tiết gốc
 // (muse = blue, shopee = amber, shopee-affiliate = rose, tiktok-app = rose).
 const ACCENTS = {
   muse: { tile: "bg-primary-light text-primary", text: "text-primary", ring: "ring-primary", icon: Sparkles },
@@ -70,7 +70,7 @@ export default function ApiDetailPage({ params }: { params: Promise<{ slug: stri
   useEffect(() => {
     if (!platform) return;
     let alive = true;
-    fetch("/data/chocode-endpoints.json", { cache: "force-cache" })
+    fetch("/data/rent-api-endpoints.json", { cache: "force-cache" })
       .then((r) => r.json())
       .then((all: Endpoint[]) => { if (alive) { setEndpoints(all.filter((e) => e.platform === platform.slug)); setEndpointsLoaded(true); } })
       .catch(() => { if (alive) setEndpointsLoaded(true); });
@@ -80,7 +80,7 @@ export default function ApiDetailPage({ params }: { params: Promise<{ slug: stri
   const groups = useMemo(() => {
     const out: { name: string; items: Endpoint[] }[] = [];
     for (const e of endpoints) {
-      // Tên nhóm trong JSON có tiền tố số ("00. Ký & Bảo mật") — gốc Chocode strip tiền tố khi hiển thị.
+      // Tên nhóm trong JSON có tiền tố số ("00. Ký & Bảo mật") — gốc strip tiền tố khi hiển thị.
       const name = e.category.replace(/^\d+\.\s*/, "");
       const g = out.find((x) => x.name === name);
       if (g) g.items.push(e);
@@ -111,7 +111,7 @@ export default function ApiDetailPage({ params }: { params: Promise<{ slug: stri
           </div>
           <h3 className="mb-1 text-base font-semibold text-foreground">{t(lang, "rentapi.notFound")}</h3>
           <div className="mt-4 flex items-center justify-center">
-            <Link href="/rent-api" className="chocode-btn-secondary chocode-btn text-sm">{t(lang, "rentapi.viewOtherApis")}</Link>
+            <Link href="/rent-api" className="hub-btn-secondary hub-btn text-sm">{t(lang, "rentapi.viewOtherApis")}</Link>
           </div>
         </div>
       </main>
@@ -169,7 +169,7 @@ export default function ApiDetailPage({ params }: { params: Promise<{ slug: stri
             </div>
           </div>
           <div className="flex shrink-0 flex-wrap gap-2">
-            <Link href="/docs" className="chocode-btn-secondary chocode-btn text-sm">
+            <Link href="/docs" className="hub-btn-secondary hub-btn text-sm">
               <BookOpen size={16} aria-hidden="true" />
               {t(lang, "rentapi.docsTry")}
             </Link>
@@ -177,7 +177,7 @@ export default function ApiDetailPage({ params }: { params: Promise<{ slug: stri
         </div>
       </section>
 
-      {/* Gốc Chocode chỉ hiện mục này khi đã đăng nhập (gói Free mặc định hoặc gói đang dùng).
+      {/* Gốc chỉ hiện mục này khi đã đăng nhập (gói Free mặc định hoặc gói đang dùng).
           Chưa đăng nhập thì không có mục này. Số liệu thật theo gói vẫn cần API subscription — xem báo cáo. */}
       {loggedIn && (
         <section aria-label={t(lang, "rentapi.currentPlan")} className={`${CARD_PLAIN} flex flex-col gap-4 p-5`}>
@@ -250,7 +250,7 @@ export default function ApiDetailPage({ params }: { params: Promise<{ slug: stri
           {platform.plans.map((plan) => {
             const monthly = plan.priceMonthly <= 0 ? plan.priceMonthly : Math.round(plan.priceMonthly * (1 - termDiscount / 100));
             const total = monthly > 0 ? monthly * term : 0;
-            // Gốc Chocode: plan.highlight → viền + tia sét accent; plan.badge → pill "Phổ biến nhất".
+            // Gốc: plan.highlight → viền + tia sét accent; plan.badge → pill "Phổ biến nhất".
             // Dữ liệu mình chưa có cờ highlight nên suy ra: Basic (gói trả phí rẻ nhất) và gói có badge đều highlight.
             const highlighted = plan.id === "basic" || Boolean(plan.badge);
             return (
@@ -317,11 +317,11 @@ export default function ApiDetailPage({ params }: { params: Promise<{ slug: stri
                   ))}
                 </ul>
                 {plan.id === "free" ? (
-                  <Link href="/login" className="chocode-btn-secondary chocode-btn mt-5 w-full justify-center text-sm">{t(lang, "rentapi.loginToUse")}</Link>
+                  <Link href="/login" className="hub-btn-secondary hub-btn mt-5 w-full justify-center text-sm">{t(lang, "rentapi.loginToUse")}</Link>
                 ) : plan.priceMonthly < 0 ? (
-                  <Link href="/contact" className="chocode-btn-secondary chocode-btn mt-5 w-full justify-center text-sm">{t(lang, "rentapi.contactQuote")}</Link>
+                  <Link href="/contact" className="hub-btn-secondary hub-btn mt-5 w-full justify-center text-sm">{t(lang, "rentapi.contactQuote")}</Link>
                 ) : (
-                  <Link href="/contact" className={`chocode-btn mt-5 w-full justify-center text-sm ${highlighted ? "" : "chocode-btn-secondary"}`}>{t(lang, "rentapi.buyPlan")}</Link>
+                  <Link href="/contact" className={`hub-btn mt-5 w-full justify-center text-sm ${highlighted ? "" : "hub-btn-secondary"}`}>{t(lang, "rentapi.buyPlan")}</Link>
                 )}
               </article>
             );

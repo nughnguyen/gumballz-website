@@ -6,7 +6,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Sparkles, Store, Zap, type LucideIcon } from "lucide-react";
-import { API_PLATFORMS, formatVnd } from "../lib/chocode/apis";
+import { API_PLATFORMS, formatVnd } from "../lib/catalog/apis";
 import { fetchCmsSettings, type CmsApiPlatform } from "@/app/lib/cms";
 import { T } from "./language";
 import { PlatformLogo } from "./PlatformLogo";

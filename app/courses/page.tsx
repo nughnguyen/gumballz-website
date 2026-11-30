@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { GraduationCap } from "lucide-react";
-import { COURSES } from "../lib/chocode/course";
+import { COURSES } from "../lib/catalog/course";
 import { getCmsSettings, type CmsCourse } from "@/app/lib/cms";
 import { T } from "@/app/components/language";
 
@@ -18,7 +18,7 @@ async function loadCourses(): Promise<CmsCourse[]> {
   return COURSES;
 }
 
-// Thẻ khoá học gốc Chocode (/courses, chunk page-a892c076118e1df1):
+// Thẻ khoá học gốc (/courses, chunk page-a892c076118e1df1):
 // rounded-2xl bg-surface shadow-card ring-1 ring-card, hover chỉ đổi shadow.
 // shadow-card / ring-card chưa có trong globals.css nên dùng token sẵn có:
 // --elevation-card / --elevation-card-hover và --color-card-ring.
@@ -94,7 +94,7 @@ export default async function CoursesPage() {
                     )}
                   </p>
                   <div className="mt-auto pt-4">
-                    <Link href={`/courses/${c.id}`} className="chocode-btn-secondary w-full">
+                    <Link href={`/courses/${c.id}`} className="hub-btn-secondary w-full">
                       <GraduationCap size={16} aria-hidden="true" /> <T k="course.viewDetail" />
                     </Link>
                     <p className="mt-2 text-center text-xs text-muted">

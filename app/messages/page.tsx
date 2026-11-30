@@ -27,7 +27,7 @@ export default function MessagesPage() {
   return (
     <main className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6">
       <div className="flex flex-col gap-4 lg:h-[calc(100dvh-11rem)] lg:min-h-[560px] lg:flex-row">
-        <aside aria-label={t(lang, "msg.channelListLabel")} className="chocode-card flex w-full shrink-0 flex-col p-4 lg:w-[380px]">
+        <aside aria-label={t(lang, "msg.channelListLabel")} className="hub-card flex w-full shrink-0 flex-col p-4 lg:w-[380px]">
           <h1 className="text-lg font-black text-[var(--foreground)]">{t(lang, "msg.title")}</h1>
           <button
             type="button"
@@ -68,7 +68,7 @@ export default function MessagesPage() {
         </aside>
 
         {view === "admin" && (
-          <section aria-label={t(lang, "msg.dmAdminTitle")} className="chocode-card flex min-h-[560px] flex-1 flex-col overflow-hidden lg:min-h-0">
+          <section aria-label={t(lang, "msg.dmAdminTitle")} className="hub-card flex min-h-[560px] flex-1 flex-col overflow-hidden lg:min-h-0">
             <header className="flex items-center gap-3 border-b border-[var(--border-strong)] p-4">
               <div className="min-w-0 flex-1">
                 <h2 className="text-sm font-black text-[var(--foreground)]">{t(lang, "msg.dmAdminTitle")}</h2>
@@ -118,7 +118,7 @@ export default function MessagesPage() {
         )}
 
         {view === "empty" && (
-          <section aria-label={t(lang, "msg.noChatLabel")} className="chocode-card flex min-h-[560px] flex-1 flex-col items-center justify-center gap-2 p-6 text-center lg:min-h-0">
+          <section aria-label={t(lang, "msg.noChatLabel")} className="hub-card flex min-h-[560px] flex-1 flex-col items-center justify-center gap-2 p-6 text-center lg:min-h-0">
             <span className="grid size-14 place-items-center rounded-2xl bg-[var(--primary-light)] text-[var(--primary)]">
               <MessageCircle size={26} />
             </span>
@@ -128,7 +128,7 @@ export default function MessagesPage() {
         )}
 
         {view === "channel" && (
-        <section aria-label={t(lang, "msg.chatFrameLabel")} className="chocode-card flex min-h-[560px] flex-1 flex-col overflow-hidden lg:min-h-0">
+        <section aria-label={t(lang, "msg.chatFrameLabel")} className="hub-card flex min-h-[560px] flex-1 flex-col overflow-hidden lg:min-h-0">
           <header className="flex items-center gap-3 border-b border-[var(--border-strong)] p-4">
             <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--primary)] text-white">
               <Users size={19} />

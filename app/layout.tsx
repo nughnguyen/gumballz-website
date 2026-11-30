@@ -7,11 +7,11 @@ import { Footer } from "./components/Footer";
 import ClickEffects from "./components/ClickEffects";
 import { ToastProvider } from "./components/Toast";
 
-// Font chính của Chocode là Space Grotesk (var(--font-space-grotesk),
+// Font chính là Space Grotesk (var(--font-space-grotesk),
 // fallback ui-sans-serif,system-ui): có subset tiếng Việt + weight 300–700,
 // một font vẽ cả Latin lẫn dấu Việt nên hết lệch dấu.
 const spaceGrotesk=Space_Grotesk({subsets:["vietnamese","latin"],weight:["300","400","500","600","700"],variable:"--font-space-grotesk"});
-// Font mono thứ hai của Chocode là JetBrains Mono (var(--font-jetbrains-mono),
+// Font mono thứ hai là JetBrains Mono (var(--font-jetbrains-mono),
 // fallback ui-monospace,SFMono-Regular,monospace): dùng cho mã key, mã giao dịch,
 // user id, khối code — các chỗ đang dùng class font-mono.
 const jetBrainsMono=JetBrains_Mono({subsets:["vietnamese","latin"],weight:["400","500","700"],variable:"--font-jetbrains-mono"});
@@ -24,7 +24,7 @@ export const metadata:Metadata={
   icons:{icon:"/logo.png"},
 };
 
-// Runs before paint: default dark (as Chocode appears), honour saved choice ("light" | "dark" | "system"), no flash.
+// Runs before paint: default dark, honour saved choice ("light" | "dark" | "system"), no flash.
 const themeScript=`(function(){try{var t=localStorage.getItem("gz-theme");var d=t==="light"?false:t==="system"?window.matchMedia("(prefers-color-scheme: dark)").matches:true;document.documentElement.classList.toggle("dark",d);var l=localStorage.getItem("gz-lang");if(l==="en"||l==="vi")document.documentElement.lang=l}catch(e){document.documentElement.classList.add("dark")}})();`;
 
 export default function RootLayout({children}:{children:React.ReactNode}){

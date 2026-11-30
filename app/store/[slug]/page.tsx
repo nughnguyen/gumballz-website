@@ -10,7 +10,7 @@ import { useToast } from "../../components/Toast";
 import { t, tf, useLang, type Lang } from "../../components/language";
 
 /* ------------------------------------------------------------------ */
-/* Restyle theo đúng /products/[id] của chocode.com.vn (chunk          */
+/* Restyle theo đúng /products/[id] gốc (chunk          */
 /* page-a40186be8844c696): header breadcrumb text-xs + h1 text-xl      */
 /* font-semibold + meta row, grid lg:grid-cols-3, media card           */
 /* aspect-video, aside sticky (buy card + seller card), tab pill       */

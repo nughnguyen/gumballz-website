@@ -131,7 +131,7 @@ export default function ProfilePage() {
   if (!ready) {
     return (
       <main className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6">
-        <div className="chocode-card animate-pulse p-10 text-center text-sm text-[var(--muted)]">{t(lang, "profile.loading")}</div>
+        <div className="hub-card animate-pulse p-10 text-center text-sm text-[var(--muted)]">{t(lang, "profile.loading")}</div>
       </main>
     );
   }
@@ -148,7 +148,7 @@ export default function ProfilePage() {
       </nav>
       <div className="grid items-start gap-5 lg:grid-cols-[1fr_380px]">
         <div className="min-w-0 space-y-5">
-          <section aria-label={t(lang, "profile.yourProfileLabel")} className="chocode-card p-6 sm:p-7">
+          <section aria-label={t(lang, "profile.yourProfileLabel")} className="hub-card p-6 sm:p-7">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
               <span className="grid size-[90px] shrink-0 place-items-center rounded-full bg-[var(--primary)] text-3xl font-black text-white shadow-[var(--elevation-card)]">
                 {initial}
@@ -186,7 +186,7 @@ export default function ProfilePage() {
             </div>
           </section>
 
-          <section aria-label={t(lang, "profile.infoLabel")} className="chocode-card p-6 sm:p-7">
+          <section aria-label={t(lang, "profile.infoLabel")} className="hub-card p-6 sm:p-7">
             <h2 className="text-lg font-black text-[var(--foreground)]">{t(lang, "profile.infoTitle")}</h2>
             <form onSubmit={saveProfile} className="mt-5 space-y-5">
               <div>
@@ -243,7 +243,7 @@ export default function ProfilePage() {
         </div>
 
         <div className="min-w-0 space-y-5">
-          <section aria-label={t(lang, "profile.notifLabel")} className="chocode-card p-6">
+          <section aria-label={t(lang, "profile.notifLabel")} className="hub-card p-6">
             <h2 className="flex items-center gap-2 text-base font-black text-[var(--foreground)]">
               <Bell size={18} className="text-[var(--primary)]" /> {t(lang, "profile.notifLabel")}
             </h2>
@@ -290,7 +290,7 @@ export default function ProfilePage() {
             </button>
           </section>
 
-          <section aria-label={t(lang, "profile.apiKeyLabel")} className="chocode-card p-6">
+          <section aria-label={t(lang, "profile.apiKeyLabel")} className="hub-card p-6">
             <h2 className="flex items-center gap-2 text-base font-black text-[var(--foreground)]">
               <KeyRound size={18} className="text-[var(--primary)]" /> {t(lang, "profile.apiKeyLabel")}
             </h2>

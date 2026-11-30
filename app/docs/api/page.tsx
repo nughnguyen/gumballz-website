@@ -73,7 +73,7 @@ function DocsContent() {
 
   useEffect(() => {
     let alive = true;
-    fetch("/data/chocode-endpoints.json", { cache: "force-cache" })
+    fetch("/data/rent-api-endpoints.json", { cache: "force-cache" })
       .then((r) => r.json())
       .then((all: Endpoint[]) => {
         if (!alive) return;
@@ -171,7 +171,7 @@ function DocsContent() {
           <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--muted)]">{t(uiLang, "docpage.apiIntro")}</p>
           <p className="mt-2 text-sm font-semibold text-[var(--muted)]">{t(uiLang, "docpage.apiProductDocs")}{" "}<Link href="/docs/mc" className="font-bold text-[var(--primary)] underline">Minecraft</Link> · <Link href="/docs/roblox" className="font-bold text-[var(--primary)] underline">Roblox</Link></p>
         </div>
-        <Link href="/profile" className="chocode-btn shrink-0 text-sm"><KeyRound size={16} /> {t(uiLang, "docpage.apiGetKey")}</Link>
+        <Link href="/profile" className="hub-btn shrink-0 text-sm"><KeyRound size={16} /> {t(uiLang, "docpage.apiGetKey")}</Link>
       </header>
 
       <div className="mt-6 grid items-start gap-5 lg:grid-cols-[480px_minmax(0,1fr)]">
@@ -179,16 +179,16 @@ function DocsContent() {
           <label className="relative block w-full">
             <span className="sr-only">{t(uiLang, "docpage.apiSearchLabel")}</span>
             <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} type="search" placeholder={t(uiLang, "docpage.apiSearchPlaceholder")} className="chocode-field !w-full !pl-9" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} type="search" placeholder={t(uiLang, "docpage.apiSearchPlaceholder")} className="hub-field !w-full !pl-9" />
           </label>
           <div className="grid grid-cols-2 gap-2">
-            <select value={platform} onChange={(e) => setPlatform(e.target.value)} aria-label={t(uiLang, "docpage.apiPlatformLabel")} className="chocode-field !w-full">
+            <select value={platform} onChange={(e) => setPlatform(e.target.value)} aria-label={t(uiLang, "docpage.apiPlatformLabel")} className="hub-field !w-full">
               <option value="all">{tf(uiLang, "docpage.apiAllPlatforms", { n: endpoints.length.toLocaleString("vi-VN") })}</option>
               {platforms.map(([key, count]) => (
                 <option key={key} value={key}>{PLATFORM_NAMES[key] || key} ({count})</option>
               ))}
             </select>
-            <select value={category} onChange={(e) => setCategory(e.target.value)} aria-label={t(uiLang, "docpage.apiCategoryLabel")} className="chocode-field !w-full">
+            <select value={category} onChange={(e) => setCategory(e.target.value)} aria-label={t(uiLang, "docpage.apiCategoryLabel")} className="hub-field !w-full">
               <option value="all">{t(uiLang, "docpage.apiAllCategories")}</option>
               {categories.map((c) => (
                 <option key={c} value={c}>{c}</option>
@@ -224,10 +224,10 @@ function DocsContent() {
 
         <section aria-label={t(uiLang, "docpage.apiDetailLabel")} className="min-w-0 space-y-4">
           {!selected ? (
-            <div className="chocode-card p-10 text-center text-sm font-semibold text-[var(--muted)]">{loaded ? t(uiLang, "docpage.apiSelectPrompt") : t(uiLang, "docpage.apiLoading")}</div>
+            <div className="hub-card p-10 text-center text-sm font-semibold text-[var(--muted)]">{loaded ? t(uiLang, "docpage.apiSelectPrompt") : t(uiLang, "docpage.apiLoading")}</div>
           ) : (
             <>
-              <div className="chocode-card p-5 sm:p-6">
+              <div className="hub-card p-5 sm:p-6">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className={`rounded px-2 py-1 text-xs font-black ${methodClass(selected.method)}`}>{selected.method}</span>
                   <h2 className="text-xl font-black text-[var(--foreground)]">{selected.title}</h2>
@@ -237,12 +237,12 @@ function DocsContent() {
                 <p className="mt-3"><span className="rounded-full bg-[var(--primary-light)] px-2.5 py-1 text-[11px] font-black text-[var(--primary)]">{selected.category}</span> <span className="rounded-full bg-[var(--secondary)] px-2.5 py-1 text-[11px] font-black text-[var(--muted)]">{PLATFORM_NAMES[selected.platform] || selected.platform}</span></p>
                 <div className="mt-4">
                   <label htmlFor="docs-base-url" className="text-xs font-black uppercase tracking-wide text-[var(--muted)]">{t(uiLang, "docpage.apiBaseUrl")}</label>
-                  <input id="docs-base-url" value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} className="chocode-field mt-1.5 !w-full font-mono !text-sm" />
+                  <input id="docs-base-url" value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} className="hub-field mt-1.5 !w-full font-mono !text-sm" />
                   <p className="mt-2 break-all font-mono text-xs text-[var(--muted)]">{baseUrl}{selected.url}</p>
                 </div>
               </div>
 
-              <div className="chocode-card overflow-hidden">
+              <div className="hub-card overflow-hidden">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-strong)] p-4">
                   <h3 className="flex items-center gap-2 text-sm font-black uppercase tracking-wide text-[var(--foreground)]"><BookOpen size={16} /> {t(uiLang, "docpage.apiSampleCode")}</h3>
                   <div className="flex flex-wrap gap-1" role="tablist" aria-label={t(uiLang, "docpage.apiSampleLangLabel")}>
@@ -255,20 +255,20 @@ function DocsContent() {
                 <pre className="overflow-x-auto bg-[#081826] p-4 font-mono text-[13px] leading-6 text-emerald-100"><code>{code}</code></pre>
               </div>
 
-              <div className="chocode-card p-5 sm:p-6">
+              <div className="hub-card p-5 sm:p-6">
                 <h3 className="flex items-center gap-2 text-sm font-black uppercase tracking-wide text-[var(--foreground)]"><Play size={16} /> {t(uiLang, "docpage.apiTryTitle")}</h3>
                 <div className="mt-4 space-y-3">
                   <label className="block">
                     <span className="text-xs font-black uppercase tracking-wide text-[var(--muted)]">Headers — X-API-Key</span>
-                    <input value={apiKey} onChange={(e) => setApiKey(e.target.value)} placeholder={t(uiLang, "docpage.apiApiKeyPlaceholder")} className="chocode-field mt-1.5 !w-full font-mono !text-sm" />
+                    <input value={apiKey} onChange={(e) => setApiKey(e.target.value)} placeholder={t(uiLang, "docpage.apiApiKeyPlaceholder")} className="hub-field mt-1.5 !w-full font-mono !text-sm" />
                   </label>
                   {selected.method === "POST" && (
                     <label className="block">
                       <span className="text-xs font-black uppercase tracking-wide text-[var(--muted)]">Request body (JSON)</span>
-                      <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={4} spellCheck={false} className="chocode-field mt-1.5 !w-full font-mono !text-sm" />
+                      <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={4} spellCheck={false} className="hub-field mt-1.5 !w-full font-mono !text-sm" />
                     </label>
                   )}
-                  <button type="button" onClick={tryIt} disabled={trying} className="chocode-btn text-sm disabled:opacity-50"><Send size={16} /> {trying ? t(uiLang, "docpage.apiSending") : t(uiLang, "docpage.apiSend")}</button>
+                  <button type="button" onClick={tryIt} disabled={trying} className="hub-btn text-sm disabled:opacity-50"><Send size={16} /> {trying ? t(uiLang, "docpage.apiSending") : t(uiLang, "docpage.apiSend")}</button>
                   {tryResult && <pre className="max-h-80 overflow-auto whitespace-pre-wrap break-all rounded-xl bg-[#081826] p-4 font-mono text-xs leading-5 text-emerald-100">{tryResult}</pre>}
                 </div>
               </div>
@@ -282,7 +282,7 @@ function DocsContent() {
 
 export default function DocsPage() {
   return (
-    <Suspense fallback={<main className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6"><div className="chocode-card animate-pulse p-10"><T k="docpage.apiLoadingFallback" /></div></main>}>
+    <Suspense fallback={<main className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6"><div className="hub-card animate-pulse p-10"><T k="docpage.apiLoadingFallback" /></div></main>}>
       <DocsContent />
     </Suspense>
   );

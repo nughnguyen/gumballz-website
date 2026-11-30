@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft, Code2, Database, Download, Globe, Laptop, Play, ShieldAlert, ShieldCheck, Terminal, TriangleAlert, Wrench, X } from "lucide-react";
-import { TOOLS, toolSafetyLabel } from "../../lib/chocode/tools";
+import { TOOLS, toolSafetyLabel } from "../../lib/catalog/tools";
 import { T } from "../../components/language";
 
 const ICONS: Record<string, typeof Globe> = { Globe, Wrench, Code2, Play, Terminal, Database, Laptop, x: X };
@@ -24,7 +24,7 @@ function formatBytes(bytes: number, decimals = 2): string {
   return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${sizes[i]}`;
 }
 
-// Card gốc Chocode (chunk 4384, module 64608):
+// Card gốc (chunk 4384, module 64608):
 // rounded-2xl bg-surface shadow-card ring-1 ring-card.
 // Repo chưa có token shadow-card/ring-card nên dùng shadow-[var(--elevation-card)]
 // và ring-card-ring (map từ --color-card-ring trong globals.css).

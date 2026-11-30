@@ -6,7 +6,7 @@ import { ArrowRight, ArrowUpRight, Box, ChevronLeft, ChevronRight, KeyRound, Lay
 import { t, tf, useLang, type Lang } from "./language";
 
 // Data flow unchanged: same fetch, same Product shape, same is_featured filter.
-// Only the presentation changed: Chocode-style 4-col grid + filter bar instead of carousel.
+// Only the presentation changed: 4-col grid + filter bar instead of carousel.
 type Product = { id:string; title:string; slug:string; category:"tool"|"key"|"coiz"; description:string; cover_image_url:string|null; price_vnd:number; discount_percent:number; tags:string[]; stock_count:number|null; is_featured:boolean; sales_count:number; created_at:string };
 const money = (n:number, lang: Lang) => n === 0 ? t(lang, "home.free") : `${new Intl.NumberFormat("vi-VN").format(n)} ₫`;
 const finalPrice = (p: Product) => p.discount_percent > 0 ? Math.round(p.price_vnd * (100 - p.discount_percent) / 100) : p.price_vnd;
@@ -41,7 +41,7 @@ export default function FeaturedProducts() {
     return sorted;
   }, [products, category, sort]);
 
-  // Lưới kiểu Chocode: 1 cột mobile, 2 cột sm, 3 cột lg, 4 cột 2xl.
+  // Lưới: 1 cột mobile, 2 cột sm, 3 cột lg, 4 cột 2xl.
   const PAGE_SIZE = 8;
   const pageCount = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
   const safePage = Math.min(page, pageCount);
@@ -65,20 +65,20 @@ export default function FeaturedProducts() {
     { titleKey: "home.empty.toolTitle", cat: "tool", descKey: "home.empty.toolDesc", icon: Box },
     { titleKey: "home.empty.keyTitle", cat: "key", descKey: "home.empty.keyDesc", icon: KeyRound },
     { titleKey: "home.empty.coizTitle", cat: "coiz", descKey: "home.empty.coizDesc", icon: ArrowUpRight },
-  ].map(x => <Link key={x.cat} href={x.cat === "coiz" ? "/store/coiz" : `/store?category=${x.cat}`} className="chocode-card group flex min-h-52 flex-col p-6"><span className="grid size-12 place-items-center rounded-xl bg-[var(--primary-light)] text-[var(--primary)]"><x.icon size={21} /></span><h3 className="mt-5 text-xl font-bold text-[var(--foreground)]">{t(lang, x.titleKey)}</h3><p className="mt-2 text-sm leading-6 text-[var(--muted)]">{t(lang, x.descKey)}</p><span className="mt-auto pt-5 text-sm font-bold text-[var(--primary)]">{t(lang, "home.explore")} <ArrowUpRight size={15} className="inline" /></span></Link>)}</div></div>;
+  ].map(x => <Link key={x.cat} href={x.cat === "coiz" ? "/store/coiz" : `/store?category=${x.cat}`} className="hub-card group flex min-h-52 flex-col p-6"><span className="grid size-12 place-items-center rounded-xl bg-[var(--primary-light)] text-[var(--primary)]"><x.icon size={21} /></span><h3 className="mt-5 text-xl font-bold text-[var(--foreground)]">{t(lang, x.titleKey)}</h3><p className="mt-2 text-sm leading-6 text-[var(--muted)]">{t(lang, x.descKey)}</p><span className="mt-auto pt-5 text-sm font-bold text-[var(--primary)]">{t(lang, "home.explore")} <ArrowUpRight size={15} className="inline" /></span></Link>)}</div></div>;
 
   return (
     <div>
       {header}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div className="w-full sm:w-52">
-          <select value={category} onChange={(e) => { setCategory(e.target.value); setPage(1); }} aria-label={t(lang, "home.catLabel")} className="chocode-field !h-11 !w-full !py-0 !text-base md:!h-10 md:!text-sm">
+          <select value={category} onChange={(e) => { setCategory(e.target.value); setPage(1); }} aria-label={t(lang, "home.catLabel")} className="hub-field !h-11 !w-full !py-0 !text-base md:!h-10 md:!text-sm">
             {CATEGORIES.map((v) => <option key={v} value={v}>{catLabel(lang, v)}</option>)}
           </select>
         </div>
         <div className="flex flex-1 items-center justify-end gap-2">
           <div className="w-36 sm:w-44">
-            <select value={sort} onChange={(e) => { setSort(e.target.value); setPage(1); }} aria-label={t(lang, "home.sortLabel")} className="chocode-field !h-11 !w-full !py-0 !text-base md:!h-10 md:!text-sm">
+            <select value={sort} onChange={(e) => { setSort(e.target.value); setPage(1); }} aria-label={t(lang, "home.sortLabel")} className="hub-field !h-11 !w-full !py-0 !text-base md:!h-10 md:!text-sm">
               <option value="featured">{t(lang, "home.sortFeatured")}</option>
               <option value="best-selling">{t(lang, "home.sortBest")}</option>
               <option value="price-asc">{t(lang, "home.sortPriceAsc")}</option>
@@ -95,7 +95,7 @@ export default function FeaturedProducts() {
 
       <div className={view === "grid" ? "grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4" : "flex flex-col gap-3"}>
         {pageItems.map((p) => (
-          <Link key={p.id} href={`/store/${p.slug}`} className={`chocode-card group overflow-hidden ${view === "list" ? "sm:flex" : "flex flex-col"}`}>
+          <Link key={p.id} href={`/store/${p.slug}`} className={`hub-card group overflow-hidden ${view === "list" ? "sm:flex" : "flex flex-col"}`}>
             <div className={`relative shrink-0 overflow-hidden bg-[var(--secondary)] ${view === "list" ? "aspect-[16/10] sm:aspect-auto sm:w-64" : "aspect-[16/10]"}`}>
               {p.cover_image_url ? <img src={p.cover_image_url} alt="" width={720} height={450} loading="lazy" className="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]" /> : <div className="grid size-full place-items-center bg-[var(--primary-light)]"><span className="text-4xl font-black text-[var(--primary)]">GZ</span></div>}
               {p.is_featured && <span className="absolute left-2 top-2 rounded-lg bg-black/85 px-2 py-1 text-[11px] font-bold text-white shadow">HOT</span>}
@@ -109,7 +109,7 @@ export default function FeaturedProducts() {
               <h3 className="mt-1.5 line-clamp-2 min-h-10 text-sm font-bold leading-5 text-[var(--foreground)] [text-wrap:pretty]">{p.title}</h3>
               <p className="mt-1 line-clamp-2 min-h-10 text-xs leading-5 text-[var(--muted)]">{p.description}</p>
               <p className="mt-2 flex items-center gap-2 text-xs text-[var(--muted)]">
-                <span className="chocode-badge !text-[10px]">{catLabel(lang, p.category)}</span>
+                <span className="hub-badge !text-[10px]">{catLabel(lang, p.category)}</span>
                 {p.stock_count === 0 ? <span>{t(lang, "home.outOfStock")}</span> : <span>{tf(lang, "home.inStockSold", { n: p.sales_count })}</span>}
               </p>
               <span className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2 text-xs font-bold text-[var(--foreground)] transition group-hover:border-[var(--border-focus)] group-hover:bg-[var(--button-hover)]"><ShoppingBag size={14} /> {t(lang, "home.buyNow")}</span>

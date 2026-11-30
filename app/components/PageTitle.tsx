@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 
-// Tiêu đề tab trình duyệt đổi theo trang (như Chocode: trang chủ "chocode",
+// Tiêu đề tab trình duyệt đổi theo trang (trang chủ "GumballZ Hub",
 // bấm vào đơn thì tab đổi thành "đơn hàng"). Trang chủ chỉ hiện tên thương
 // hiệu, các trang khác hiện tên trang (không gắn hậu tố thương hiệu).
 // Metadata ở layout.tsx chỉ là mặc định cho lần tải đầu; component này cập

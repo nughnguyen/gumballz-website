@@ -4,7 +4,7 @@
 "use client";
 
 import type { CmsTool } from "@/app/lib/cms";
-import { TOOL_CATEGORY_LABELS, toolCategoryLabel } from "@/app/lib/chocode/tools";
+import { TOOL_CATEGORY_LABELS, toolCategoryLabel } from "@/app/lib/catalog/tools";
 
 const field = "neo-field mt-1 w-full";
 const label = "text-sm font-bold";

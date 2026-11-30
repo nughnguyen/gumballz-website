@@ -14,7 +14,7 @@ export type { CmsSidebarGroup, CmsSidebarItem } from "@/app/lib/cms";
 
 const cx = (...parts: (string | false | undefined)[]) => parts.filter(Boolean).join(" ");
 
-// Hàng mục sidebar theo chunk layout gốc của Chocode:
+// Hàng mục sidebar theo chunk layout gốc:
 // h-10, gap-2.5, px-3, rounded-xl, text-sm; active = bg-primary-light + font-medium + text-primary.
 const itemBase = "flex h-10 w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 text-sm outline-none transition-colors";
 const itemIdle = "text-foreground/70 hover:bg-[var(--item-hover)] hover:text-foreground";
@@ -23,7 +23,7 @@ const itemActive = "bg-primary-light font-medium text-primary";
 // Cấu trúc menu mặc định — chép y nguyên từ buildGroups cũ (nhãn vi/en lấy
 // từ language.ts cho các key nav.* hiện tại; href/icon/children y nguyên).
 // KHÔNG chứa Cody AI (nav.assistant / /assistant đã xoá, không thêm lại).
-// Thứ tự theo nhóm KHÁM PHÁ của Chocode (Sản phẩm, Khoá học, Thư viện Tool,
+// Thứ tự theo nhóm KHÁM PHÁ (Sản phẩm, Khoá học, Thư viện Tool,
 // Tài khoản game, Key, Thuê API, Nạp Coiz, Vòng quay, Tài liệu cuối nhóm).
 export const DEFAULT_SIDEBAR: CmsSidebarGroup[] = [
   {
@@ -175,7 +175,7 @@ function parseCmsSidebar(value: unknown): CmsSidebarGroup[] | null {
   return groups.length > 0 ? groups : null;
 }
 
-// Danh sách con của /docs (Tài liệu). Gốc Chocode highlight nền tảng đang xem
+// Danh sách con của /docs (Tài liệu). Gốc highlight nền tảng đang xem
 // (dựa vào ?platform= trên /docs/api, mặc định "all"); "Tài liệu API" active khi
 // đang ở /docs/api không có ?platform= (hoặc ?platform=all); "Tài liệu Minecraft"
 // active khi ở /docs/mc, "Tài liệu Roblox" active khi ở /docs/roblox.
@@ -292,8 +292,8 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             <span translate="no" className="block truncate text-[17px] font-black tracking-tight text-foreground">
               GumballZ <span className="text-primary">Hub</span>
             </span>
-            {/* Dòng chữ dưới logo theo quan sát thật trên chocode.com.vn (đã đăng nhập):
-                "DEV PLATFORM" là chữ chung chung, giữ nguyên, không phải tên Chocode.
+            {/* Dòng chữ dưới logo theo quan sát thật (đã đăng nhập):
+                "DEV PLATFORM" là chữ chung chung, giữ nguyên.
                 (Chuỗi này không có trong JS chunk layout đã lưu nên đối chiếu theo quan sát.) */}
             <span className="block text-[10px] font-bold uppercase tracking-[.18em] text-muted">DEV PLATFORM</span>
           </span>

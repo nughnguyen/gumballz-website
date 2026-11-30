@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CircleAlert, Code2, Database, Globe, Laptop, Library, Mic, Play, Search, Terminal, Wrench, X } from "lucide-react";
-import { TOOLS, TOOL_CATEGORY_LABELS, stripMarkdown, toolCategoryLabel, toolSafetyLabel, type ChocodeTool } from "../lib/chocode/tools";
+import { TOOLS, TOOL_CATEGORY_LABELS, stripMarkdown, toolCategoryLabel, toolSafetyLabel, type CatalogTool } from "../lib/catalog/tools";
 import { fetchCmsSettings, type CmsTool } from "@/app/lib/cms";
 import { t, tf, tOr, useLang, type Lang } from "../components/language";
 
@@ -19,7 +19,7 @@ function formatDate(ts: number): string {
   return `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`;
 }
 
-// Card gốc Chocode (chunk 4384, module 64608):
+// Card gốc (chunk 4384, module 64608):
 // rounded-2xl bg-surface shadow-card ring-1 ring-card, hoverable thì thêm hover:shadow-card-hover.
 // Repo chưa có token shadow-card/ring-card nên dùng shadow-[var(--elevation-card)]
 // và ring-card-ring (map từ --color-card-ring trong globals.css).
@@ -52,7 +52,7 @@ function catLabel(lang: Lang, category: string | null): string {
   if (!category) return t(lang, "tools.cat.other");
   return tOr(lang, `tools.cat.${category.toLowerCase()}`, toolCategoryLabel(category));
 }
-function safetyLabelText(lang: Lang, tool: ChocodeTool): string {
+function safetyLabelText(lang: Lang, tool: CatalogTool): string {
   const s = toolSafetyLabel(tool);
   if (s === "An toàn") return t(lang, "tools.safety.safe");
   if (s === "Đang quét") return t(lang, "tools.safety.scanning");
@@ -69,7 +69,7 @@ export default function ToolsPage() {
   const [category, setCategory] = useState<string>("all");
   const [page, setPage] = useState(1);
   // Nguồn dữ liệu: CMS (cms_tools), lỗi/trống → fallback dữ liệu cứng TOOLS.
-  const [tools, setTools] = useState<ChocodeTool[]>(TOOLS);
+  const [tools, setTools] = useState<CatalogTool[]>(TOOLS);
 
   useEffect(() => {
     let active = true;
@@ -169,7 +169,7 @@ export default function ToolsPage() {
         ) : (
           <div className="flex flex-col gap-6">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
-              {pageItems.map((t: ChocodeTool) => (
+              {pageItems.map((t: CatalogTool) => (
                 <article key={t.id} className={`${CARD_HOVERABLE} flex min-w-0 flex-col p-4 sm:p-5`}>
                   <div className="flex items-start justify-between gap-3">
                     <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-background text-muted"><ToolIcon name={t.icon} /></span>

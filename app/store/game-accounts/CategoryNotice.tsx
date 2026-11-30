@@ -4,6 +4,11 @@ import { Info, X } from "lucide-react";
 
 type Kind = "mystery" | "individual" | "community";
 type Notice = { title: string; body: string; is_enabled: boolean };
+
+/** Thông báo danh mục: banner vàng inline ở đầu trang danh mục acc game
+ *  (không chặn màn hình như modal). Nội dung do admin đặt ở /admin/content,
+ *  đọc từ /api/game-accounts/notices. Đóng = ẩn trong phiên, "Ẩn trong
+ *  2 tiếng" = ẩn bằng localStorage. */
 export default function CategoryNotice({ type }: { type: Kind }) {
   const [notice, setNotice] = useState<Notice | null>(null);
   const [open, setOpen] = useState(false);
@@ -20,5 +25,18 @@ export default function CategoryNotice({ type }: { type: Kind }) {
   function close() { sessionStorage.setItem(`gz-account-notice-closed-${type}`, "1"); setOpen(false); }
   function hideTwoHours() { localStorage.setItem(`gz-account-notice-until-${type}`, String(Date.now() + 2 * 60 * 60 * 1000)); setOpen(false); }
   if (!open || !notice) return null;
-  return <div className="fixed inset-0 z-[120] grid place-items-center bg-black/55 p-4" role="dialog" aria-modal="true" aria-labelledby="account-category-notice-title"><section className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-2xl border-2 border-[var(--border-strong)] bg-[var(--surface)] p-5 shadow-2xl sm:p-7"><div className="flex items-start justify-between gap-4"><div className="flex items-start gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--primary-light)] text-[var(--primary)]"><Info size={20}/></span><div><p className="text-xs font-black uppercase tracking-widest text-[var(--primary)]">Thông tin danh mục</p><h2 id="account-category-notice-title" className="mt-1 text-xl font-black text-[var(--primary)]">{notice.title}</h2></div></div><button type="button" onClick={close} aria-label="Đóng thông báo" className="rounded-lg p-2 hover:bg-[var(--background)]"><X size={19}/></button></div><div className="mt-4 whitespace-pre-line break-words text-sm leading-6 text-[var(--muted)]">{notice.body}</div><div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><button type="button" onClick={close} className="neo-button-secondary">Đóng</button><button type="button" onClick={hideTwoHours} className="neo-button">Ẩn trong 2 tiếng</button></div></section></div>;
+  return <aside className="mb-5 rounded-2xl border border-[var(--border-strong)] bg-[var(--warning-bg)] p-4 shadow-[var(--elevation-card)] sm:p-5" role="status" aria-labelledby="account-category-notice-title">
+    <div className="flex items-start gap-3">
+      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--warning)]/10 text-[var(--warning)]"><Info size={20} /></span>
+      <div className="min-w-0 flex-1">
+        <p className="text-xs font-black uppercase tracking-widest text-[var(--warning)]">Thông tin danh mục</p>
+        <h2 id="account-category-notice-title" className="mt-1 text-base font-black text-[var(--foreground)]">{notice.title}</h2>
+        <p className="mt-1 whitespace-pre-line break-words text-sm leading-6 text-[var(--muted)]">{notice.body}</p>
+      </div>
+      <button type="button" onClick={close} aria-label="Đóng thông báo" className="shrink-0 rounded-lg p-2 text-[var(--muted)] hover:bg-[var(--item-hover)]"><X size={18} /></button>
+    </div>
+    <div className="mt-3 flex justify-end">
+      <button type="button" onClick={hideTwoHours} className="text-xs font-bold text-[var(--warning)] underline underline-offset-2 hover:opacity-80">Ẩn thông báo này trong 2 tiếng</button>
+    </div>
+  </aside>;
 }

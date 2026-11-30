@@ -53,7 +53,7 @@ export default function MyShopPage() {
       </header>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <section aria-label={t(lang,"myshop.revenue6m")} className="chocode-card p-5">
+        <section aria-label={t(lang,"myshop.revenue6m")} className="hub-card p-5">
           <div className="flex items-center gap-2">
             <BarChart3 size={18} className="text-[var(--primary)]" />
             <h2 className="text-sm font-black text-[var(--foreground)]">{t(lang,"myshop.revenue6m")}</h2>
@@ -70,7 +70,7 @@ export default function MyShopPage() {
           <p className="mt-4 text-xs text-[var(--muted)]">{t(lang,"myshop.noRevenue")}</p>
         </section>
 
-        <section aria-label={t(lang, "myshop.statsAria")} className="chocode-card p-5">
+        <section aria-label={t(lang, "myshop.statsAria")} className="hub-card p-5">
           <h2 className="text-sm font-black text-[var(--foreground)]">{t(lang,"myshop.stats")}</h2>
           <dl className="mt-4 divide-y divide-[var(--border-strong)]">
             {STATS.map((s) => (
@@ -83,7 +83,7 @@ export default function MyShopPage() {
         </section>
       </div>
 
-      <section aria-label={t(lang,"myshop.tabsAria")} className="chocode-card p-4 sm:p-5">
+      <section aria-label={t(lang,"myshop.tabsAria")} className="hub-card p-4 sm:p-5">
         <div className="flex gap-2" role="tablist" aria-label={t(lang,"myshop.tablistAria")}>
           {([
             { key: "products", label: t(lang, "myshop.productsTab") },
