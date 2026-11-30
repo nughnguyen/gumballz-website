@@ -98,8 +98,6 @@ export const shopStrings: StrDict = {
   "wallet.gateB2": { vi: "Nạp tiền bằng VietQR", en: "Top up with VietQR" },
   "wallet.gateB3": { vi: "Rút tiền về ngân hàng", en: "Withdraw to your bank" },
   "wallet.title": { vi: "Ví tiền", en: "Wallet" },
-  "wallet.loadingAccount": { vi: "Đang tải tài khoản…", en: "Loading account…" },
-  "wallet.greeting": { vi: "Xin chào, {email}", en: "Hello, {email}" },
   "wallet.openAdmin": { vi: "Mở trang Admin", en: "Open Admin panel" },
   "wallet.pendingReviewTitle": { vi: "Đơn đang chờ Admin duyệt", en: "Orders awaiting admin review" },
   "wallet.pendingReviewDesc": { vi: "Bạn đã báo thanh toán bằng ngân hàng chưa hỗ trợ tự động. Admin sẽ kiểm tra giao dịch và cập nhật trạng thái tại đây.", en: "You reported a payment via a bank that doesn't support automatic confirmation. The admin will check the transaction and update its status here." },

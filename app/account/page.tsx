@@ -54,8 +54,6 @@ const DISCORD_QUICK_AMOUNTS = [
 export default function AccountPage() {
   const lang = useLang();
   const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [ready, setReady] = useState(false);
   const [authState, setAuthState] = useState<"loading" | "guest" | "user">("loading");
   const [isAdmin, setIsAdmin] = useState(false);
   const [purchases, setPurchases] = useState<Purchase[]>([]);
@@ -157,7 +155,6 @@ export default function AccountPage() {
     void (async () => {
       const { data } = await supabase.auth.getUser();
       if (!data.user) { if (active) setAuthState("guest"); return; }
-      if (active) setEmail(data.user.email || "");
       const { data: sessionData } = await supabase.auth.getSession();
       const token = sessionData.session?.access_token;
       if (!token) { if (active) setAuthState("guest"); return; }
@@ -173,7 +170,6 @@ export default function AccountPage() {
         if (walletData.success) { setBalance(Number(walletData.balance) || 0); setLedger(walletData.ledger || []); }
         setIsAdmin(adminResponse.ok);
         setAuthState("user");
-        setReady(true);
       }
     })();
     return () => { active = false; };
@@ -406,7 +402,6 @@ export default function AccountPage() {
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div>
         <h1 className="text-2xl font-bold">{t(lang, "wallet.title")}</h1>
-        <p className="mt-1 break-all text-sm text-muted">{ready ? tf(lang, "wallet.greeting", { email }) : t(lang, "wallet.loadingAccount")}</p>
       </div>
       <div className="flex flex-wrap gap-2">
         {isAdmin && <Link href="/admin" className="neo-button"><ShieldCheck size={17} /> {t(lang, "wallet.openAdmin")} <ArrowUpRight size={16} /></Link>}
