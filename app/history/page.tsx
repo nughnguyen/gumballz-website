@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, Clock, Package, RefreshCw, Search, XCircle } from "lucide-react";
+import { CheckCircle2, ChevronDown, Clock, Copy, Download, Package, RefreshCw, Search, Trash2, XCircle } from "lucide-react";
 import { supabase } from "@/app/utils/supabaseClient";
 import { fetchCmsSettings } from "@/app/lib/cms";
 import LoginGate from "@/app/components/LoginGate";
@@ -30,11 +30,20 @@ type Purchase = {
     offer_type?: string;
     manual_review_requested?: boolean;
     manual_review_status?: string;
+    game_account_delivery?: { username: string; password: string };
+    game_account_deliveries?: { username: string; password: string }[];
   };
   created_at: string;
 };
 
 const money = (amount: number) => `${new Intl.NumberFormat("vi-VN").format(amount)}₫`;
+
+// "Đã mua" chỉ hiện sản phẩm đã mua — loại các giao dịch nạp ví / vòng quay
+// (wallet_topup, lucky_wheel_spin_fee, lucky_wheel_prize). Lịch sử mua/nạp/rút
+// nằm ở tab Lịch sử trong ví (/account).
+const TRANSACTION_TYPES = new Set(["wallet_topup", "lucky_wheel_spin_fee", "lucky_wheel_prize"]);
+const protectedPurchaseTypes = new Set(["product", "key", "game_account", "game_account_offer_purchase", "external_game_account"]);
+const canHidePurchase = (purchase: Purchase) => !protectedPurchaseTypes.has(purchase.metadata?.type || "");
 
 function typeLabel(lang: Lang, type?: string): string {
   const map: Record<string, string> = {
@@ -162,11 +171,98 @@ export default function HistoryPage() {
     };
   }, []);
 
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [copiedCredential, setCopiedCredential] = useState("");
+  const [hideBusy, setHideBusy] = useState(false);
+  const [hideMessage, setHideMessage] = useState("");
+
+  // Đã mua chỉ hiện sản phẩm đã mua (lọc bỏ nạp ví / phí và giải vòng quay).
+  const productPurchases = useMemo(
+    () => purchases.filter((p) => !TRANSACTION_TYPES.has(p.metadata?.type || "")),
+    [purchases],
+  );
+  const manualReviewOrders = useMemo(
+    () => productPurchases.filter((p) => p.metadata?.manual_review_requested && p.status === "pending"),
+    [productPurchases],
+  );
+
   const filtered = useMemo(() => {
     const q = query.toLowerCase().trim();
-    if (!q) return purchases;
-    return purchases.filter((p) => purchaseTitle(p, lang).toLowerCase().includes(q));
-  }, [purchases, query]);
+    if (!q) return productPurchases;
+    return productPurchases.filter((p) => purchaseTitle(p, lang).toLowerCase().includes(q));
+  }, [productPurchases, query]);
+
+  function purchaseStatus(p: Purchase): string {
+    if (p.metadata?.manual_review_status === "rejected") return t(lang, "wallet.reviewRejected");
+    if (p.metadata?.manual_review_requested && p.status === "pending") return t(lang, "wallet.awaitingReview");
+    if (p.status === "success")
+      return p.metadata?.type === "external_game_account"
+        ? p.metadata?.game_account_delivery
+          ? t(lang, "wallet.accDelivered")
+          : t(lang, "wallet.accPreparing")
+        : t(lang, "wallet.paymentConfirmed");
+    if (p.status === "failed") return t(lang, "wallet.txFailed");
+    return t(lang, "wallet.awaitingPayment");
+  }
+
+  async function download(id: string) {
+    const { data } = await supabase.auth.getSession();
+    const response = await fetch(`/api/product-download?transactionId=${encodeURIComponent(id)}`, {
+      headers: { Authorization: `Bearer ${data.session?.access_token || ""}` },
+      cache: "no-store",
+    });
+    const result = await response.json();
+    if (result.success && result.url) window.location.assign(result.url);
+    else alert(result.error || t(lang, "wallet.errDownload"));
+  }
+
+  async function copyCredential(value: string, key: string) {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedCredential(key);
+      window.setTimeout(() => setCopiedCredential((current) => (current === key ? "" : current)), 1800);
+    } catch {
+      alert(t(lang, "wallet.copyFail"));
+    }
+  }
+
+  function downloadCommunityAccounts(purchase: Purchase, accounts: { username: string; password: string }[]) {
+    const content = accounts
+      .map(
+        (account, index) =>
+          `${tf(lang, "wallet.txtAccount", { n: index + 1 })}\n${t(lang, "wallet.txtUser")} ${account.username}\n${t(lang, "wallet.txtPass")} ${account.password}`,
+      )
+      .join("\n\n");
+    const blob = new Blob(["﻿", `${purchaseTitle(purchase, lang)}\n\n${content}\n`], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `tai-khoan-${purchase.id.slice(0, 8)}.txt`;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  async function hidePurchase(id: string) {
+    if (!window.confirm(t(lang, "wallet.hideItemConfirm"))) return;
+    setHideBusy(true);
+    setHideMessage("");
+    try {
+      const { data } = await supabase.auth.getSession();
+      const response = await fetch("/api/account/history", {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${data.session?.access_token || ""}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ type: "transaction", id }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.error || t(lang, "wallet.errHideHistory"));
+      setPurchases((items) => items.filter((item) => item.id !== id));
+      setHideMessage(t(lang, "wallet.hidden"));
+    } catch (error) {
+      setHideMessage(error instanceof Error ? error.message : t(lang, "wallet.errHideHistory"));
+    } finally {
+      setHideBusy(false);
+    }
+  }
 
   // --- Tab "Tra cứu giao dịch" (logic cũ giữ nguyên 100%) ---
   const [searchTerm, setSearchTerm] = useState("");
@@ -280,6 +376,29 @@ export default function HistoryPage() {
               />
             ) : (
               <>
+                {manualReviewOrders.length > 0 && (
+                  <section role="status" aria-live="polite" className="overflow-hidden rounded-2xl bg-surface shadow-[var(--elevation-card)] ring-1 ring-[var(--card-ring)]">
+                    <div className="p-4 sm:px-5">
+                      <h2 className="text-base font-semibold">{t(lang, "wallet.pendingReviewTitle")}</h2>
+                      <p className="mt-1 text-sm leading-6 text-muted">{t(lang, "wallet.pendingReviewDesc")}</p>
+                      <ul className="mt-3 divide-y divide-border">
+                        {manualReviewOrders.map((purchase) => (
+                          <li key={purchase.id} className="flex flex-wrap justify-between gap-2 py-3 text-sm">
+                            <span className="font-medium">{purchaseTitle(purchase, lang)}</span>
+                            <span className="font-semibold">
+                              {money(purchase.amount)} · {t(lang, "wallet.awaitingReview")}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </section>
+                )}
+                {hideMessage && (
+                  <p role="status" className="rounded-xl border border-[var(--border-strong)] bg-[var(--background)] p-3 text-sm font-medium">
+                    {hideMessage}
+                  </p>
+                )}
                 <label className="relative block min-w-0 sm:max-w-md">
                   <span className="sr-only">{t(lang, "history.searchPurchased")}</span>
                   <Search
@@ -306,11 +425,11 @@ export default function HistoryPage() {
                   ) : filtered.length === 0 ? (
                     <div className="flex flex-wrap items-center gap-3 p-4 sm:px-5">
                       <p className="min-w-0 flex-1 text-sm text-muted">
-                        {purchases.length > 0
+                        {productPurchases.length > 0
                           ? t(lang, "history.noMatch")
                           : t(lang, "history.noPurchases")}
                       </p>
-                      {purchases.length === 0 && (
+                      {productPurchases.length === 0 && (
                         <Link href="/store" className={CHOCODE_BUTTON}>
                           {t(lang, "history.viewProducts")}
                         </Link>
@@ -327,12 +446,15 @@ export default function HistoryPage() {
                         ]
                           .filter(Boolean)
                           .join("  ");
+                        const expanded = expandedId === p.id;
                         return (
                           <li key={p.id}>
-                            <Link
-                              href="/account"
+                            <button
+                              type="button"
+                              aria-expanded={expanded}
                               aria-label={tf(lang, "history.viewDetailAria", { title: purchaseTitle(p, lang) })}
-                              className="flex flex-wrap items-center gap-x-4 gap-y-2 p-4 outline-none transition-colors hover:bg-surface-hover sm:px-5"
+                              onClick={() => setExpandedId((current) => (current === p.id ? null : p.id))}
+                              className="flex w-full flex-wrap items-center gap-x-4 gap-y-2 p-4 text-left outline-none transition-colors hover:bg-surface-hover sm:px-5"
                             >
                               <span className="min-w-0 flex-1 basis-56">
                                 <span className="block truncate text-sm font-medium text-foreground">
@@ -349,7 +471,124 @@ export default function HistoryPage() {
                                 {pill.label}
                               </span>
                               <span className="text-sm font-medium text-primary">{t(lang, "history.viewItem")}</span>
-                            </Link>
+                              <ChevronDown
+                                aria-hidden="true"
+                                size={16}
+                                className={`shrink-0 text-muted transition-transform ${expanded ? "rotate-180" : ""}`}
+                              />
+                            </button>
+                            {expanded && (
+                              <div className="border-t border-border bg-background px-4 py-4 sm:px-5">
+                                <p className="text-sm text-muted">
+                                  {money(p.amount)} · {purchaseStatus(p)}
+                                </p>
+                                {p.status === "success" && p.metadata?.game_account_delivery && (
+                                  <div className="mt-3 w-fit max-w-full rounded-xl border border-[var(--border-strong)] bg-surface p-3 text-sm">
+                                    <p>
+                                      <b>{t(lang, "wallet.accountLabel")}</b>{" "}
+                                      <span className="break-all font-mono">{p.metadata.game_account_delivery.username}</span>
+                                    </p>
+                                    <p className="mt-1">
+                                      <b>{t(lang, "wallet.passwordLabel")}</b>{" "}
+                                      <span className="break-all font-mono">{p.metadata.game_account_delivery.password}</span>
+                                    </p>
+                                  </div>
+                                )}
+                                {p.status === "success" && p.metadata?.game_account_deliveries && (
+                                  <section className="mt-4 w-full rounded-2xl border border-[var(--border-strong)] bg-surface p-4 sm:p-5">
+                                    <div className="flex flex-wrap items-center justify-between gap-3">
+                                      <div>
+                                        <h3 className="font-bold text-[var(--primary)]">
+                                          {t(lang, "wallet.deliveredAccounts")}{" "}
+                                          <span className="ml-1 rounded-full bg-[var(--primary-light)] px-2 py-0.5 text-xs">
+                                            {p.metadata.game_account_deliveries.length}
+                                          </span>
+                                        </h3>
+                                        <p className="mt-1 text-xs text-muted">{t(lang, "wallet.deliveredDesc")}</p>
+                                      </div>
+                                      {p.metadata?.offer_type === "community" && (
+                                        <button
+                                          type="button"
+                                          onClick={() => downloadCommunityAccounts(p, p.metadata?.game_account_deliveries || [])}
+                                          className="neo-button-secondary min-h-9 px-3 py-2 text-xs"
+                                        >
+                                          <Download size={15} />
+                                          {t(lang, "wallet.downloadTxt")}
+                                        </button>
+                                      )}
+                                    </div>
+                                    <details className="mt-3">
+                                      <summary className="w-fit cursor-pointer rounded-lg px-1 py-1 text-sm font-bold text-[var(--primary)] underline underline-offset-2">
+                                        {t(lang, "wallet.viewAccounts")}
+                                      </summary>
+                                      <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+                                        {p.metadata.game_account_deliveries.map((account, index) => (
+                                          <article key={`${p.id}-${index}`} className="min-w-0 rounded-xl border border-border-strong bg-background p-3">
+                                            <div className="mb-2 flex items-center justify-between gap-2">
+                                              <p className="text-xs font-bold text-[var(--primary)]">
+                                                {tf(lang, "wallet.accountN", { n: index + 1 })}
+                                              </p>
+                                              <button
+                                                type="button"
+                                                onClick={() => void copyCredential(`TK: ${account.username}\nMK: ${account.password}`, `${p.id}-${index}-all`)}
+                                                className="inline-flex items-center gap-1 text-[11px] font-bold text-muted hover:text-[var(--primary)]"
+                                              >
+                                                <Copy size={13} />
+                                                {copiedCredential === `${p.id}-${index}-all` ? t(lang, "wallet.copied") : t(lang, "wallet.copyAccount")}
+                                              </button>
+                                            </div>
+                                            <div className="space-y-2">
+                                              <div className="flex min-w-0 items-center gap-2">
+                                                <b className="w-8 shrink-0 text-xs">TK</b>
+                                                <code className="min-w-0 flex-1 break-all rounded-lg bg-[var(--secondary)] px-2 py-1.5 text-xs">{account.username}</code>
+                                                <button
+                                                  type="button"
+                                                  aria-label={tf(lang, "wallet.copyUsernameAria", { n: index + 1 })}
+                                                  onClick={() => void copyCredential(account.username, `${p.id}-${index}-username`)}
+                                                  className="grid size-8 shrink-0 place-items-center rounded-lg border border-border-strong hover:bg-surface"
+                                                >
+                                                  {copiedCredential === `${p.id}-${index}-username` ? "✓" : <Copy size={14} />}
+                                                </button>
+                                              </div>
+                                              <div className="flex min-w-0 items-center gap-2">
+                                                <b className="w-8 shrink-0 text-xs">MK</b>
+                                                <code className="min-w-0 flex-1 break-all rounded-lg bg-[var(--secondary)] px-2 py-1.5 text-xs">{account.password}</code>
+                                                <button
+                                                  type="button"
+                                                  aria-label={tf(lang, "wallet.copyPasswordAria", { n: index + 1 })}
+                                                  onClick={() => void copyCredential(account.password, `${p.id}-${index}-password`)}
+                                                  className="grid size-8 shrink-0 place-items-center rounded-lg border border-border-strong hover:bg-surface"
+                                                >
+                                                  {copiedCredential === `${p.id}-${index}-password` ? "✓" : <Copy size={14} />}
+                                                </button>
+                                              </div>
+                                            </div>
+                                          </article>
+                                        ))}
+                                      </div>
+                                    </details>
+                                  </section>
+                                )}
+                                <div className="mt-3 flex flex-wrap gap-2">
+                                  {p.status === "success" && p.metadata?.type === "product" && (
+                                    <button type="button" onClick={() => void download(p.id)} className={CHOCODE_BUTTON}>
+                                      <Download size={15} /> {t(lang, "wallet.downloadProduct")}
+                                    </button>
+                                  )}
+                                  {canHidePurchase(p) && (
+                                    <button
+                                      type="button"
+                                      disabled={hideBusy}
+                                      onClick={() => void hidePurchase(p.id)}
+                                      aria-label={t(lang, "wallet.deleteTx")}
+                                      className="grid size-10 place-items-center rounded-lg border border-border-strong hover:bg-rose-100 disabled:opacity-50"
+                                    >
+                                      <Trash2 size={15} />
+                                    </button>
+                                  )}
+                                </div>
+                              </div>
+                            )}
                           </li>
                         );
                       })}
