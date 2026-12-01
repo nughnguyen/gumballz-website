@@ -6,12 +6,13 @@ import { CMS_DEFAULTS, type CmsApiPlatform, type CmsCourse, type CmsDocSection, 
 import { HOME_SLIDES_DATA, API_SLIDES_DATA, FORUM_SLIDES_DATA } from "@/app/components/HeroCarousel";
 import { DEFAULT_SIDEBAR } from "@/app/components/Sidebar";
 import { DEFAULT_HOME_ACTIONS } from "@/app/components/HomeSearch";
-import { useCmsEditor, type CmsContactValue, type CmsEditor, type CmsHeroSet, type CmsHomeActions, type CmsPurchasesMode, type CmsSidebar } from "./useCms";
+import { useCmsEditor, type CmsContactValue, type CmsEditor, type CmsHeroSet, type CmsHomeActions, type CmsPurchasesMode, type CmsSidebar, type CmsWallet } from "./useCms";
 import CarouselEditor from "./editors/CarouselEditor";
 import HomeActionsEditor from "./editors/HomeActionsEditor";
 import SidebarEditor from "./editors/SidebarEditor";
 import ContactEditor from "./editors/ContactEditor";
 import PurchasesModeEditor from "./editors/PurchasesModeEditor";
+import WalletEditor from "./editors/WalletEditor";
 // Editor của Agent 4 — named export, value là MẢNG (không bọc object);
 // page unwrap/wrap về đúng hình dạng value lưu DB ({courses}, {tools}, ...).
 import { CourseEditor } from "./editors/CourseEditor";
@@ -20,7 +21,7 @@ import { ApiEditor } from "./editors/ApiEditor";
 import { DocsEditor } from "./editors/DocsEditor";
 import { GameAccountsEditor } from "./editors/GameAccountsEditor";
 
-type TabId = "carousel" | "rent-apis" | "home-actions" | "sidebar" | "contact" | "purchases" | "catalog" | "game-accounts";
+type TabId = "carousel" | "rent-apis" | "home-actions" | "sidebar" | "contact" | "purchases" | "wallet" | "catalog" | "game-accounts";
 type CarouselSub = "hero" | "hero-api" | "hero-forum";
 type CatalogSub = "courses" | "tools" | "docs";
 
@@ -31,6 +32,7 @@ const TABS: { id: TabId; label: string }[] = [
   { id: "sidebar", label: "Danh mục sidebar" },
   { id: "contact", label: "Kênh liên hệ" },
   { id: "purchases", label: "Trang đã mua" },
+  { id: "wallet", label: "Ví & rút tiền" },
   { id: "catalog", label: "Khoá học / Tool / Tài liệu" },
   { id: "game-accounts", label: "Tài khoản game" },
 ];
@@ -101,6 +103,7 @@ export default function AdminContent() {
   const homeActions = useCmsEditor<CmsHomeActions>("cms_home_actions", DEFAULT_HOME_ACTIONS);
   const sidebar = useCmsEditor<CmsSidebar>("cms_sidebar", { groups: DEFAULT_SIDEBAR });
   const purchases = useCmsEditor<CmsPurchasesMode>("cms_purchases_mode", CMS_DEFAULTS.cms_purchases_mode as CmsPurchasesMode);
+  const wallet = useCmsEditor<CmsWallet>("cms_wallet", CMS_DEFAULTS.cms_wallet as CmsWallet);
   const courses = useCmsEditor<{ courses: CmsCourse[] }>("cms_courses", CMS_DEFAULTS.cms_courses);
   const tools = useCmsEditor<{ tools: CmsTool[] }>("cms_tools", CMS_DEFAULTS.cms_tools);
   const docs = useCmsEditor<{ sections: CmsDocSection[] }>("cms_docs", CMS_DEFAULTS.cms_docs);
@@ -118,6 +121,7 @@ export default function AdminContent() {
     homeActions,
     sidebar,
     purchases,
+    wallet,
     courses,
     tools,
     docs,
@@ -266,6 +270,15 @@ export default function AdminContent() {
           <p className="text-sm font-semibold text-[var(--muted)]">Đang sửa key: cms_purchases_mode.</p>
           <PurchasesModeEditor value={purchases.value} onChange={purchases.setValue} />
           <SaveBar hook={purchases} saveLabel="Lưu chế độ trang đã mua" />
+        </section>
+      )}
+
+      {tab === "wallet" && (
+        <section className="neo-card space-y-5 p-5 sm:p-6">
+          <h2 className="text-xl font-black">Ví & rút tiền</h2>
+          <p className="text-sm font-semibold text-[var(--muted)]">Đang sửa key: cms_wallet — số tiền rút tối thiểu và phần trăm phí rút áp cho form rút tiền ở trang Ví (/account).</p>
+          <WalletEditor value={wallet.value} onChange={wallet.setValue} />
+          <SaveBar hook={wallet} saveLabel="Lưu cài đặt ví" />
         </section>
       )}
 
