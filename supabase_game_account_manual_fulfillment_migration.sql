@@ -1,5 +1,10 @@
 -- Giao acc game thu cong (manual fulfillment) — chay 1 lan tren Supabase that.
 -- Cach chay: Supabase Dashboard -> SQL Editor -> dan toan bo file -> Run.
+-- BAN 2 (01/12): them DROP ham RPC cu 4 tham so (tranh PostgREST mo ho giua
+-- 2 overload khi code goi 4 tham so — co the gay "Thanh toan vi that bai"
+-- chung chung) + nang tran so luong acc cong dong 50 -> 1000 (tong tien van
+-- bi gioi han 100 trieu o code route nen 1000 acc x 99k = 99 trieu la vua).
+-- Chay lai toan bo file nay de ap dung ca 2 sua (an toan, chay lai duoc).
 -- 1) Trigger reserve_deliver_offer_account: don co metadata.fulfillment='manual'
 --    thi bo qua tru kho tu dong (don van tao duoc khi kho het acc).
 -- 2) Trigger: acc cong dong KHONG tru bang game_account_inventory nua — acc
@@ -35,7 +40,7 @@ BEGIN
   SELECT * INTO offer_row FROM public.game_account_offers WHERE id=offer_uuid AND is_active FOR UPDATE;
   IF offer_row.id IS NULL THEN RAISE EXCEPTION 'game_account_offer_unavailable'; END IF;
   requested_quantity := CASE WHEN offer_row.offer_type='community' THEN coalesce((NEW.metadata->>'quantity')::integer,1) ELSE 1 END;
-  IF requested_quantity<1 OR requested_quantity>50 THEN RAISE EXCEPTION 'invalid_game_account_quantity'; END IF;
+  IF requested_quantity<1 OR requested_quantity>1000 THEN RAISE EXCEPTION 'invalid_game_account_quantity'; END IF;
 
   IF offer_row.offer_type='community' THEN
     -- Acc cong dong giao tu file (accountsForTransaction), khong tru bang:
@@ -78,6 +83,7 @@ $$;
 DROP TRIGGER IF EXISTS transactions_reserve_offer_account ON public.transactions;
 CREATE TRIGGER transactions_reserve_offer_account BEFORE INSERT OR UPDATE OF status,metadata ON public.transactions FOR EACH ROW EXECUTE FUNCTION public.reserve_deliver_offer_account();
 DROP FUNCTION IF EXISTS public.buy_game_account_offer_with_wallet(text,uuid,uuid);
+DROP FUNCTION IF EXISTS public.buy_game_account_offer_with_wallet(text,uuid,uuid,integer);
 CREATE OR REPLACE FUNCTION public.buy_game_account_offer_with_wallet(p_user_id text,p_offer_id uuid,p_pack_id uuid DEFAULT NULL,p_quantity integer DEFAULT 1,p_fulfillment text DEFAULT 'auto')
 RETURNS TABLE(purchase_transaction_id uuid,remaining_balance bigint)
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
@@ -85,7 +91,7 @@ DECLARE offer_row public.game_account_offers%ROWTYPE; balance_now bigint; new_tr
 BEGIN
   SELECT * INTO offer_row FROM public.game_account_offers WHERE id=p_offer_id AND is_active FOR UPDATE;
   IF NOT FOUND THEN RAISE EXCEPTION 'game_account_offer_unavailable'; END IF;
-  IF p_quantity<1 OR p_quantity>50 OR (offer_row.offer_type<>'community' AND p_quantity<>1) THEN RAISE EXCEPTION 'invalid_game_account_quantity'; END IF;
+  IF p_quantity<1 OR p_quantity>1000 OR (offer_row.offer_type<>'community' AND p_quantity<>1) THEN RAISE EXCEPTION 'invalid_game_account_quantity'; END IF;
   total_amount:=offer_row.price_vnd*p_quantity;
   IF total_amount>100000000 THEN RAISE EXCEPTION 'game_account_amount_too_large'; END IF;
   INSERT INTO public.wallet_accounts(user_id,balance) VALUES(p_user_id,0) ON CONFLICT(user_id) DO NOTHING;
