@@ -2,6 +2,7 @@
 
 import { useEffect, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
+import Link from "next/link";
 import { motion } from "framer-motion";
 import { Key, CheckCircle2, Copy, Download, AlertCircle } from "lucide-react";
 import { useLang, t } from "@/app/components/language";
@@ -128,6 +129,12 @@ function ClaimKeyContent() {
               <p className="text-xs text-[var(--primary)]/80 leading-relaxed">
                 ⚠️ <strong>{t(lang,"keys.claimNote")}</strong> {t(lang,"keys.claimWarn")}
               </p>
+            </div>
+
+            {/* Sau khi nhận key: bắt buộc có nút về mục Đã mua / mua tiếp */}
+            <div className="mt-6 grid gap-2">
+              <Link href="/history" className="w-full rounded-lg bg-[#0077B6] py-3 text-center font-semibold text-white transition-colors hover:bg-[#0096C7]">{t(lang,"purchase.goHistory")}</Link>
+              <Link href="/store" className="w-full rounded-lg bg-slate-700 py-3 text-center font-semibold text-white transition-colors hover:bg-slate-600">{t(lang,"purchase.continueShopping")}</Link>
             </div>
           </div>
         )}

@@ -54,7 +54,6 @@ function PaymentCard() {
 
   const [copied, setCopied] = useState("");
   const [status, setStatus] = useState("pending");
-  const [transactionType, setTransactionType] = useState("");
   const [generatedKey, setGeneratedKey] = useState<string | null>(null);
   const [timeLeft, setTimeLeft] = useState<number | null>(null);
   const [isExpired, setIsExpired] = useState(false);
@@ -132,10 +131,9 @@ function PaymentCard() {
             if (data.success) {
                 setStatus("success");
                 if (typeof data.type === "string") {
-                    setTransactionType(data.type);
-                    // Giong luong poll: don san pham / acc game thi mo hop thoai
-                    // thanh cong (Tai ngay / Xem don hang / O lai mua tiep).
-                    if (["product", "game_account", "game_account_offer_purchase"].includes(data.type)) setShowSuccessDialog(true);
+                    // Giong luong poll: don san pham / acc game / acc ngoai thi mo hop
+                    // thoai thanh cong (Tai ngay / Ve trang da mua / Tiep tuc mua sam).
+                    if (["product", "game_account", "game_account_offer_purchase", "external_game_account"].includes(data.type)) setShowSuccessDialog(true);
                 }
                 if (typeof data.fulfillment === "string") setDialogFulfillment(data.fulfillment);
                 if (data.downloadable === true) setDialogDownloadable(true);
@@ -176,14 +174,9 @@ function PaymentCard() {
   // reference, e.g. "CS88RAYXYO6 GZ...") — not the plain site code.
   const displayContent = payosQrCode ? (extractPayosQrContent(payosQrCode) ?? content) : content;
 
-  useEffect(() => {
-    if (status !== "success") return;
-    // Đơn sản phẩm / acc game thì hiện hộp thoại thành công để khách chọn
-    // Tải ngay / Xem đơn hàng / Ở lại mua tiếp — không tự nhảy trang nữa.
-    if (["product", "game_account", "game_account_offer_purchase"].includes(transactionType)) return;
-    const redirect = window.setTimeout(() => router.replace("/account"), 1200);
-    return () => window.clearTimeout(redirect);
-  }, [router, status, transactionType]);
+  // Sau khi thanh toan xong KHONG tu nhay trang nua (ke ca key / nap tien):
+  // trang thanh cong da co san nut Ve trang da mua / Tiep tuc mua sam de
+  // khach tu chon — tu nhay sau 1.2s lam khach khong kip bam nut.
 
   async function downloadFromPayment() {
     if (!txId) return;
@@ -249,8 +242,7 @@ function PaymentCard() {
         if (data.success) {
           setStatus("success");
           if (typeof data.type === "string") {
-            setTransactionType(data.type);
-            if (["product", "game_account", "game_account_offer_purchase"].includes(data.type)) setShowSuccessDialog(true);
+            if (["product", "game_account", "game_account_offer_purchase", "external_game_account"].includes(data.type)) setShowSuccessDialog(true);
           }
           if (typeof data.fulfillment === "string") setDialogFulfillment(data.fulfillment);
           if (data.downloadable === true) setDialogDownloadable(true);
