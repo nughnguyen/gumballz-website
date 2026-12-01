@@ -75,6 +75,25 @@ export default function AccountPage() {
   const [withdrawHolder, setWithdrawHolder] = useState("");
   const [withdrawAmount, setWithdrawAmount] = useState(0);
   const [withdrawMessage, setWithdrawMessage] = useState("");
+  // Cài đặt ví từ CMS công khai (key cms_wallet): rút tối thiểu + % phí.
+  // Chưa đặt / lỗi → fallback 50.000₫ / 10%.
+  const [minWithdraw, setMinWithdraw] = useState(50000);
+  const [withdrawFeePct, setWithdrawFeePct] = useState(10);
+  useEffect(() => {
+    let active = true;
+    void fetch("/api/cms?keys=cms_wallet", { cache: "no-store" }).then((r) => r.json()).then((result) => {
+      if (!active || !result?.success) return;
+      const s = result.settings?.cms_wallet;
+      if (s && typeof s === "object") {
+        if (Number.isSafeInteger(s.minWithdraw) && s.minWithdraw >= 0) setMinWithdraw(s.minWithdraw);
+        if (typeof s.withdrawFeePercent === "number" && Number.isFinite(s.withdrawFeePercent) && s.withdrawFeePercent >= 0 && s.withdrawFeePercent <= 100) setWithdrawFeePct(s.withdrawFeePercent);
+      }
+    }).catch(() => {});
+    return () => { active = false; };
+  }, []);
+  const withdrawBelowMin = withdrawAmount > 0 && withdrawAmount < minWithdraw;
+  const withdrawFee = Math.round((withdrawAmount * withdrawFeePct) / 100);
+  const withdrawNet = Math.max(0, withdrawAmount - withdrawFee);
   const [usdtAmount, setUsdtAmount] = useState(0);
   const [bankQuery, setBankQuery] = useState("");
   const [bankOpen, setBankOpen] = useState(false);
@@ -110,11 +129,17 @@ export default function AccountPage() {
 
   function submitWithdraw(event: FormEvent) {
     event.preventDefault();
+    if (withdrawBelowMin) {
+      setWithdrawMessage(tf(lang, "wallet.withdrawMin", { amount: money(minWithdraw) }));
+      return;
+    }
     if (!withdrawBank || !withdrawAccount.trim() || !withdrawHolder.trim() || withdrawAmount <= 0) {
       setWithdrawMessage(t(lang, "wallet.withdrawInvalid"));
       return;
     }
-    setWithdrawMessage(t(lang, "wallet.withdrawSoon"));
+    // Chưa có backend xử lý tiền — chỉ ghi nhận yêu cầu: kèm đủ số tiền,
+    // phí và thực nhận trong thông báo để admin thấy khi duyệt thủ công.
+    setWithdrawMessage(`${t(lang, "wallet.withdrawSoon")} ${tf(lang, "wallet.withdrawRequestDetail", { amount: money(withdrawAmount), pct: withdrawFeePct, fee: money(withdrawFee), net: money(withdrawNet) })}`);
   }
 
   // Số liệu thật từ dữ liệu đã tải: chờ xử lý = tổng đơn đang chờ;
@@ -648,11 +673,14 @@ export default function AccountPage() {
           </div>
           <label htmlFor="withdraw-amount" className="mt-5 block text-sm font-semibold">{t(lang, "wallet.withdrawAmount")}</label>
           <input id="withdraw-amount" type="number" min={0} step={1000} value={withdrawAmount} onChange={(event) => setWithdrawAmount(Number(event.target.value))} className="neo-field mt-2" />
+          <p className="mt-2 text-xs text-muted">{tf(lang, "wallet.withdrawMinHint", { amount: money(minWithdraw) })}</p>
+          {withdrawBelowMin && <p role="alert" className="mt-2 text-sm font-medium text-rose-600">{tf(lang, "wallet.withdrawMin", { amount: money(minWithdraw) })}</p>}
           <div className="mt-3 flex flex-wrap gap-2">
             {[25, 50, 75, 100].map((pct) => <button key={pct} type="button" onClick={() => setWithdrawAmount(Math.floor((balance * pct) / 100 / 1000) * 1000)} className="neo-button-secondary min-h-9 px-3 py-1.5 text-xs">{pct === 100 ? t(lang, "wallet.all") : `${pct}%`}</button>)}
             {[500000, 1000000, 2000000, 5000000].map((value) => <button key={value} type="button" onClick={() => setWithdrawAmount(value)} className="neo-button-secondary min-h-9 px-3 py-1.5 text-xs">{money(value)}</button>)}
           </div>
           {withdrawMessage && <p role="status" className="mt-4 rounded-xl border border-border-strong bg-background p-3 text-sm font-medium">{withdrawMessage}</p>}
+          <button type="submit" disabled={!withdrawBank || !withdrawAccount.trim() || !withdrawHolder.trim() || withdrawAmount < minWithdraw} className="neo-button mt-5 w-full disabled:opacity-50">{t(lang, "wallet.sendWithdraw")}</button>
         </form>
 
         <aside className={card}>
@@ -660,10 +688,10 @@ export default function AccountPage() {
           <dl className="mt-4 space-y-3 text-sm">
             <div className="flex justify-between gap-3"><dt className="text-muted">{t(lang, "wallet.availableBalance")}</dt><dd className="font-bold tabular-nums">{money(balance)}</dd></div>
             <div className="flex justify-between gap-3"><dt className="text-muted">{t(lang, "wallet.withdrawAmount")}</dt><dd className="font-bold tabular-nums">{money(withdrawAmount)}</dd></div>
-            <div className="flex justify-between gap-3"><dt className="text-muted">{t(lang, "wallet.fee")}</dt><dd className="font-bold">—</dd></div>
-            <div className="flex justify-between gap-3 border-t border-border pt-3"><dt className="font-bold">{t(lang, "wallet.netReceive")}</dt><dd className="font-bold tabular-nums">{money(withdrawAmount)}</dd></div>
+            <div className="flex justify-between gap-3"><dt className="text-muted">{tf(lang, "wallet.withdrawFeePct", { pct: withdrawFeePct })}</dt><dd className="font-bold tabular-nums">{withdrawAmount > 0 ? money(withdrawFee) : "—"}</dd></div>
+            <div className="flex justify-between gap-3 border-t border-border pt-3"><dt className="font-bold">{t(lang, "wallet.netReceive")}</dt><dd className="font-bold tabular-nums">{money(withdrawNet)}</dd></div>
           </dl>
-          <button type="button" onClick={submitWithdraw} className="neo-button mt-5 w-full">{t(lang, "wallet.sendWithdraw")}</button>
+          <button type="button" onClick={submitWithdraw} disabled={!withdrawBank || !withdrawAccount.trim() || !withdrawHolder.trim() || withdrawAmount < minWithdraw} className="neo-button mt-5 w-full disabled:opacity-50">{t(lang, "wallet.sendWithdraw")}</button>
           <p className="mt-3 text-xs leading-5 text-muted">{t(lang, "wallet.feeNote")}</p>
         </aside>
 

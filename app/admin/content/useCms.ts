@@ -35,6 +35,9 @@ export type CmsSidebar = { groups: CmsSidebarGroup[] };
 
 export type CmsPurchasesMode = { mode: "list" | "lookup" | "transaction" };
 
+/** Cài đặt ví & rút tiền: key cms_wallet. */
+export type CmsWallet = { minWithdraw: number; withdrawFeePercent: number };
+
 /** Giá trị gộp cho ContactEditor: page tách ra thành 4 key CMS riêng. */
 export type CmsContactValue = {
   email: string;

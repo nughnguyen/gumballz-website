@@ -111,6 +111,7 @@ export const CMS_KEYS = [
   "cms_tools",
   "cms_docs",
   "cms_game_accounts",
+  "cms_wallet",
   "support_email",
   "discord_url",
   "telegram_url",
@@ -196,6 +197,8 @@ export const CMS_DEFAULTS = {
     ],
   },
   cms_game_accounts: { sections: DEFAULT_GAME_ACCOUNT_SECTIONS, gameTypes: [] } as CmsGameAccounts,
+  // Cài đặt ví & rút tiền: số tiền rút tối thiểu (VNĐ) + phần trăm phí rút.
+  cms_wallet: { minWithdraw: 50000, withdrawFeePercent: 10 },
   support_email: { email: "contact.gumballz@gmail.com" },
   discord_url: { url: "" },
   telegram_url: { url: "" },
@@ -641,6 +644,19 @@ function validateGameAccounts(value: Record<string, unknown>): string | null {
   return null;
 }
 
+/** Validation cài đặt ví: rút tối thiểu 0–100.000.000đ, phí rút 0–100%. */
+function validateWallet(value: Record<string, unknown>): string | null {
+  const min = value.minWithdraw;
+  if (min !== undefined && (typeof min !== "number" || !Number.isSafeInteger(min) || min < 0 || min > 100000000)) {
+    return "Số tiền rút tối thiểu không hợp lệ (0 – 100.000.000).";
+  }
+  const pct = value.withdrawFeePercent;
+  if (pct !== undefined && (typeof pct !== "number" || !Number.isFinite(pct) || pct < 0 || pct > 100)) {
+    return "Phần trăm phí rút không hợp lệ (0 – 100).";
+  }
+  return null;
+}
+
 /** Validation key liên hệ — y hệt settings route (email regex, URL http(s), ≤ 500). */
 function validateContact(value: Record<string, unknown>, field: "email" | "url"): string | null {
   const raw = value[field];
@@ -689,6 +705,8 @@ export function validateCmsValue(key: string, value: unknown): string | null {
       return validateDocs(value);
     case "cms_game_accounts":
       return validateGameAccounts(value);
+    case "cms_wallet":
+      return validateWallet(value);
     case "support_email":
       return validateContact(value, "email");
     case "discord_url":
