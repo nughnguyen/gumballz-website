@@ -50,7 +50,6 @@ export const DEFAULT_SIDEBAR: CmsSidebarGroup[] = [
           { label: "Acc cộng đồng", labelEn: "Community accounts", href: "/store/cong-dong" },
         ] },
       { label: "Key", labelEn: "Keys", href: "/keys", icon: "key-round" },
-      { label: "Thuê API", labelEn: "Rent API", href: "/rent-api", icon: "plug" },
       { label: "Nạp Coiz", labelEn: "Top up Coiz", href: "/store/coiz", icon: "coins" },
       { label: "Vòng quay may mắn", labelEn: "Lucky wheel", href: "/lucky-wheel", icon: "dices" },
       {

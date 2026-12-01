@@ -43,7 +43,6 @@ export const chromeStrings: StrDict = {
   "chrome.crumb.roblox": { vi: "Roblox", en: "Roblox" },
   "chrome.crumb.minecraft": { vi: "Minecraft", en: "Minecraft" },
   "chrome.crumb.courses": { vi: "Khoá học", en: "Courses" },
-  "chrome.crumb.rentApi": { vi: "Thuê API", en: "Rent API" },
   "chrome.crumb.forum": { vi: "Diễn đàn", en: "Forum" },
   "chrome.crumb.messages": { vi: "Tin nhắn", en: "Messages" },
   "chrome.crumb.communityChat": { vi: "Chat cộng đồng", en: "Community chat" },
