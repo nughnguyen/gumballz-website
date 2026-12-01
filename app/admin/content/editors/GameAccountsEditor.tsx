@@ -8,7 +8,9 @@
 //   Lỗi/tải không được → fallback 2 id thật đã biết từ code acc-game.
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Upload } from "lucide-react";
+import { supabase } from "@/app/utils/supabaseClient";
 import type { CmsGameAccounts, CmsGameAccountSection, CmsGameType } from "@/app/lib/cms";
 
 const field = "neo-field mt-1 w-full";
@@ -110,6 +112,49 @@ export function GameAccountsEditor({
       ...value,
       gameTypes: [...gameTypes, { id, label: GAME_LABELS[id] ?? id, visible: true }],
     });
+  }
+
+  // Tải logo/ảnh bìa từ máy lên Supabase Storage (mẫu theo ApiEditor):
+  // xin signed URL ở /api/admin/game-logos/logo rồi PUT file lên, link
+  // public trả về điền sẵn vào ô URL tương ứng.
+  const fileInputs = useRef<Record<string, HTMLInputElement | null>>({});
+  const [uploading, setUploading] = useState<null | { index: number; field: "logo" | "cover" }>(null);
+  const [uploadError, setUploadError] = useState("");
+  const [uploadErrorKey, setUploadErrorKey] = useState<string | null>(null);
+
+  async function uploadImage(index: number, field: "logo" | "cover", fileList: FileList | null) {
+    const file = fileList?.[0];
+    if (!file) return;
+    const key = `${index}-${field}`;
+    if (file.size > 10 * 1024 * 1024 || !["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setUploadError("Chỉ nhận ảnh JPG, PNG hoặc WebP, tối đa 10MB.");
+      setUploadErrorKey(key);
+      return;
+    }
+    setUploading({ index, field });
+    setUploadError("");
+    setUploadErrorKey(null);
+    try {
+      const { data } = await supabase.auth.getSession();
+      if (!data.session) throw new Error("Phiên đăng nhập đã hết hạn.");
+      const response = await fetch("/api/admin/game-logos/logo", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${data.session.access_token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ files: [{ type: file.type, size: file.size }] }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.error || "Không tải được ảnh.");
+      const upload = result.uploads?.[0] as { path: string; token: string; url: string } | undefined;
+      if (!upload) throw new Error("Không nhận được thông tin upload từ máy chủ.");
+      const { error } = await supabase.storage.from("game-account-screenshots").uploadToSignedUrl(upload.path, upload.token, file, { contentType: file.type });
+      if (error) throw new Error(`Không tải được ảnh lên Supabase Storage: ${error.message}`);
+      updateGameType(index, field === "logo" ? { logoUrl: upload.url } : { coverUrl: upload.url });
+    } catch (cause) {
+      setUploadError(cause instanceof Error ? cause.message : "Không tải được ảnh.");
+      setUploadErrorKey(key);
+    } finally {
+      setUploading(null);
+    }
   }
 
   const usedIds = new Set(gameTypes.map((g) => g.id));
@@ -231,28 +276,63 @@ export function GameAccountsEditor({
                 Nhãn hiển thị
                 <input value={g.label} onChange={(e) => updateGameType(i, { label: e.target.value })} className={field} />
               </label>
-              <label className={label}>
-                Logo game (URL)
-                <input
-                  value={g.logoUrl || ""}
-                  onChange={(e) => updateGameType(i, { logoUrl: e.target.value ? e.target.value : undefined })}
-                  placeholder="https://…/logo.png"
-                  className={field}
-                />
-              </label>
-              <label className={label}>
-                Ảnh bìa game (URL)
-                <input
-                  value={g.coverUrl || ""}
-                  onChange={(e) => updateGameType(i, { coverUrl: e.target.value ? e.target.value : undefined })}
-                  placeholder="https://…/cover.jpg"
-                  className={field}
-                />
-              </label>
+              <div>
+                <label className={label}>
+                  Logo game (URL)
+                  <input
+                    value={g.logoUrl || ""}
+                    onChange={(e) => updateGameType(i, { logoUrl: e.target.value ? e.target.value : undefined })}
+                    placeholder="https://…/logo.png"
+                    className={field}
+                  />
+                </label>
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <input
+                    ref={(el) => { fileInputs.current[`${i}-logo`] = el; }}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    className="hidden"
+                    onChange={(e) => { void uploadImage(i, "logo", e.target.files); e.target.value = ""; }}
+                  />
+                  <button type="button" onClick={() => fileInputs.current[`${i}-logo`]?.click()} disabled={uploading?.index === i && uploading?.field === "logo"} className="neo-button-secondary inline-flex min-h-9 items-center gap-1.5 px-3 py-1 text-sm disabled:opacity-50">
+                    <Upload size={15} /> Tải logo từ máy
+                  </button>
+                  {g.logoUrl ? <img src={g.logoUrl} alt="" className="h-9 w-auto max-w-24 rounded-lg bg-white object-contain" /> : null}
+                  {uploading?.index === i && uploading?.field === "logo" && <span className="text-xs font-bold text-[var(--muted)]">Đang tải logo…</span>}
+                </div>
+                {uploadErrorKey === `${i}-logo` && uploadError && <p className="mt-1 text-xs font-bold text-danger">{uploadError}</p>}
+              </div>
+              <div>
+                <label className={label}>
+                  Ảnh bìa game (URL)
+                  <input
+                    value={g.coverUrl || ""}
+                    onChange={(e) => updateGameType(i, { coverUrl: e.target.value ? e.target.value : undefined })}
+                    placeholder="https://…/cover.jpg"
+                    className={field}
+                  />
+                </label>
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <input
+                    ref={(el) => { fileInputs.current[`${i}-cover`] = el; }}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    className="hidden"
+                    onChange={(e) => { void uploadImage(i, "cover", e.target.files); e.target.value = ""; }}
+                  />
+                  <button type="button" onClick={() => fileInputs.current[`${i}-cover`]?.click()} disabled={uploading?.index === i && uploading?.field === "cover"} className="neo-button-secondary inline-flex min-h-9 items-center gap-1.5 px-3 py-1 text-sm disabled:opacity-50">
+                    <Upload size={15} /> Tải ảnh bìa từ máy
+                  </button>
+                  {g.coverUrl ? <img src={g.coverUrl} alt="" className="h-9 w-auto max-w-24 rounded-lg bg-white object-contain" /> : null}
+                  {uploading?.index === i && uploading?.field === "cover" && <span className="text-xs font-bold text-[var(--muted)]">Đang tải ảnh bìa…</span>}
+                </div>
+                {uploadErrorKey === `${i}-cover` && uploadError && <p className="mt-1 text-xs font-bold text-danger">{uploadError}</p>}
+              </div>
             </div>
             <p className="text-xs font-semibold text-[var(--muted)]">
-              Logo hiện trong pill chọn loại game, ảnh bìa làm ảnh dự phòng cho danh mục chưa có ảnh bìa riêng. Để
-              trống thì giữ icon/ảnh mặc định như hiện tại.
+              Logo hiện trong pill chọn loại game, ảnh bìa làm ảnh dự phòng cho danh mục chưa có ảnh bìa riêng. Bấm
+              &quot;Tải … từ máy&quot; để tải ảnh lên rồi điền sẵn link, hoặc dán link ảnh có sẵn vào ô. Để trống
+              thì giữ icon/ảnh mặc định như hiện tại.
             </p>
             <label className="flex cursor-pointer items-center gap-3 text-sm font-bold">
               <input
