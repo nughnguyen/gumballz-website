@@ -3,7 +3,7 @@ import type { StrDict } from "../language";
 // Chuỗi tài liệu + cộng đồng + khoá học + hồ sơ + đăng nhập + thuê API
 // (app/docs/**, app/forum/**, app/messages, app/assistant, app/courses/**,
 // app/profile, app/login, app/register, app/contact, app/rent-api/**).
-// Quy ước key: "docpage.*", "forum.*", "msg.*", "asst.*", "course.*",
+// Quy ước key: "docpage.*", "forum.*", "msg.*", "cchat.*", "asst.*", "course.*",
 // "profile.*", "auth.*", "contact.*", "rentapi.*"
 // KHÔNG dùng lại các key đã có trong language.ts (nav.*, docs.*, topbar.*,
 // menu.*, notif.*, sidebar.*).
@@ -172,6 +172,28 @@ export const docsCommunityStrings: StrDict = {
   "msg.messageAdmin": { vi: "Nhắn Admin", en: "Message Admin" },
   "msg.noDm": { vi: "Chưa có tin nhắn riêng nào.", en: "No direct messages yet." },
   "msg.contactSupport": { vi: "Liên hệ hỗ trợ", en: "Contact support" },
+  // ---- Chat cộng đồng (/chat-cong-dong) ----
+  "cchat.title": { vi: "Chat cộng đồng", en: "Community chat" },
+  "cchat.subtitle": { vi: "Trò chuyện công khai cùng cộng đồng GumballZ — mọi người đều xem được.", en: "Chat publicly with the GumballZ community — everyone can see it." },
+  "cchat.listLabel": { vi: "Danh sách tin nhắn", en: "Message list" },
+  "cchat.empty": { vi: "Chưa có tin nhắn nào — hãy là người đầu tiên chào cộng đồng!", en: "No messages yet — be the first to say hi to the community!" },
+  "cchat.loading": { vi: "Đang tải tin nhắn…", en: "Loading messages…" },
+  "cchat.placeholder": { vi: "Nhắn gì đó với cộng đồng…", en: "Say something to the community…" },
+  "cchat.send": { vi: "Gửi", en: "Send" },
+  "cchat.sendAria": { vi: "Gửi tin nhắn", en: "Send message" },
+  "cchat.you": { vi: "Bạn", en: "You" },
+  "cchat.delete": { vi: "Xoá tin nhắn", en: "Delete message" },
+  "cchat.tableMissing": { vi: "Chat cộng đồng chưa được bật.", en: "Community chat is not enabled yet." },
+  "cchat.tableMissingHint": { vi: "Admin cần chạy file supabase_community_chat_migration.sql một lần trong Supabase Dashboard → SQL Editor, rồi tải lại trang.", en: "An admin needs to run supabase_community_chat_migration.sql once in Supabase Dashboard → SQL Editor, then reload this page." },
+  "cchat.loginTitle": { vi: "Đăng nhập để chat", en: "Log in to chat" },
+  "cchat.loginDesc": { vi: "Đăng nhập để gửi tin nhắn vào chat cộng đồng. Ai cũng xem được tin nhắn, kể cả khi chưa đăng nhập.", en: "Log in to send messages in the community chat. Anyone can read the messages, even without logging in." },
+  "cchat.justNow": { vi: "vừa xong", en: "just now" },
+  "cchat.minutesAgo": { vi: "{n} phút trước", en: "{n} min ago" },
+  "cchat.hoursAgo": { vi: "{n} giờ trước", en: "{n} h ago" },
+  "cchat.daysAgo": { vi: "{n} ngày trước", en: "{n} d ago" },
+  "cchat.errLoad": { vi: "Không tải được tin nhắn, sẽ thử lại.", en: "Could not load messages, will retry." },
+  "cchat.errSend": { vi: "Không gửi được tin nhắn, thử lại sau.", en: "Could not send the message, try again later." },
+  "cchat.errDelete": { vi: "Không xoá được tin nhắn.", en: "Could not delete the message." },
   "msg.channelListLabel": { vi: "Danh sách kênh", en: "Channel list" },
   "msg.dmAdminTitle": { vi: "Nhắn tin riêng cho Ban Quản Trị", en: "Message the Admin team privately" },
   "msg.dmAdminSub": { vi: "Tìm admin theo tên hoặc email để bắt đầu trò chuyện riêng", en: "Find an admin by name or email to start a private chat" },

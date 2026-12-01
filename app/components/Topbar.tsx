@@ -49,6 +49,7 @@ function breadcrumbFor(pathname: string, lang: Lang): Crumb[] {
     "/terms": [seg("chrome.crumb.terms")],
     "/forum": [seg("chrome.crumb.forum")],
     "/messages": [seg("chrome.crumb.messages")],
+    "/chat-cong-dong": [seg("chrome.crumb.communityChat")],
     "/assistant": [seg("chrome.crumb.assistant")],
     "/my-shop": [seg("chrome.crumb.myShop")],
     "/roblox": [seg("chrome.crumb.roblox")],

@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Suspense, useEffect, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { BookOpen, ChevronDown, Coins, Dices, Gamepad2, Globe, GraduationCap, History, Home, KeyRound, MessageCircle, MessageSquare, MessagesSquare, Moon, Package, Plug, ShieldCheck, Store, Sun, Wallet, Wrench } from "lucide-react";
+import { BookOpen, ChevronDown, Coins, Dices, Gamepad2, Globe, GraduationCap, History, Home, KeyRound, MessageCircle, MessageSquare, MessagesSquare, Moon, Package, Plug, ShieldCheck, Store, Sun, Users, Wallet, Wrench } from "lucide-react";
 import { useSession } from "./useSession";
 import { setLang, t, tf, useLang, type Lang } from "./language";
 import { applyTheme, isDarkNow } from "./theme";
@@ -73,6 +73,7 @@ export const DEFAULT_SIDEBAR: CmsSidebarGroup[] = [
     items: [
       { label: "Diễn đàn", labelEn: "Forum", href: "/forum", icon: "messages-square" },
       { label: "Tin nhắn", labelEn: "Messages", href: "/messages", icon: "message-square" },
+      { label: "Chat cộng đồng", labelEn: "Community chat", href: "/chat-cong-dong", icon: "users" },
       { label: "Liên hệ", labelEn: "Contact", href: "/contact", icon: "message-circle" },
     ],
   },
@@ -104,6 +105,7 @@ const SIDEBAR_ICONS: Record<string, SidebarIcon> = {
   "messages-square": MessagesSquare,
   "message-square": MessageSquare,
   "message-circle": MessageCircle,
+  "users": Users,
   "shield-check": ShieldCheck,
 };
 

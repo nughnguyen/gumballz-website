@@ -26,6 +26,7 @@ const COMMON_ICONS = [
   "MessagesSquare",
   "MessageSquare",
   "MessageCircle",
+  "Users",
   "ShieldCheck",
 ];
 
