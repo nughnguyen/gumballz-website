@@ -31,7 +31,7 @@ export async function POST(request: Request) {
       paidVia:"Ví",
       timestamp:new Date().toISOString(),
     });
-    return NextResponse.json({success:true,id:order.transaction_id,amount:Number(order.order_amount),paidWithWallet:true,balance:Number(order.remaining_balance)||0});
+    return NextResponse.json({success:true,id:order.transaction_id,amount:Number(order.order_amount),content:typeof tx?.description==="string"?tx.description:"",paidWithWallet:true,balance:Number(order.remaining_balance)||0});
   }
   return NextResponse.json({success:true,id:order.transaction_id,amount:Number(order.order_amount),content:order.order_code,free:false});
 }
