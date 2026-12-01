@@ -485,13 +485,12 @@ const FORUM_SLIDES_LEGACY: LegacyHeroSlide[] = [
 export const HOME_SLIDES_DATA: CmsHeroSlide[] = [
   {
     theme: "hs-blue",
-    kicker: "GumballZ • Cho thuê API TMĐT",
-    title: "Cho thuê API Shopee, TikTok,\ntự động 24/7",
-    price: "Giá từ **199.000đ/tháng.**",
-    desc: "Thuê API thương mại điện tử theo tháng, trả bằng số dư ví, gói kích hoạt tự động trên API key sau vài giây.",
-    ctaPrimary: { label: "Thuê API ngay", href: "/rent-api" },
-    ctaSecondary: { label: "Xem bảng giá", href: "/rent-api" },
-    points: ["Kích hoạt tự động", "RESTful tài liệu đủ", "Uptime 99.9% ổn định"],
+    kicker: "GumballZ • Tài khoản game",
+    title: "Mua acc game Liên Quân, Free Fire,\ngiao tự động 24/7",
+    desc: "Mua acc game riêng, acc cộng đồng và túi mù — giao acc tự động, không chờ đợi.",
+    ctaPrimary: { label: "Xem tài khoản game", href: "/game-accounts" },
+    ctaSecondary: { label: "Acc cộng đồng", href: "/store/cong-dong" },
+    points: ["Giao acc tự động", "Bảo hành uy tín", "Thanh toán bằng ví"],
     art: "coin",
   },
   {

@@ -2,7 +2,6 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Mail, MessageCircle, BookOpen, UserRound } from "lucide-react";
 import { T } from "./components/language";
 import HeroCarousel from "./components/HeroCarousel";
-import RentApiStrip from "./components/RentApiStrip";
 import HomeSearch from "./components/HomeSearch";
 import LoginStrip from "./components/LoginStrip";
 import FeaturedProducts from "./components/FeaturedProducts";
@@ -20,7 +19,6 @@ export default function HomePage() {
       <div className="flex flex-col gap-3.5">
       <HeroCarousel />
 
-      <RentApiStrip />
       </div>
 
       <HomeSearch />

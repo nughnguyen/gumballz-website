@@ -62,7 +62,6 @@ const STRINGS: StrDict = {
   "nav.tools": { vi: "Thư viện Tool", en: "Tool library" },
   "nav.gameAccounts": { vi: "Tài khoản game", en: "Game accounts" },
   "nav.keys": { vi: "Key", en: "Keys" },
-  "nav.rentApi": { vi: "Thuê API", en: "Rent API" },
   "nav.coiz": { vi: "Nạp Coiz", en: "Top up Coiz" },
   "nav.luckyWheel": { vi: "Vòng quay may mắn", en: "Lucky wheel" },
   "nav.docs": { vi: "Tài liệu", en: "Docs" },
