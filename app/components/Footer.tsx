@@ -25,7 +25,6 @@ function cmsContactText(value: unknown, field: "email" | "url"): string | undefi
 // Mỗi link giữ `label` tiếng Việt để so khớp logic (vd col3 đổi href theo
 // CMS) và `k` để hiển thị qua <T> (Footer là Server Component).
 const col1 = [
-  { label: "Thuê API Shopee, TikTok, Lazada", k: "chrome.footer.linkRentApi", href: "/rent-api" },
   { label: "Tài liệu & Playground API", k: "chrome.footer.linkDocs", href: "/docs" },
   { label: "Chợ Source Code & Tool MMO", k: "chrome.footer.linkMarket", href: "/store" },
   { label: "Đặt đơn lập trình theo yêu cầu", k: "chrome.footer.linkOrder", href: "/orders/new" },
