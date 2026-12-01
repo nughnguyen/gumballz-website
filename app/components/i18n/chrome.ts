@@ -46,6 +46,7 @@ export const chromeStrings: StrDict = {
   "chrome.crumb.rentApi": { vi: "Thuê API", en: "Rent API" },
   "chrome.crumb.forum": { vi: "Diễn đàn", en: "Forum" },
   "chrome.crumb.messages": { vi: "Tin nhắn", en: "Messages" },
+  "chrome.crumb.communityChat": { vi: "Chat cộng đồng", en: "Community chat" },
   "chrome.crumb.assistant": { vi: "Trợ lý AI", en: "AI assistant" },
   "chrome.crumb.myShop": { vi: "Gian hàng của tôi", en: "My shop" },
   "chrome.crumb.gameAccounts": { vi: "Tài khoản game", en: "Game accounts" },
