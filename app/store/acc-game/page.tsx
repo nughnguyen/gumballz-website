@@ -16,8 +16,11 @@ const GAME_LABELS: Record<string, string> = { free_fire: "Free Fire", lien_quan:
 const gameLabel = (game: string, cmsTypes: CmsGameType[]) =>
   cmsTypes.find((t) => t.id === game)?.label || GAME_LABELS[game] || game;
 const GAME_ICONS: Record<string, typeof Gamepad2> = { free_fire: Flame, lien_quan: Swords };
+// Logo mặc định theo game (file local trong public/game-logos/): chỉ dùng
+// khi admin chưa dán logoUrl trong CMS — CMS vẫn ưu tiên cao nhất.
+const DEFAULT_GAME_LOGOS: Record<string, string> = { free_fire: "/game-logos/free-fire.svg", lien_quan: "/game-logos/arena-of-valor.png" };
 const gameLogoUrl = (game: string, cmsTypes: CmsGameType[]) =>
-  cmsTypes.find((t) => t.id === game)?.logoUrl || "";
+  cmsTypes.find((t) => t.id === game)?.logoUrl || DEFAULT_GAME_LOGOS[game] || "";
 const gameCoverUrl = (game: string, cmsTypes: CmsGameType[]) =>
   cmsTypes.find((t) => t.id === game)?.coverUrl || "";
 const money = (n: number) => `${new Intl.NumberFormat("vi-VN").format(n)} ₫`;
@@ -74,7 +77,7 @@ export default function IndividualAccountShop(){
                     return (
                       <div key={g} className="fx-lift flex items-center gap-2.5 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2 shadow-[var(--elevation-card)]">
                         {logo ? (
-                          <img src={logo} alt="" className="size-8 shrink-0 rounded-lg object-contain" />
+                          <img src={logo} alt="" className="h-8 w-auto max-w-[120px] shrink-0 rounded-lg bg-white object-contain" />
                         ) : (
                           <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[var(--primary-light)] text-[var(--primary)]"><Icon size={18} aria-hidden="true" /></span>
                         )}
@@ -132,7 +135,7 @@ export default function IndividualAccountShop(){
                         className={`fx-press inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-bold transition-colors ${active ? "border-[var(--primary)] bg-[var(--primary)] text-white shadow-[var(--elevation-card)]" : "border-[var(--border-strong)] bg-[var(--surface)] text-[var(--muted)] hover:border-[var(--border-focus)] hover:text-[var(--foreground)]"}`}
                       >
                         {logo ? (
-                          <img src={logo} alt="" className="size-[18px] shrink-0 rounded object-contain" />
+                          <img src={logo} alt="" className="h-[18px] w-auto max-w-[64px] shrink-0 rounded bg-white object-contain" />
                         ) : (
                           <Icon size={16} aria-hidden="true" />
                         )}
