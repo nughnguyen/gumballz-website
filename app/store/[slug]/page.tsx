@@ -387,18 +387,22 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-bold uppercase tracking-widest text-primary">{t(lang, "store.checkoutTitle")}</p>
-                <h2 id="product-payment-title" className="mt-1 text-xl font-semibold text-foreground">{t(lang, "store.checkoutMethod")}</h2>
+                <h2 id="product-payment-title" className="mt-1 text-xl font-semibold text-foreground">{product.price_vnd === 0 ? t(lang, "store.getFree") : t(lang, "store.checkoutMethod")}</h2>
               </div>
               <button type="button" onClick={() => setShowPaymentOptions(false)} aria-label={t(lang, "store.close")} className="rounded-lg p-2 text-muted hover:bg-surface-hover"><X size={19} /></button>
             </div>
             <p className="mt-4 text-sm font-medium text-foreground">{product.title} · {money(price, lang)}</p>
-            <label className="mt-3 block text-sm font-medium text-foreground">Voucher code<input value={voucherCode} onChange={e => setVoucherCode(e.target.value.toUpperCase())} maxLength={32} className="neo-field mt-1 w-full" placeholder="Enter a code" /></label>
-            <p className="mt-3 rounded-xl bg-background p-3 text-sm font-medium text-foreground">{tf(lang, "store.walletBalance", { amount: walletBalance === null ? "—" : currency(walletBalance) })}</p>
+            {product.price_vnd > 0 && <label className="mt-3 block text-sm font-medium text-foreground">Voucher code<input value={voucherCode} onChange={e => setVoucherCode(e.target.value.toUpperCase())} maxLength={32} className="neo-field mt-1 w-full" placeholder="Enter a code" /></label>}
+            {product.price_vnd > 0 && <p className="mt-3 rounded-xl bg-background p-3 text-sm font-medium text-foreground">{tf(lang, "store.walletBalance", { amount: walletBalance === null ? "—" : currency(walletBalance) })}</p>}
             {walletBalance !== null && walletBalance < price && <p className="mt-2 text-sm font-medium text-danger">{tf(lang, "store.walletShort", { amount: money(price - walletBalance, lang) })}</p>}
             {notice && <p role="status" className="mt-3 rounded-xl bg-background p-3 text-sm font-medium text-primary">{notice}</p>}
             <label className="mt-4 flex cursor-pointer items-start gap-2.5 text-sm font-medium text-foreground"><input type="checkbox" checked={acceptedTerms} onChange={e => setAcceptedTerms(e.target.checked)} className="mt-0.5 size-4 shrink-0 accent-[var(--primary)]" /><span>{t(lang, "purchase.agreeTerms")} <Link href="/terms" target="_blank" className="font-bold text-primary underline">{t(lang, "purchase.termsLink")}</Link>{t(lang, "purchase.agreeTermsPost")}</span></label>
             {product.price_vnd > 0 && <button type="button" onClick={() => void checkout(product, "wallet")} disabled={busy || !acceptedTerms} className="neo-button mt-5 w-full disabled:cursor-not-allowed disabled:opacity-50">{busy ? <><LoaderCircle size={17} className="animate-spin" /> {t(lang, "store.processing")}</> : t(lang, "store.payWallet")}</button>}
-            <button type="button" onClick={() => void checkout(product, "banking")} disabled={busy || !acceptedTerms} className={`neo-button-secondary w-full ${product.price_vnd > 0 ? "mt-3" : "mt-5"}`}>{t(lang, "store.payBank")}</button>
+            {product.price_vnd === 0 ? (
+              <button type="button" onClick={() => void checkout(product, "banking")} disabled={busy || !acceptedTerms} className="neo-button mt-5 w-full disabled:cursor-not-allowed disabled:opacity-50">{busy ? <><LoaderCircle size={17} className="animate-spin" /> {t(lang, "store.processing")}</> : t(lang, "store.getFree")}</button>
+            ) : (
+              <button type="button" onClick={() => void checkout(product, "banking")} disabled={busy || !acceptedTerms} className="neo-button-secondary mt-3 w-full">{t(lang, "store.payBank")}</button>
+            )}
             <button type="button" onClick={() => setShowPaymentOptions(false)} disabled={busy} className="mt-4 w-full text-sm font-medium text-muted underline">{t(lang, "store.later")}</button>
           </section>
         </div>

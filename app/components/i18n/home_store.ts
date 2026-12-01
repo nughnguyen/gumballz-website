@@ -122,6 +122,7 @@ export const homeStoreStrings: StrDict = {
   "store.downloading": { vi: "Đang tải…", en: "Downloading…" },
   "store.creatingOrder": { vi: "Đang tạo đơn…", en: "Creating order…" },
   "store.getNow": { vi: "Nhận ngay", en: "Get now" },
+  "store.getFree": { vi: "Nhận miễn phí", en: "Get for free" },
   "store.buyNow": { vi: "Mua ngay", en: "Buy now" },
   "store.checkoutFail": { vi: "Không thể tạo đơn hàng.", en: "Couldn't create the order." },
   "store.serverNoReply": { vi: "Máy chủ chưa phản hồi. Vui lòng thử lại.", en: "The server didn't respond. Please try again." },
