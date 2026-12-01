@@ -80,10 +80,10 @@ export const chromeStrings: StrDict = {
   "chrome.topbar.langSwitchedMsg": { vi: "Giao diện đã chuyển sang Tiếng Việt.", en: "Topbar and sidebar are now in English. Full English UI is coming soon — prices stay in VND." },
 
   // Footer (Server Component, dùng <T k="..." />)
-  "chrome.footer.ctaKicker": { vi: "Bắt đầu trong vài phút", en: "Get started in minutes" },
+  "chrome.footer.ctaKicker": { vi: "Mua acc trong vài phút", en: "Buy an account in minutes" },
   "chrome.footer.ctaTitle": { vi: "Sẵn sàng tăng tốc cùng GumballZ?", en: "Ready to speed up with GumballZ?" },
-  "chrome.footer.ctaDesc": { vi: "Thuê API Shopee, TikTok, Lazada — hoặc đặt đơn lập trình theo đúng yêu cầu của bạn. Kích hoạt tự động, không chờ đợi.", en: "Rent Shopee, TikTok, Lazada APIs — or order custom development exactly how you want it. Instant activation, no waiting." },
-  "chrome.footer.rentApiNow": { vi: "Thuê API ngay →", en: "Rent an API now →" },
+  "chrome.footer.ctaDesc": { vi: "Mua acc game Liên Quân, Free Fire, acc cộng đồng — giao acc tự động, không chờ đợi.", en: "Buy Liên Quân, Free Fire and community game accounts — automatic delivery, no waiting." },
+  "chrome.footer.viewGameAccounts": { vi: "Xem tài khoản game →", en: "Browse game accounts →" },
   "chrome.footer.orderCustom": { vi: "Đặt đơn theo yêu cầu", en: "Order custom work" },
   "chrome.footer.about": { vi: "Hệ sinh thái cho thuê API thương mại điện tử tốc độ cao (Shopee, TikTok, Lazada, Taobao), chợ Source Code, Tool MMO và dịch vụ lập trình tự động hóa theo yêu cầu.", en: "A high-speed e-commerce API rental ecosystem (Shopee, TikTok, Lazada, Taobao), a Source Code and MMO Tool marketplace, and on-demand automation development services." },
   "chrome.footer.badgeAuto": { vi: "Kích hoạt tự động 24/7", en: "24/7 automatic activation" },

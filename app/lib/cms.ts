@@ -88,6 +88,10 @@ export type CmsGameType = {
   label: string;
   labelEn?: string;
   visible: boolean;
+  /** URL logo game (dán bởi admin) — hiện trong pill chọn loại game. */
+  logoUrl?: string;
+  /** URL ảnh bìa game (dán bởi admin) — fallback khi danh mục chưa có ảnh bìa riêng. */
+  coverUrl?: string;
 };
 
 export type CmsGameAccounts = {
@@ -637,6 +641,8 @@ function validateGameAccounts(value: Record<string, unknown>): string | null {
       reqStr(g, "id", MAX_STR, `ID loại game ${i + 1}`),
       reqStr(g, "label", MAX_STR, `Nhãn loại game ${i + 1}`),
       optStr(g, "labelEn", MAX_STR, `Nhãn tiếng Anh loại game ${i + 1}`),
+      optUrl(g, "logoUrl", `Logo loại game ${i + 1}`),
+      optUrl(g, "coverUrl", `Ảnh bìa loại game ${i + 1}`),
       reqBool(g, "visible", `Cờ hiển thị loại game ${i + 1}`),
     ]);
     if (err) return err;

@@ -1,7 +1,7 @@
 // Editor quản lý hub Tài khoản game (/game-accounts) + bộ chọn loại game
 // ở /store/acc-game — controlled component { value, onChange }.
 // - Mục con: tiêu đề/mô tả/link/icon/visible/thứ tự (như DocsEditor).
-// - Loại game: nhãn/visible/thứ tự; id loại game CHỈ được chọn trong số id
+// - Loại game: nhãn/logo/ảnh bìa/visible/thứ tự; id loại game CHỈ được chọn trong số id
 //   thật đang có (đọc từ /api/external-accounts/categories — cột game của
 //   bảng external_game_account_categories; hiện chỉ có free_fire, lien_quan).
 //   Không cho tự bịa id mới: ô thêm chỉ hiện các id thật chưa có trong list.
@@ -231,7 +231,29 @@ export function GameAccountsEditor({
                 Nhãn hiển thị
                 <input value={g.label} onChange={(e) => updateGameType(i, { label: e.target.value })} className={field} />
               </label>
+              <label className={label}>
+                Logo game (URL)
+                <input
+                  value={g.logoUrl || ""}
+                  onChange={(e) => updateGameType(i, { logoUrl: e.target.value ? e.target.value : undefined })}
+                  placeholder="https://…/logo.png"
+                  className={field}
+                />
+              </label>
+              <label className={label}>
+                Ảnh bìa game (URL)
+                <input
+                  value={g.coverUrl || ""}
+                  onChange={(e) => updateGameType(i, { coverUrl: e.target.value ? e.target.value : undefined })}
+                  placeholder="https://…/cover.jpg"
+                  className={field}
+                />
+              </label>
             </div>
+            <p className="text-xs font-semibold text-[var(--muted)]">
+              Logo hiện trong pill chọn loại game, ảnh bìa làm ảnh dự phòng cho danh mục chưa có ảnh bìa riêng. Để
+              trống thì giữ icon/ảnh mặc định như hiện tại.
+            </p>
             <label className="flex cursor-pointer items-center gap-3 text-sm font-bold">
               <input
                 type="checkbox"

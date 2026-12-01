@@ -89,7 +89,7 @@ export async function Footer(){
             <p className="mt-1.5 text-sm leading-6 text-[var(--muted)]"><T k="chrome.footer.ctaDesc" /></p>
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-3">
-            <Link href="/rent-api" className="hub-btn"><T k="chrome.footer.rentApiNow" /></Link>
+            <Link href="/game-accounts" className="hub-btn"><T k="chrome.footer.viewGameAccounts" /></Link>
             <Link href="/orders/new" className="hub-btn-secondary"><T k="chrome.footer.orderCustom" /></Link>
           </div>
         </div>
