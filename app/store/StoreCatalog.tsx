@@ -7,6 +7,7 @@ import { ArrowUpRight, Box, Check, ChevronLeft, ChevronRight, CircleHelp, Downlo
 import { supabase } from "@/app/utils/supabaseClient";
 import { t, tf, useLang, type Lang } from "../components/language";
 import HeroCarousel, { type HeroSlide } from "../components/HeroCarousel";
+import PurchaseSuccessDialog from "../components/PurchaseSuccessDialog";
 import RecentSales from "./RecentSales";
 
 /* ------------------------------------------------------------------ */
@@ -184,7 +185,7 @@ export default function StoreCatalog() {
   const router = useRouter(); const params = useSearchParams();
   const category = (filters.some(x => x.id === params.get("category")) ? params.get("category") : "all") as Category;
   const [products, setProducts] = useState<Product[]>([]); const [loading, setLoading] = useState(true); const [loadError, setLoadError] = useState(false);
-  const [search, setSearch] = useState(params.get("q") || ""); const [busy, setBusy] = useState(""); const [notice, setNotice] = useState(""); const [checkoutProduct, setCheckoutProduct] = useState<Product | null>(null); const [walletBalance, setWalletBalance] = useState(0); const [voucherCode, setVoucherCode] = useState(""); const [purchased, setPurchased] = useState<string[]>([]); const [purchasedTransactions, setPurchasedTransactions] = useState<Record<string, string>>({});
+  const [search, setSearch] = useState(params.get("q") || ""); const [busy, setBusy] = useState(""); const [notice, setNotice] = useState(""); const [checkoutProduct, setCheckoutProduct] = useState<Product | null>(null); const [walletBalance, setWalletBalance] = useState(0); const [voucherCode, setVoucherCode] = useState(""); const [purchased, setPurchased] = useState<string[]>([]); const [purchasedTransactions, setPurchasedTransactions] = useState<Record<string, string>>({}); const [acceptedTerms, setAcceptedTerms] = useState(false); const [purchaseSuccess, setPurchaseSuccess] = useState<null | { transactionId: string; amount: number; category: Product["category"] }>(null);
   const [sort, setSort] = useState<SortId>("featured"); const [view, setView] = useState<ViewMode>("grid"); const [page, setPage] = useState(1);
   const checkoutHandled = useRef("");
   useEffect(() => { let active = true; fetch("/api/products", { cache: "no-store" }).then(r => r.json()).then(d => { if (active && d.success) setProducts((d.data || []).filter((p: Product) => (p.category as string) !== "game_account")); else if (active) setLoadError(true); }).catch(() => { if (active) setLoadError(true); }).finally(() => { if (active) setLoading(false) }); return () => { active = false } }, []);
@@ -214,12 +215,16 @@ export default function StoreCatalog() {
       const response = await fetch("/api/products/checkout", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${sessionData.session.access_token}` }, body: JSON.stringify({ productId: p.id, paymentMethod, voucherCode }) }); const order = await response.json();
       if (!response.ok || !order.success) { setNotice(order.error || t(lang, "store.checkoutFail")); return }
       setCheckoutProduct(null);
-      if (order.paidWithWallet) { if (order.category === "key") { const check = await fetch(`/api/check-transaction?id=${encodeURIComponent(order.id)}`, { headers: { Authorization: `Bearer ${sessionData.session.access_token}` }, cache: "no-store" }); const issued = await check.json(); if (issued.success && issued.key) { router.push(`/keys/claim?key=${encodeURIComponent(issued.key)}`); return } } router.push("/account"); return }
-      if (order.free) { if (order.category === "key") { const check = await fetch(`/api/check-transaction?id=${encodeURIComponent(order.id)}`, { headers: { Authorization: `Bearer ${sessionData.session.access_token}` }, cache: "no-store" }); const issued = await check.json(); if (issued.success && issued.key) { router.push(`/keys/claim?key=${encodeURIComponent(issued.key)}`); return } } router.push("/account"); return }
+      if (order.paidWithWallet) { if (order.category === "key") { const check = await fetch(`/api/check-transaction?id=${encodeURIComponent(order.id)}`, { headers: { Authorization: `Bearer ${sessionData.session.access_token}` }, cache: "no-store" }); const issued = await check.json(); if (issued.success && issued.key) { router.push(`/keys/claim?key=${encodeURIComponent(issued.key)}`); return } } setPurchaseSuccess({ transactionId: order.id, amount: typeof order.amount === "number" ? order.amount : 0, category: order.category || p.category }); return }
+      if (order.free) { if (order.category === "key") { const check = await fetch(`/api/check-transaction?id=${encodeURIComponent(order.id)}`, { headers: { Authorization: `Bearer ${sessionData.session.access_token}` }, cache: "no-store" }); const issued = await check.json(); if (issued.success && issued.key) { router.push(`/keys/claim?key=${encodeURIComponent(issued.key)}`); return } } setPurchaseSuccess({ transactionId: order.id, amount: typeof order.amount === "number" ? order.amount : 0, category: order.category || p.category }); return }
       const expiry = Math.floor(Date.now() / 1000) + 600; router.push(`/payment?amount=${order.amount}&content=${encodeURIComponent(order.content)}&method=Banking&expiry=${expiry}&txId=${order.id}`);
     } catch { setNotice(t(lang, "store.serverNoReply")) } finally { setBusy("") }
   }, [lang, router, voucherCode]);
   useEffect(() => { let active = true; void (async () => { const { data } = await supabase.auth.getSession(); if (!data.session) return; const r = await fetch("/api/products/purchased", { headers: { Authorization: `Bearer ${data.session.access_token}` }, cache: "no-store" }); const d = await r.json(); if (active && d.success) { setPurchased(d.ids || []); setPurchasedTransactions(d.downloads || {}) } })(); return () => { active = false } }, []);
+  async function downloadPurchasedByTx(transactionId: string) {
+    setNotice("");
+    try { const { data: sessionData } = await supabase.auth.getSession(); const response = await fetch(`/api/product-download?transactionId=${encodeURIComponent(transactionId)}`, { headers: { Authorization: `Bearer ${sessionData.session?.access_token || ""}` }, cache: "no-store" }); const result = await response.json(); if (result.success && result.url) window.location.assign(result.url); else setNotice(result.error || t(lang, "wallet.errDownload")); } catch { setNotice(t(lang, "wallet.errDownload")); }
+  }
   async function downloadPurchased(productId: string) {
     const transactionId = purchasedTransactions[productId];
     if (!transactionId) { setNotice(t(lang, "store.noTx")); return }
@@ -229,7 +234,9 @@ export default function StoreCatalog() {
   const buy = useCallback(async (p: Product) => {
     setNotice("");
     if (p.category === "coiz") { router.push("/store/coiz"); return }
-    if (p.price_vnd === 0) { await checkout(p, "banking"); return }
+    // Kể cả sản phẩm miễn phí cũng mở hộp thoại thanh toán để tick checkbox
+    // xác nhận mua rồi mới checkout — không checkout thẳng nữa.
+    setAcceptedTerms(false);
     setBusy(p.id);
     try {
       const { data: sessionData } = await supabase.auth.getSession(); if (!sessionData.session) { router.push(`/login?next=${encodeURIComponent(`/store?checkout=${p.id}`)}`); return }
@@ -426,13 +433,15 @@ export default function StoreCatalog() {
             <label className="mt-3 block text-sm font-medium text-foreground">Voucher code<input value={voucherCode} onChange={e => setVoucherCode(e.target.value.toUpperCase())} maxLength={32} className="neo-field mt-1 w-full" placeholder="Enter a code" /></label>
             <p className="mt-3 rounded-xl bg-background p-3 text-sm font-medium text-foreground">{tf(lang, "store.walletBalance", { amount: currency(walletBalance) })}</p>
             {walletBalance < finalPrice(checkoutProduct) && <p className="mt-2 text-sm font-medium text-danger">{tf(lang, "store.walletShort", { amount: money(finalPrice(checkoutProduct) - walletBalance, lang) })}</p>}
+            <label className="mt-4 flex cursor-pointer items-start gap-2.5 text-sm font-medium text-foreground"><input type="checkbox" checked={acceptedTerms} onChange={e => setAcceptedTerms(e.target.checked)} className="mt-0.5 size-4 shrink-0 accent-[var(--primary)]" /><span>{t(lang, "purchase.agreeTerms")} <Link href="/terms" target="_blank" className="font-bold text-primary underline">{t(lang, "purchase.termsLink")}</Link>{t(lang, "purchase.agreeTermsPost")}</span></label>
             {notice && <p role="status" className="mt-3 rounded-xl bg-background p-3 text-sm text-muted">{notice}</p>}
-            <button type="button" onClick={() => void checkout(checkoutProduct, "wallet")} disabled={busy === checkoutProduct.id} className="neo-button mt-5 w-full disabled:cursor-not-allowed disabled:opacity-50">{t(lang, "store.payWallet")}</button>
-            <button type="button" onClick={() => void checkout(checkoutProduct, "banking")} disabled={busy === checkoutProduct.id} className="neo-button-secondary mt-3 w-full">{t(lang, "store.payBank")}</button>
+            {finalPrice(checkoutProduct) > 0 && <button type="button" onClick={() => void checkout(checkoutProduct, "wallet")} disabled={busy === checkoutProduct.id || !acceptedTerms} className="neo-button mt-5 w-full disabled:cursor-not-allowed disabled:opacity-50">{t(lang, "store.payWallet")}</button>}
+            <button type="button" onClick={() => void checkout(checkoutProduct, "banking")} disabled={busy === checkoutProduct.id || !acceptedTerms} className="neo-button-secondary mt-3 w-full">{t(lang, "store.payBank")}</button>
             <button type="button" onClick={() => setCheckoutProduct(null)} disabled={busy === checkoutProduct.id} className="mt-4 w-full text-sm font-medium text-muted underline">{t(lang, "store.later")}</button>
           </section>
         </div>
       )}
+      {purchaseSuccess && <PurchaseSuccessDialog open={!!purchaseSuccess} onClose={() => setPurchaseSuccess(null)} amount={purchaseSuccess.amount} download={purchaseSuccess.category === "tool" ? { label: t(lang, "purchase.downloadNow"), onDownload: () => void downloadPurchasedByTx(purchaseSuccess.transactionId) } : null} />}
     </main>
   );
 }
