@@ -1,9 +1,9 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Mail, ShieldCheck, Wallet, Zap } from "lucide-react";
+import { ShieldCheck, Wallet, Zap } from "lucide-react";
 import { supabase } from "@/app/utils/supabaseClient";
 import { GoogleIcon } from "../components/GoogleIcon";
 import { t, useLang } from "../components/language";
@@ -16,24 +16,8 @@ const FEATURES = [
 
 export default function LoginPage() {
   const lang = useLang();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [busy, setBusy] = useState(false);
   const [googleBusy, setGoogleBusy] = useState(false);
   const [message, setMessage] = useState("");
-
-  async function submit(event: FormEvent) {
-    event.preventDefault(); setBusy(true); setMessage("");
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-    setBusy(false);
-    if (error) { setMessage(t(lang, "auth.loginFailed")); return; }
-    const next = new URLSearchParams(location.search).get("next");
-    const destination = next ? new URL(next, location.origin) : null;
-    const validNext = destination?.origin === location.origin ? destination.pathname + destination.search + destination.hash : null;
-    if (validNext && !validNext.startsWith("/admin")) { location.assign(validNext); return; }
-    const adminCheck = await fetch("/api/admin/session", { headers: { Authorization: `Bearer ${data.session?.access_token || ""}` }, cache: "no-store" });
-    location.assign(adminCheck.ok ? "/admin" : "/account");
-  }
 
   async function loginWithGoogle() {
     setGoogleBusy(true); setMessage("");
@@ -76,8 +60,8 @@ export default function LoginPage() {
           </ul>
         </aside>
 
-        {/* Form đăng nhập */}
-        <section className="p-6 sm:p-10">
+        {/* Đăng nhập bằng Google */}
+        <section className="flex flex-col justify-center p-6 sm:p-10">
           <div className="flex flex-col items-start">
             <h2 className="text-2xl font-black tracking-tight text-foreground">{t(lang, "auth.loginTitle")}</h2>
             <p className="mt-2 text-sm font-medium leading-6 text-muted">{t(lang, "auth.loginSub")}</p>
@@ -85,35 +69,20 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => void loginWithGoogle()}
-              disabled={googleBusy || busy}
-              className="mt-6 inline-flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-border-strong bg-white px-4 text-sm font-bold text-[#1f1f1f] shadow-sm transition hover:bg-[#f8fafc] active:scale-[0.99] disabled:opacity-60 dark:border-white/15 dark:bg-white dark:hover:bg-white/90"
+              disabled={googleBusy}
+              className="mt-8 inline-flex h-14 w-full items-center justify-center gap-3 rounded-2xl border border-border-strong bg-white px-4 text-base font-bold text-[#1f1f1f] shadow-[0_10px_28px_-10px_rgba(3,4,94,.35)] transition hover:bg-[#f8fafc] active:scale-[0.99] disabled:opacity-60 dark:border-white/15 dark:bg-white dark:hover:bg-white/90"
             >
-              <GoogleIcon size={20} />
+              <GoogleIcon size={22} />
               {googleBusy ? t(lang, "auth.loggingIn") : t(lang, "auth.googleButton")}
             </button>
-            <div className="mt-6 flex w-full items-center gap-3 text-xs font-bold text-muted" aria-hidden="true">
-              <span className="h-px flex-1 bg-border-strong" />
-              <span>{t(lang, "auth.orEmail")}</span>
-              <span className="h-px flex-1 bg-border-strong" />
-            </div>
-            <form onSubmit={submit} className="mt-6 w-full space-y-4 text-left">
-              <label className="block text-sm font-semibold">Email
-                <div className="mt-2 flex h-12 items-center gap-3 rounded-xl border border-[var(--border-strong)] bg-[var(--background)] px-3 focus-within:border-[var(--border-focus)] focus-within:shadow-[0_0_0_3px_var(--ring-focus)]">
-                  <Mail size={17} className="shrink-0 text-[var(--muted)]" />
-                  <input required type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[var(--muted)]" placeholder="you@example.com" />
-                </div>
-              </label>
-              <label className="block text-sm font-semibold">{t(lang, "auth.password")}
-                <input required type="password" autoComplete="current-password" value={password} onChange={event => setPassword(event.target.value)} className="neo-field mt-2 h-12" placeholder={t(lang, "auth.passwordPlaceholder")} />
-              </label>
-              <button disabled={busy || googleBusy} className="inline-flex h-12 w-full shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[linear-gradient(120deg,#023E8A,#0077B6_60%,#00B4D8)] px-4 text-sm font-bold text-white shadow-[0_10px_24px_-8px_rgba(2,62,138,.6)] outline-none transition active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50">
-                {busy ? t(lang, "auth.loggingIn") : <>{t(lang, "topbar.login")} <ArrowRight size={17} /></>}
-              </button>
-            </form>
-            <div className="mt-6 w-full border-t border-border-strong pt-5 text-center">
-              <p className="text-sm text-muted">{t(lang, "auth.noAccount")}</p>
-              <Link href="/register" onClick={(event) => { const next = new URLSearchParams(window.location.search).get("next"); if (next) event.currentTarget.href = `/register?next=${encodeURIComponent(next)}`; }} className="mt-3 inline-flex h-10 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-border-strong bg-surface px-4 text-sm font-medium text-foreground outline-none transition-colors hover:bg-[var(--button-hover)]">{t(lang, "auth.createAccount")}</Link>
-            </div>
+            <p className="mt-5 text-center text-xs font-medium leading-5 text-muted">
+              {t(lang, "auth.googleOnlyNote")}
+            </p>
+            <p className="mt-6 w-full border-t border-border-strong pt-5 text-center text-xs leading-5 text-muted">
+              {t(lang, "auth.agreeTermsShort")}{" "}
+              <Link href="/terms" target="_blank" className="font-bold text-primary underline">{t(lang, "purchase.termsLink")}</Link>
+              {t(lang, "purchase.agreeTermsPost")}
+            </p>
           </div>
         </section>
       </div>

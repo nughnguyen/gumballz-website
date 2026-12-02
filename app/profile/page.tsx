@@ -92,6 +92,10 @@ export default function ProfilePage() {
   const [newEmail, setNewEmail] = useState("");
   const [emailChanging, setEmailChanging] = useState(false);
 
+  // Tài khoản đăng nhập bằng Google không có mật khẩu email: ẩn mục đổi
+  // email/mật khẩu với họ (mặc định false, bật khi app_metadata có 'email').
+  const [hasEmailLogin, setHasEmailLogin] = useState(false);
+
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -109,10 +113,19 @@ export default function ProfilePage() {
       const { data } = await supabase.auth.getUser();
       if (!data.user) { location.assign("/login?next=/profile"); return; }
       const meta = (data.user.user_metadata || {}) as Record<string, unknown>;
+      const appMeta = (data.user.app_metadata || {}) as Record<string, unknown>;
+      const providers = Array.isArray(appMeta.providers)
+        ? (appMeta.providers as string[])
+        : typeof appMeta.provider === "string"
+          ? [appMeta.provider]
+          : [];
+      if (!active) return;
+      setHasEmailLogin(providers.includes("email"));
       const local = loadLocalDraft();
       const pick = (key: string, draftKey?: string) => strOf(meta[key]) || (draftKey ? strOf(local.draft[draftKey]) : "");
       const initial = {
-        fullName: pick("display_name", "fullName") || (data.user.email || "GumballZ").split("@")[0],
+        // Google trả tên qua full_name — dùng làm tên hiển thị khi chưa có display_name.
+        fullName: pick("display_name", "fullName") || strOf(meta.full_name) || (data.user.email || "GumballZ").split("@")[0],
         phone: pick("phone", "phone"),
         zalo: pick("zalo", "zalo"),
         telegram: pick("telegram", "telegram"),
@@ -424,7 +437,7 @@ export default function ProfilePage() {
             </form>
           </section>
 
-          <section aria-label={t(lang, "profile.changeEmailTitle")} className="hub-card p-6 sm:p-7">
+          {hasEmailLogin && (<section aria-label={t(lang, "profile.changeEmailTitle")} className="hub-card p-6 sm:p-7">
             <h2 className="flex items-center gap-2 text-lg font-black text-[var(--foreground)]">
               <Mail size={18} className="text-[var(--primary)]" /> {t(lang, "profile.changeEmailTitle")}
             </h2>
@@ -446,9 +459,9 @@ export default function ProfilePage() {
                 <Save size={17} /> {emailChanging ? t(lang, "profile.saving") : t(lang, "profile.sendConfirmLink")}
               </button>
             </form>
-          </section>
+          </section>)}
 
-          <section aria-label={t(lang, "profile.changePasswordTitle")} className="hub-card p-6 sm:p-7">
+          {hasEmailLogin && (<section aria-label={t(lang, "profile.changePasswordTitle")} className="hub-card p-6 sm:p-7">
             <h2 className="flex items-center gap-2 text-lg font-black text-[var(--foreground)]">
               <Lock size={18} className="text-[var(--primary)]" /> {t(lang, "profile.changePasswordTitle")}
             </h2>
@@ -490,7 +503,12 @@ export default function ProfilePage() {
                 <Save size={17} /> {pwChanging ? t(lang, "profile.saving") : t(lang, "profile.changePassword")}
               </button>
             </form>
-          </section>
+          </section>)}
+          {!hasEmailLogin && (
+            <section className="hub-card p-6 sm:p-7">
+              <p className="text-sm leading-6 text-[var(--muted)]">{t(lang, "profile.googleAccountNote")}</p>
+            </section>
+          )}
         </div>
 
         <div className="min-w-0 space-y-5">
