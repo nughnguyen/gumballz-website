@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import {
   Copy,
@@ -71,24 +71,6 @@ function PaymentCard() {
   const [dialogDownloadable, setDialogDownloadable] = useState(false);
   const [dialogFulfillment, setDialogFulfillment] = useState<string | null>(null);
 
-  const resolveAppLicenseKey = useCallback(async (transactionId: string, existingKey?: string) => {
-    if (existingKey) return existingKey;
-    const token = sessionStorage.getItem(`gbz-app-license:${transactionId}`);
-    if (!token) return null;
-    try {
-      const response = await fetch(`/api/app-licenses/status?id=${encodeURIComponent(transactionId)}`, {
-        headers: { 'x-activation-token': token },
-        cache: 'no-store',
-      });
-      const result = await response.json();
-      if (response.ok && result.success && typeof result.key === 'string') {
-        sessionStorage.removeItem(`gbz-app-license:${transactionId}`);
-        return result.key as string;
-      }
-    } catch { /* app license can be polled again after payment settles */ }
-    return null;
-  }, []);
-
   useEffect(() => {
     if (!txId) return;
     fetch(`/api/payment-details?id=${encodeURIComponent(txId)}`, { cache: "no-store" })
@@ -156,10 +138,6 @@ function PaymentCard() {
                 if (typeof data.fulfillment === "string") setDialogFulfillment(data.fulfillment);
                 if (data.downloadable === true) setDialogDownloadable(true);
                 if (data.key) setGeneratedKey(data.key);
-                else if (data.type === 'app_license' && txId) {
-                    const key = await resolveAppLicenseKey(txId);
-                    if (key) setGeneratedKey(key);
-                }
             } else if (data.status === 'expired') {
                 setIsExpired(true);
             }
@@ -169,7 +147,7 @@ function PaymentCard() {
         }
     }
     checkInitialStatus();
-  }, [txId, content, resolveAppLicenseKey]);
+  }, [txId, content]);
 
   useEffect(() => {
     const providerParam = searchParams.get("provider");
@@ -269,10 +247,6 @@ function PaymentCard() {
           if (typeof data.fulfillment === "string") setDialogFulfillment(data.fulfillment);
           if (data.downloadable === true) setDialogDownloadable(true);
           if (data.key) setGeneratedKey(data.key);
-          else if (data.type === 'app_license' && txId) {
-            const key = await resolveAppLicenseKey(txId);
-            if (key) setGeneratedKey(key);
-          }
           clearInterval(interval);
         } else if (data.manualReviewRequested) {
           setManualReviewRequested(true);
@@ -280,7 +254,7 @@ function PaymentCard() {
       } catch (e) { console.error(e); }
     }, 5000);
     return () => clearInterval(interval);
-  }, [content, txId, isExpired, status, resolveAppLicenseKey]);
+  }, [content, txId, isExpired, status]);
 
   const formatTime = (seconds: number) => {
     const m = Math.floor(seconds / 60);
@@ -319,8 +293,8 @@ function PaymentCard() {
         >
           {/* Content Grid - 2 Columns: QR + Payment Info */}
           <div className="clay-card grid w-full min-w-0 gap-6 p-5 sm:p-7 lg:grid-cols-[minmax(280px,0.75fr)_minmax(0,1.8fr)] lg:gap-8">
-            {/* Left Column: QR + Download Button */}
-            <div className="min-w-0">
+            {/* Left Column: QR + Download Button (khi thanh cong thi trai rong, can giua) */}
+            <div className={status === "success" ? "mx-auto w-full max-w-2xl lg:col-span-2" : "min-w-0"}>
               {/* QR Code Card */}
               <div className="w-full min-w-0">
                 {status === "success" ? (
@@ -338,23 +312,24 @@ function PaymentCard() {
                     </div>
 
                     {generatedKey && (
-                      <div className="clay-card p-6 bg-gradient-to-br from-purple-50 to-white space-y-4">
-                        <div className="flex items-center gap-2 text-purple-600 font-bold">
-                          <Key className="w-5 h-5" /> {t(lang, "pay.yourVipKey")}
-                        </div>
-                        <div className="flex items-center gap-3">
-                          <div className="min-w-0 flex-grow break-all bg-[var(--secondary)] border border-[var(--border-strong)] p-4 rounded-xl font-mono text-lg font-black text-[var(--foreground)] shadow-[var(--elevation-card)]">
-                            {generatedKey}
-                          </div>
+                      <div className="rounded-2xl border-2 border-purple-300 bg-[var(--surface)] p-5 text-left shadow-[var(--elevation-card)] sm:p-6">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <span className="flex items-center gap-2 font-black text-[#a855f7]">
+                            <Key className="h-5 w-5" /> {t(lang, "pay.yourVipKey")}
+                          </span>
                           <button
+                            type="button"
                             onClick={() => handleCopy(generatedKey, "gen-key")}
-                            className="p-4 bg-purple-500 border border-[var(--border-strong)] rounded-xl text-white shadow-[var(--elevation-card)] hover:shadow-[var(--elevation-card)] hover:translate-x-px hover:translate-y-px transition-all"
+                            className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#a855f7] px-4 py-2 text-sm font-black text-white shadow-[var(--elevation-card)] transition hover:brightness-110"
                           >
-                            {copied === "gen-key" ? <Check /> : <Copy />}
+                            {copied === "gen-key" ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                            {copied === "gen-key" ? t(lang, "keys.copied") : t(lang, "keys.copyKey")}
                           </button>
                         </div>
-                        <p className="text-xs text-[var(--muted)] font-bold">{t(lang, "pay.pasteToActivate")}</p>
-
+                        <p className="mt-4 break-all rounded-xl bg-[var(--background)] p-4 font-mono text-sm font-bold leading-6 text-[var(--foreground)] ring-1 ring-[var(--border-strong)]">
+                          {generatedKey}
+                        </p>
+                        <p className="mt-3 text-xs font-bold text-[var(--muted)]">{t(lang, "pay.pasteToActivate")}</p>
                       </div>
                     )}
                     <Link href="/" className="clay-button w-full flex items-center justify-center gap-2">
