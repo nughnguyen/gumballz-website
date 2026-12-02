@@ -1,18 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, BookOpen, KeyRound, Mail, ShieldCheck, Smartphone, Terminal } from "lucide-react";
+import { ArrowRight, BookOpen, KeyRound, Laptop, Mail, ShieldCheck, Smartphone, Terminal } from "lucide-react";
 import { useLang, t } from "@/app/components/language";
 
-// Trang hub Key: chỉ điều hướng tới 3 mục con (Mod Menu / Roblox / Kích hoạt
-// bản quyền). Mua key nằm ở /keys/mod-menu và /keys/roblox, kiểm tra +
-// kích hoạt key nằm ở /keys/activate.
+// Trang hub Key: chỉ điều hướng tới 4 mục con (Mod Menu / Roblox / Kích hoạt
+// bản quyền (mua license ứng dụng) / Kiểm tra key). Mua key nằm ở
+// /keys/mod-menu và /keys/roblox, mua license ứng dụng ở /keys/apps,
+// kiểm tra key nằm ở /keys/activate.
 export default function KeysHubPage() {
   const lang = useLang();
   const cards = [
     { href: "/keys/mod-menu", icon: Smartphone, title: "Mod Menu", desc: t(lang, "keys.modMenuDesc") },
     { href: "/keys/roblox", icon: Terminal, title: "Roblox", desc: t(lang, "keys.robloxDesc") },
-    { href: "/keys/activate", icon: KeyRound, title: t(lang, "keys.activate"), desc: t(lang, "keys.activateDesc") },
+    { href: "/keys/apps", icon: Laptop, title: t(lang, "keys.activate"), desc: t(lang, "keys.appsDesc") },
+    { href: "/keys/activate", icon: KeyRound, title: t(lang, "keys.checkKey"), desc: t(lang, "keys.activateDesc") },
   ];
   return <main className="min-h-screen bg-[var(--background)] px-4 pb-16 pt-6 sm:px-6 lg:px-8"><div className="mx-auto max-w-6xl">
     {/* Hero mua key: nền trời sao như các tab acc game; KHÔNG còn breadcrumb
@@ -33,7 +35,7 @@ export default function KeysHubPage() {
 
     <section className="mt-8" aria-labelledby="key-hub-title">
       <h2 id="key-hub-title" className="text-lg font-semibold">{t(lang, "keys.chooseService")}</h2>
-      <div className="mt-5 grid gap-4 md:grid-cols-3">
+      <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map(({ href, icon: Icon, title, desc }) => (
           <Link key={href} href={href} className="hub-card group flex flex-col p-5 transition-colors hover:border-[var(--border-focus)] sm:p-6">
             <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[var(--primary-light)] text-[var(--primary)]"><Icon size={21} /></span>

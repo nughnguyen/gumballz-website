@@ -31,6 +31,8 @@ function breadcrumbFor(pathname: string, lang: Lang): Crumb[] {
     "/keys/mod-menu": [seg("chrome.crumb.keys", "/keys"), seg("chrome.crumb.modMenu")],
     "/keys/roblox": [seg("chrome.crumb.keys", "/keys"), seg("chrome.crumb.roblox")],
     "/keys/activate": [seg("chrome.crumb.keys", "/keys"), seg("chrome.crumb.activateKey")],
+    "/keys/apps": [seg("chrome.crumb.keys", "/keys"), seg("chrome.crumb.activateKey")],
+    "/licenses": [seg("chrome.crumb.keys", "/keys"), { label: "License ứng dụng" }],
     "/keys/claim": [seg("chrome.crumb.keys", "/keys"), seg("chrome.crumb.claimKey")],
     "/key/receive": [seg("chrome.crumb.keys", "/keys"), seg("chrome.crumb.claimKey")],
     "/courses": [seg("chrome.crumb.courses")],

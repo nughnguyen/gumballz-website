@@ -4,6 +4,8 @@ import { generateModKey, generateRobloxKey } from '@/app/lib/key-generator';
 import { checkRateLimit, rateLimitResponse } from '@/app/utils/rateLimit';
 import { getAuthenticatedUser } from '@/app/utils/adminAuth';
 import { notifyPayosCompleted } from '@/app/utils/notifyPayosCompleted';
+import { isAppLicenseProduct, issueAppLicenseKey } from '@/app/lib/app-license';
+import { APP_LICENSE_PRODUCTS } from '@/app/lib/app-license-catalog';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,7 +20,7 @@ export async function GET(request: Request) {
 
     let query = supabase
         .from('transactions')
-        .select('id,user_id,status,amount,description,metadata');
+        .select('id,user_id,status,amount,description,metadata,created_at');
 
     if (txId) {
         query = query.eq('id', txId);
@@ -93,6 +95,15 @@ export async function GET(request: Request) {
         }
     }
 
+    let canRetrieveAppLicense = false;
+    if (transactionMetadata?.type === 'app_license') {
+        const user = await getAuthenticatedUser(request);
+        canRetrieveAppLicense = Boolean(user && transaction.user_id && user.id === transaction.user_id);
+        if (!canRetrieveAppLicense) {
+            return NextResponse.json({ success: transactionStatus === 'success', status: transactionStatus, type: 'app_license' }, { headers: { 'Cache-Control': 'private, no-store' } });
+        }
+    }
+
     // A successful key transaction contains a bearer credential. Only its owner may retrieve or trigger issuance.
     if (transactionMetadata?.type === 'key') {
         const user = await getAuthenticatedUser(request);
@@ -104,6 +115,26 @@ export async function GET(request: Request) {
     // Nếu giao dịch thành công
     if (transactionStatus === 'success') {
         let vipKey = transactionMetadata?.generated_key;
+
+        if (transactionMetadata?.type === 'app_license' && canRetrieveAppLicense && !vipKey) {
+            const appId = transactionMetadata.app_id;
+            const expectedAmount = isAppLicenseProduct(appId)
+                ? Number(transactionMetadata.price_vnd ?? APP_LICENSE_PRODUCTS[appId].defaultPriceVnd)
+                : 0;
+            if (!isAppLicenseProduct(appId) || Number(transaction.amount) !== expectedAmount) {
+                return NextResponse.json({ success: false, status: transactionStatus, error: 'Invalid app license order.' }, { status: 409 });
+            }
+            try {
+                vipKey = issueAppLicenseKey({
+                    productId: transactionMetadata.app_id,
+                    machineId: String(transactionMetadata.machine_id || ''),
+                    issuedAt: Date.parse(transaction.created_at),
+                });
+            } catch (error) {
+                console.error('App license signing failed:', error);
+                return NextResponse.json({ success: false, status: transactionStatus, error: 'App license signing is not configured.' }, { status: 503 });
+            }
+        }
 
         // Nếu là giao dịch mua key và chưa có key trong metadata thì tạo mới
         if (transactionMetadata?.type === 'key' && !vipKey) {
@@ -157,6 +188,7 @@ export async function GET(request: Request) {
             key: vipKey,
             type: transactionMetadata?.type,
             category: transactionMetadata?.category,
+            productId: transactionMetadata?.app_id,
             fulfillment: transactionMetadata?.fulfillment ?? null,
             downloadable,
         }, { headers: { 'Cache-Control': 'private, no-store' } });

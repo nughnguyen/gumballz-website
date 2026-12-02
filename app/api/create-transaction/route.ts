@@ -53,7 +53,7 @@ export async function POST(request: Request) {
             return NextResponse.json({ success: false, error: error.message });
         }
 
-        return NextResponse.json({ success: true, id: data.id });
+        return NextResponse.json({ success: true, id: data.id, expiresAt: Math.floor(Date.now() / 1000) + 600 });
 
     } catch (e: unknown) {
         console.error("Create Transaction Error:", e);
