@@ -8,6 +8,7 @@ import { supabase } from "@/app/utils/supabaseClient";
 import { t, tf, useLang, type Lang } from "../components/language";
 import HeroCarousel, { type HeroSlide } from "../components/HeroCarousel";
 import PurchaseSuccessDialog from "../components/PurchaseSuccessDialog";
+import Portal from "../components/Portal";
 import RecentSales from "./RecentSales";
 
 /* ------------------------------------------------------------------ */
@@ -420,7 +421,7 @@ export default function StoreCatalog() {
       </div>
 
       {checkoutProduct && (
-        <div className="fixed inset-0 z-[100] grid place-items-center bg-black/55 p-4" role="dialog" aria-modal="true" aria-labelledby="wallet-checkout-title">
+        <Portal><div className="fixed inset-0 z-[100] grid place-items-center bg-black/55 p-4" role="dialog" aria-modal="true" aria-labelledby="wallet-checkout-title">
           <section className="w-full max-w-md rounded-2xl border border-border-strong bg-surface p-6 shadow-[var(--elevation-popover)]">
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -443,7 +444,7 @@ export default function StoreCatalog() {
             )}
             <button type="button" onClick={() => setCheckoutProduct(null)} disabled={busy === checkoutProduct.id} className="mt-4 w-full text-sm font-medium text-muted underline">{t(lang, "store.later")}</button>
           </section>
-        </div>
+        </div></Portal>
       )}
       {purchaseSuccess && <PurchaseSuccessDialog open={!!purchaseSuccess} onClose={() => setPurchaseSuccess(null)} amount={purchaseSuccess.amount} download={purchaseSuccess.category === "tool" ? { label: t(lang, "purchase.downloadNow"), onDownload: () => void downloadPurchasedByTx(purchaseSuccess.transactionId) } : null} />}
     </main>
