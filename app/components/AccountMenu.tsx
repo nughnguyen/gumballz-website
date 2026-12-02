@@ -163,6 +163,7 @@ export default function AccountMenu({ email, open, onToggle, onClose, onOpenNoti
       const meta = (data.user.user_metadata || {}) as Record<string, unknown>;
       if (typeof meta.avatar_url === "string" && meta.avatar_url) setAvatarUrl(meta.avatar_url);
       if (typeof meta.display_name === "string" && meta.display_name.trim()) setDisplayName(meta.display_name.trim());
+      else if (typeof meta.full_name === "string" && meta.full_name.trim()) setDisplayName(meta.full_name.trim());
     })();
     return () => { active = false; };
   }, []);
