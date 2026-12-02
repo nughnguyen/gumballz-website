@@ -393,6 +393,7 @@ export const shopStrings: StrDict = {
   "history.txFallback": { vi: "Giao dịch", en: "Transaction" },
   "history.typeProduct": { vi: "Sản phẩm số", en: "Digital product" },
   "history.typeKey": { vi: "Key bản quyền", en: "License key" },
+  "history.typeAppLicense": { vi: "License ứng dụng", en: "App license" },
   "history.typeGameAccount": { vi: "Tài khoản game", en: "Game account" },
   "history.typeWalletTopup": { vi: "Nạp tiền vào ví", en: "Wallet top-up" },
   "history.typeWheel": { vi: "Vòng quay may mắn", en: "Lucky wheel" },
@@ -436,6 +437,7 @@ export const shopStrings: StrDict = {
   "history.fetchingKey": { vi: "Đang lấy Key…", en: "Fetching key…" },
   "history.keyFetchFail": { vi: "Không lấy được Key, vui lòng thử lại.", en: "Couldn't fetch the key, please try again." },
   "history.keyTitle": { vi: "Key {category} {n} ngày", en: "{category} key · {n} days" },
+  "history.appLicenseTitle": { vi: "License {app} — Vĩnh viễn", en: "{app} license — Perpetual" },
 
   // ── Đơn dịch vụ (app/orders/page.tsx + app/orders/new/page.tsx) ──
   "orders.typeTool": { vi: "Tool / Script", en: "Tool / Script" },
