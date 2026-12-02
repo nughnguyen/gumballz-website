@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Bot, Box, Globe, Search, Search as SearchIcon, Wrench, Zap } from "lucide-react";
 import { fetchCmsSettings, type CmsHomeAction } from "@/app/lib/cms";
+import { supabase } from "@/app/utils/supabaseClient";
 import { useLang, t } from "./language";
 
 export type { CmsHomeAction } from "@/app/lib/cms";
@@ -71,6 +72,23 @@ export default function HomeSearch() {
   const lang = useLang();
   const [q, setQ] = useState("");
   const [cmsActions, setCmsActions] = useState<CmsHomeActions | null>(null);
+  // Dòng mời đăng nhập chỉ hiện khi CHƯA đăng nhập (user chốt 02/12). Trước
+  // đây giữ y hệt mẫu gốc Chocode nên hiện cả khi đã đăng nhập (quirk bên họ).
+  const [loggedIn, setLoggedIn] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void supabase.auth.getSession().then(({ data }) => {
+      if (active) setLoggedIn(!!data.session);
+    });
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (active) setLoggedIn(!!session);
+    });
+    return () => {
+      active = false;
+      listener.subscription.unsubscribe();
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -117,16 +135,12 @@ export default function HomeSearch() {
           </label>
           <button type="submit" className="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-border-strong bg-surface px-4 text-sm font-medium text-foreground outline-none transition-colors hover:bg-button-hover md:h-10">{t(lang, "home.searchBtn")}</button>
         </form>
-        {/* QUIRK CỐ TÌNH GIỮ THEO MẪU GỐC (quan sát thật 29/11, đã đăng nhập):
-            khối "Bạn cần làm gì hôm nay?" bên họ vẫn hiện dòng mời đăng nhập +
-            nút "Đăng nhập" DÙ NGƯỜI DÙNG ĐÃ ĐĂNG NHẬP (lỗi hiển thị bên họ).
-            Dòng này hiện CẢ khi chưa đăng nhập (lúc đó là CTA đúng) lẫn khi đã
-            đăng nhập (lúc đó là quirk). Giữ y hệt cho tới khi coordinator/parent
-            quyết bỏ quirk — khi đó thay bằng dòng trạng thái đơn theo phiên. */}
-        <p className="mt-3 text-sm text-muted">
-          {t(lang, "home.searchLogin")}{" "}
-          <Link href="/login" className="font-bold text-primary underline underline-offset-2">{t(lang, "home.searchLoginLink")}</Link>
-        </p>
+        {loggedIn === false && (
+          <p className="mt-3 text-sm text-muted">
+            {t(lang, "home.searchLogin")}{" "}
+            <Link href="/login" className="font-bold text-primary underline underline-offset-2">{t(lang, "home.searchLoginLink")}</Link>
+          </p>
+        )}
         <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
           {actions.map((a, i) => {
             const Icon = HOME_ACTION_ICONS[a.icon] ?? SearchIcon;
