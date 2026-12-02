@@ -23,6 +23,7 @@ export const shopStrings: StrDict = {
   "keys.hubSubtitle": { vi: "Chọn loại key cần mua, hoặc kích hoạt bản quyền bạn đã có.", en: "Choose the key you need, or activate a license you already own." },
   "keys.modMenuDesc": { vi: "Key Mod Menu cho game trên điện thoại — chọn gói VIP, thanh toán và nhận key ngay.", en: "Mod Menu key for mobile games — pick a VIP plan, pay and get your key right away." },
   "keys.robloxDesc": { vi: "Key Roblox Script — chọn gói VIP, thanh toán và nhận key ngay.", en: "Roblox Script key — pick a VIP plan, pay and get your key right away." },
+  "keys.appsDesc": { vi: "Mua license gắn với máy cho GumballZ AI Studio và TikTok Shop Manager.", en: "Buy a machine-bound license for GumballZ AI Studio and TikTok Shop Manager." },
   "keys.claimLink": { vi: "Nhận key đã mua", en: "Claim a purchased key" },
   "keys.openSection": { vi: "Mở mục", en: "Open" },
   "keys.categoryAria": { vi: "Chọn danh mục key", en: "Choose key category" },
