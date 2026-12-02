@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/app/utils/adminAuth";
 import { serverSupabase } from "@/app/utils/supabaseServer";
+import { notifyUser } from "@/app/utils/notifyUser";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +22,7 @@ export async function POST(request: Request) {
   if (!username || username.length > 200 || !password || password.length > 200) return NextResponse.json({ success: false, error: "Nhập đầy đủ tài khoản và mật khẩu (tối đa 200 ký tự)." }, { status: 400 });
   if (message.length > 1000) return NextResponse.json({ success: false, error: "Tin nhắn tối đa 1000 ký tự." }, { status: 400 });
 
-  const { data: tx, error: fetchError } = await serverSupabase.from("transactions").select("id,status,metadata").eq("id", transactionId).maybeSingle();
+  const { data: tx, error: fetchError } = await serverSupabase.from("transactions").select("id,user_id,status,description,metadata").eq("id", transactionId).maybeSingle();
   if (fetchError || !tx) return NextResponse.json({ success: false, error: "Không tìm thấy đơn hàng." }, { status: 404 });
   if (tx.metadata?.type !== "game_account_offer_purchase") return NextResponse.json({ success: false, error: "Đơn này không phải đơn mua acc game." }, { status: 400 });
   if (tx.status !== "success") return NextResponse.json({ success: false, error: "Chỉ giao acc cho đơn đã thanh toán thành công." }, { status: 409 });
@@ -40,5 +41,11 @@ export async function POST(request: Request) {
   };
   const { error } = await serverSupabase.from("transactions").update({ metadata }).eq("id", transactionId).eq("status", "success");
   if (error) return NextResponse.json({ success: false, error: "Không lưu được acc đã giao." }, { status: 503 });
+  // Báo cho chủ đơn qua Telegram/Discord (theo cấu hình hồ sơ của họ).
+  await notifyUser(
+    tx.user_id,
+    `🎉 Acc của bạn đã được giao! Đơn ${tx.description || transactionId} — xem acc ở trang Đã mua (/history).${message ? ` Tin nhắn từ admin: ${message}` : ""}`,
+    "orders",
+  );
   return NextResponse.json({ success: true });
 }
