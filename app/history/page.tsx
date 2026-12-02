@@ -33,6 +33,8 @@ type Purchase = {
     game_account_delivery?: { username: string; password: string };
     game_account_deliveries?: { username: string; password: string }[];
     generated_key?: string;
+    app_id?: string;
+    machine_id?: string;
     fulfillment?: string;
     admin_message?: string | null;
   };
@@ -45,13 +47,14 @@ const money = (amount: number) => `${new Intl.NumberFormat("vi-VN").format(amoun
 // (wallet_topup, lucky_wheel_spin_fee, lucky_wheel_prize). Lịch sử mua/nạp/rút
 // nằm ở tab Lịch sử trong ví (/account).
 const TRANSACTION_TYPES = new Set(["wallet_topup", "lucky_wheel_spin_fee", "lucky_wheel_prize"]);
-const protectedPurchaseTypes = new Set(["product", "key", "game_account", "game_account_offer_purchase", "external_game_account"]);
+const protectedPurchaseTypes = new Set(["product", "key", "app_license", "game_account", "game_account_offer_purchase", "external_game_account"]);
 const canHidePurchase = (purchase: Purchase) => !protectedPurchaseTypes.has(purchase.metadata?.type || "");
 
 function typeLabel(lang: Lang, type?: string): string {
   const map: Record<string, string> = {
     product: t(lang, "history.typeProduct"),
     key: t(lang, "history.typeKey"),
+    app_license: t(lang, "history.typeAppLicense"),
     game_account: t(lang, "history.typeGameAccount"),
     game_account_offer_purchase: t(lang, "history.typeGameAccount"),
     external_game_account: t(lang, "history.typeGameAccount"),
@@ -82,6 +85,15 @@ function formatDate(iso: string) {
 }
 
 function purchaseTitle(purchase: Purchase, lang: Lang) {
+  // Đơn license ứng dụng trong metadata không có tên sản phẩm — tự hiện
+  // tên app từ app_id để nhận ra đâu là đơn license trong danh sách.
+  if (purchase.metadata?.type === "app_license") {
+    const appTitle =
+      purchase.metadata?.app_id === "gumballz-tiktok-shop-manager"
+        ? "GumballZ TikTok Shop Manager"
+        : "GumballZ AI Studio";
+    return tf(lang, "history.appLicenseTitle", { app: appTitle });
+  }
   // Đơn mua key trong metadata không có tên sản phẩm — tự hiện tên gói từ
   // loại key + số ngày để nhận ra đâu là đơn key trong danh sách.
   if (
@@ -245,8 +257,9 @@ export default function HistoryPage() {
   }
 
   // Key mua rồi nhưng metadata chưa có generated_key (vd mua bằng ví mà lần
-  // lấy key đầu thất bại): gọi lại /api/check-transaction — server sẽ tự tạo
-  // key cho đơn key đã thành công rồi trả về, chỉ chủ đơn mới lấy được.
+  // lấy key đầu thất bại, hoặc đơn license ứng dụng chưa từng hiện key):
+  // gọi lại /api/check-transaction — server sẽ tự tạo key cho đơn đã thành
+  // công rồi trả về, chỉ chủ đơn mới lấy được.
   async function fetchKey(purchase: Purchase) {
     if (keyBusyId === purchase.id) return;
     setKeyBusyId(purchase.id);
@@ -533,7 +546,13 @@ export default function HistoryPage() {
                                 <p className="text-sm text-muted">
                                   {money(p.amount)} · {purchaseStatus(p)}
                                 </p>
-                                {p.metadata?.type === "key" && p.status === "success" && (
+                                {p.metadata?.type === "app_license" && typeof p.metadata?.machine_id === "string" && p.metadata.machine_id && (
+                                  <p className="mt-2 text-sm text-muted">
+                                    Machine ID:{" "}
+                                    <span className="break-all font-mono font-bold text-foreground">{p.metadata.machine_id}</span>
+                                  </p>
+                                )}
+                                {(p.metadata?.type === "key" || p.metadata?.type === "app_license") && p.status === "success" && (
                                   <div className="mt-3 rounded-2xl border-2 border-purple-300 bg-[var(--surface)] p-4 text-left">
                                     <div className="flex flex-wrap items-center justify-between gap-3">
                                       <span className="flex items-center gap-2 font-black text-[#a855f7]">
