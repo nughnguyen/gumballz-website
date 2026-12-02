@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { ShieldCheck, Wallet, Zap } from "lucide-react";
@@ -14,10 +15,41 @@ const FEATURES = [
   { icon: ShieldCheck, key: "auth.loginFeatSafe" },
 ] as const;
 
+// Đã đăng nhập thì không bao giờ hiện khung đăng nhập nữa (user chốt 02/12):
+// vào /login sẽ chuyển thẳng về trang đích (?next= hợp lệ) hoặc /account.
+function validNext(raw: string | null): string | null {
+  if (!raw || !raw.startsWith("/") || raw.startsWith("//")) return null;
+  if (raw === "/login" || raw === "/register" || raw.startsWith("/login?") || raw.startsWith("/register?")) return null;
+  return raw;
+}
+
 export default function LoginPage() {
   const lang = useLang();
+  const router = useRouter();
   const [googleBusy, setGoogleBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [checking, setChecking] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    function goHomeIfLoggedIn(session: unknown) {
+      if (!active || !session) return;
+      const next = validNext(new URLSearchParams(location.search).get("next"));
+      router.replace(next || "/account");
+    }
+    void supabase.auth.getSession().then(({ data }) => {
+      if (!active) return;
+      if (data.session) goHomeIfLoggedIn(data.session);
+      else setChecking(false);
+    });
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      goHomeIfLoggedIn(session);
+    });
+    return () => {
+      active = false;
+      listener.subscription.unsubscribe();
+    };
+  }, [router]);
 
   async function loginWithGoogle() {
     setGoogleBusy(true); setMessage("");
@@ -27,6 +59,10 @@ export default function LoginPage() {
     const { error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: callback.toString() } });
     if (error) { setGoogleBusy(false); setMessage(t(lang, "auth.googleFailed")); }
   }
+
+  // Đang kiểm tra phiên thì chưa vẽ khung đăng nhập (tránh nháy form với
+  // người đã đăng nhập); không có phiên mới hiện form.
+  if (checking) return null;
 
   return (
     <main className="grid min-h-[85vh] place-items-center px-4 py-10">
