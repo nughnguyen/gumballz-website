@@ -1,8 +1,8 @@
 // Tầng dữ liệu CMS cho Admin CMS (GumballZ Hub).
-// Mọi nội dung chỉnh được trong admin (hero, thuê API, hành động trang chủ,
+// Mọi nội dung chỉnh được trong admin (hero, hành động trang chủ,
 // sidebar, chế độ trang Đã mua, khoá học, tool, tài liệu, liên hệ) đều lưu
 // trong bảng site_settings (key/value) và đọc qua /api/cms.
-// Các giá trị mặc định cho courses/tools/apis lấy từ dữ liệu đã có trong
+// Các giá trị mặc định cho courses/tools lấy từ dữ liệu đã có trong
 // app/lib/catalog/* — KHÔNG nhân đôi dữ liệu. Defaults cho slides/sidebar/
 // actions/docs nằm ở file component (nơi render), không nằm ở đây.
 //
@@ -11,8 +11,6 @@
 // bằng anon key. Bản chính này theo đúng contract đợt ADMIN CMS: 14 key,
 // fetchCmsSettings chỉ qua /api/cms, lỗi → {}.
 import { getServerSupabase } from "@/app/utils/supabaseServer";
-import { API_PLATFORMS } from "@/app/lib/catalog/apis";
-import type { ApiPlatform } from "@/app/lib/catalog/apis";
 import { COURSES } from "@/app/lib/catalog/course";
 import type { CatalogCourse } from "@/app/lib/catalog/course";
 import { TOOLS } from "@/app/lib/catalog/tools";
@@ -36,9 +34,6 @@ export type CmsHeroSlide = {
   thumbUrl?: string;
   icon?: string;
 };
-
-// ApiPlatform nhưng slug mở (admin có thể thêm nền tảng mới) + cờ ẩn.
-export type CmsApiPlatform = Omit<ApiPlatform, "slug"> & { slug: string; hidden?: boolean; logoUrl?: string };
 
 export type CmsCourse = CatalogCourse & { hidden?: boolean };
 
@@ -105,9 +100,7 @@ export type CmsGameAccounts = {
 
 export const CMS_KEYS = [
   "cms_hero",
-  "cms_hero_api",
   "cms_hero_forum",
-  "cms_rent_apis",
   "cms_home_actions",
   "cms_sidebar",
   "cms_purchases_mode",
@@ -192,7 +185,6 @@ export const DEFAULT_GAME_ACCOUNT_SECTIONS: CmsGameAccountSection[] = [
 export const CMS_DEFAULTS = {
   cms_courses: { courses: COURSES },
   cms_tools: { tools: TOOLS },
-  cms_rent_apis: { platforms: API_PLATFORMS },
   cms_purchases_mode: { mode: "list" },
   cms_docs: {
     sections: [
@@ -397,57 +389,6 @@ function validateHeroSlides(value: Record<string, unknown>): string | null {
       optIcon(s, "icon", `Icon của ${n.toLowerCase()}`),
     ]);
     if (err) return err;
-  }
-  return null;
-}
-
-function validateApiPlatforms(value: Record<string, unknown>): string | null {
-  const platforms = reqObjArray(value, "platforms", "Danh sách nền tảng API");
-  if (typeof platforms === "string") return platforms;
-  for (let i = 0; i < platforms.length; i++) {
-    const p = platforms[i];
-    const n = `Nền tảng API ${i + 1}`;
-    const err = firstError([
-      reqStr(p, "slug", MAX_STR, `Slug của ${n.toLowerCase()}`),
-      reqStr(p, "name", MAX_STR, `Tên của ${n.toLowerCase()}`),
-      reqStr(p, "group", MAX_STR, `Nhóm của ${n.toLowerCase()}`),
-      reqStr(p, "baseUrl", MAX_STR, `Base URL của ${n.toLowerCase()}`),
-      reqStr(p, "description", MAX_DESC, `Mô tả của ${n.toLowerCase()}`),
-      reqStrArray(p, "highlights", `Điểm nổi bật của ${n.toLowerCase()}`),
-      reqStr(p, "cardEndpointLabel", MAX_STR, `Nhãn endpoint của ${n.toLowerCase()}`),
-      reqNum(p, "fromPrice", `Giá khởi điểm của ${n.toLowerCase()}`),
-      reqNum(p, "introEndpointCount", `Số endpoint của ${n.toLowerCase()}`),
-      reqNum(p, "introGroupCount", `Số nhóm endpoint của ${n.toLowerCase()}`),
-      reqStr(p, "introPlatformName", MAX_STR, `Tên nền tảng giới thiệu của ${n.toLowerCase()}`),
-      reqNum(p, "freeQuota", `Hạn mức miễn phí của ${n.toLowerCase()}`),
-      reqNum(p, "freeRate", `Tốc độ miễn phí của ${n.toLowerCase()}`),
-      optUrl(p, "logoUrl", `Logo của ${n.toLowerCase()}`),
-      optBool(p, "hidden", `Cờ ẩn của ${n.toLowerCase()}`),
-    ]);
-    if (err) return err;
-    // cycleDiscounts: { 3, 6, 12 } đều là số.
-    const cd = p.cycleDiscounts;
-    if (!isRecord(cd)) return `Giảm giá theo chu kỳ của ${n.toLowerCase()} không hợp lệ.`;
-    for (const k of ["3", "6", "12"]) {
-      if (!isFiniteNumber(cd[k])) return `Giảm giá theo chu kỳ của ${n.toLowerCase()} không hợp lệ.`;
-    }
-    // plans: ≤ 100 gói.
-    const plans = reqObjArray(p, "plans", `Gói của ${n.toLowerCase()}`);
-    if (typeof plans === "string") return plans;
-    for (let j = 0; j < plans.length; j++) {
-      const plan = plans[j];
-      const planErr = firstError([
-        reqStr(plan, "id", MAX_STR, `ID gói ${j + 1}`),
-        reqStr(plan, "name", MAX_STR, `Tên gói ${j + 1}`),
-        reqStr(plan, "description", MAX_DESC, `Mô tả gói ${j + 1}`),
-        reqNum(plan, "priceMonthly", `Giá tháng của gói ${j + 1}`),
-        reqNum(plan, "requestsPerMonth", `Số request/tháng của gói ${j + 1}`),
-        reqNum(plan, "rateLimitPerMin", `Giới hạn/phút của gói ${j + 1}`),
-        reqStrArray(plan, "features", `Tính năng của gói ${j + 1}`),
-        optStr(plan, "badge", MAX_STR, `Nhãn của gói ${j + 1}`),
-      ]);
-      if (planErr) return planErr;
-    }
   }
   return null;
 }
@@ -690,11 +631,8 @@ export function validateCmsValue(key: string, value: unknown): string | null {
   if (json.length > MAX_JSON_BYTES) return "Dữ liệu quá lớn (tối đa 500KB).";
   switch (key) {
     case "cms_hero":
-    case "cms_hero_api":
     case "cms_hero_forum":
       return validateHeroSlides(value);
-    case "cms_rent_apis":
-      return validateApiPlatforms(value);
     case "cms_home_actions":
       return validateHomeActions(value);
     case "cms_sidebar":

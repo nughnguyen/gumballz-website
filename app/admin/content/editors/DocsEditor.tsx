@@ -1,6 +1,5 @@
 // Editor quản lý mục tài liệu cho /admin/content — controlled component.
-// Chỉ quản lý MỤC/nhóm trên trang hub /docs, KHÔNG sửa từng endpoint trong
-// 827 endpoint (public/data/rent-api-endpoints.json không đụng).
+// Chỉ quản lý MỤC/nhóm trên trang hub /docs.
 // Lưu ý: id "mc" / "roblox" giữ giao diện thẻ riêng của từng mục;
 // id khác hiện thẻ chung (tiêu đề + mô tả + nút mở link).
 "use client";
@@ -53,9 +52,8 @@ export function DocsEditor({
         </button>
       </div>
       <p className="text-xs font-semibold text-[var(--muted)]">
-        Chỉ quản lý mục/nhóm trên trang hub /docs — không sửa được từng endpoint trong 1.268 endpoint của Tài
-        liệu API. ID &ldquo;api&rdquo;, &ldquo;mc&rdquo;, &ldquo;roblox&rdquo; giữ giao diện thẻ riêng; ID khác hiện
-        thẻ chung.
+        Chỉ quản lý mục/nhóm trên trang hub /docs. ID &ldquo;mc&rdquo;, &ldquo;roblox&rdquo; giữ giao diện thẻ riêng;
+        ID khác hiện thẻ chung.
       </p>
       {value.length === 0 && (
         <p className="neo-callout text-sm font-bold">Chưa có mục nào. Trang công khai sẽ hiện trạng thái trống.</p>
