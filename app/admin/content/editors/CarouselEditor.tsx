@@ -131,7 +131,7 @@ export default function CarouselEditor({ value, onChange }: { value: CmsHeroSet;
               </label>
               <label className={labelCls}>
                 Link
-                <input value={slide.ctaPrimary.href} onChange={(e) => patchSlide(i, { ctaPrimary: { ...slide.ctaPrimary, href: e.target.value } })} placeholder="/rent-api" className={field} />
+                <input value={slide.ctaPrimary.href} onChange={(e) => patchSlide(i, { ctaPrimary: { ...slide.ctaPrimary, href: e.target.value } })} placeholder="/store" className={field} />
               </label>
             </fieldset>
             <fieldset className="space-y-2 rounded-xl border border-[var(--border-strong)] p-3">
@@ -142,7 +142,7 @@ export default function CarouselEditor({ value, onChange }: { value: CmsHeroSet;
               </label>
               <label className={labelCls}>
                 Link
-                <input value={slide.ctaSecondary.href} onChange={(e) => patchSlide(i, { ctaSecondary: { ...slide.ctaSecondary, href: e.target.value } })} placeholder="/rent-api" className={field} />
+                <input value={slide.ctaSecondary.href} onChange={(e) => patchSlide(i, { ctaSecondary: { ...slide.ctaSecondary, href: e.target.value } })} placeholder="/store" className={field} />
               </label>
             </fieldset>
           </div>

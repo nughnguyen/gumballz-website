@@ -114,7 +114,7 @@ export function GameAccountsEditor({
     });
   }
 
-  // Tải logo/ảnh bìa từ máy lên Supabase Storage (mẫu theo ApiEditor):
+  // Tải logo/ảnh bìa từ máy lên Supabase Storage (mẫu theo route upload logo admin):
   // xin signed URL ở /api/admin/game-logos/logo rồi PUT file lên, link
   // public trả về điền sẵn vào ô URL tương ứng.
   const fileInputs = useRef<Record<string, HTMLInputElement | null>>({});

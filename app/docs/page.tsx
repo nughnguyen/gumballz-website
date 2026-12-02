@@ -6,11 +6,9 @@ import { T } from "@/app/components/language";
 // Trang hub tài liệu — chỉ tổ chức lại, không bịa nội dung:
 // (1) Tài liệu mod Minecraft → nội dung sẵn có ở /docs/mc (plugin GumballZPay).
 // (2) Tài liệu thư viện Roblox → nội dung sẵn có ở /docs/roblox (GumballZ Library).
-// Mục Tài liệu API (/docs/api) ĐÃ XOÁ 30/11/2026 theo yêu cầu user (không bán API):
-// route app/docs/api/page.tsx đã xoá, 441 endpoint của 4 nền tảng tiktok /
-// chatgpt / shopee / gemini đã gỡ khỏi public/data/rent-api-endpoints.json
-// (còn 827 endpoint của muse, shopee-affiliate, lazada, taobao, tiktok-app
-// cho trang /rent-api/[slug] dùng). Nguồn dữ liệu: CMS (cms_docs), lỗi/trống
+// Mục Tài liệu API (/docs/api) + trang thuê API (/rent-api) ĐÃ XOÁ theo yêu cầu
+// user (không bán API): file public/data/rent-api-endpoints.json đã xoá hẳn
+// 02/12/2026. Nguồn dữ liệu: CMS (cms_docs), lỗi/trống
 // → fallback DEFAULT_DOC_SECTIONS. Admin chỉ quản lý MỤC/nhóm.
 
 // 2 mục mặc định — nguồn thật duy nhất nằm ở CMS_DEFAULTS.cms_docs trong

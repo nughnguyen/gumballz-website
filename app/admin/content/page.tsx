@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { LayoutTemplate, Save } from "lucide-react";
-import { CMS_DEFAULTS, type CmsApiPlatform, type CmsCourse, type CmsDocSection, type CmsGameAccounts, type CmsTool } from "@/app/lib/cms";
-import { HOME_SLIDES_DATA, API_SLIDES_DATA, FORUM_SLIDES_DATA } from "@/app/components/HeroCarousel";
+import { CMS_DEFAULTS, type CmsCourse, type CmsDocSection, type CmsGameAccounts, type CmsTool } from "@/app/lib/cms";
+import { HOME_SLIDES_DATA, FORUM_SLIDES_DATA } from "@/app/components/HeroCarousel";
 import { DEFAULT_SIDEBAR } from "@/app/components/Sidebar";
 import { DEFAULT_HOME_ACTIONS } from "@/app/components/HomeSearch";
 import { useCmsEditor, type CmsContactValue, type CmsEditor, type CmsHeroSet, type CmsHomeActions, type CmsPurchasesMode, type CmsSidebar, type CmsWallet } from "./useCms";
@@ -17,17 +17,15 @@ import WalletEditor from "./editors/WalletEditor";
 // page unwrap/wrap về đúng hình dạng value lưu DB ({courses}, {tools}, ...).
 import { CourseEditor } from "./editors/CourseEditor";
 import { ToolEditor } from "./editors/ToolEditor";
-import { ApiEditor } from "./editors/ApiEditor";
 import { DocsEditor } from "./editors/DocsEditor";
 import { GameAccountsEditor } from "./editors/GameAccountsEditor";
 
-type TabId = "carousel" | "rent-apis" | "home-actions" | "sidebar" | "contact" | "purchases" | "wallet" | "catalog" | "game-accounts";
-type CarouselSub = "hero" | "hero-api" | "hero-forum";
+type TabId = "carousel" | "home-actions" | "sidebar" | "contact" | "purchases" | "wallet" | "catalog" | "game-accounts";
+type CarouselSub = "hero" | "hero-forum";
 type CatalogSub = "courses" | "tools" | "docs";
 
 const TABS: { id: TabId; label: string }[] = [
   { id: "carousel", label: "Carousel" },
-  { id: "rent-apis", label: "Thuê API" },
   { id: "home-actions", label: "Bạn cần làm gì hôm nay" },
   { id: "sidebar", label: "Danh mục sidebar" },
   { id: "contact", label: "Kênh liên hệ" },
@@ -39,7 +37,6 @@ const TABS: { id: TabId; label: string }[] = [
 
 const CAROUSEL_SUBS: { id: CarouselSub; label: string; keyName: string }[] = [
   { id: "hero", label: "Trang chủ", keyName: "cms_hero" },
-  { id: "hero-api", label: "Thuê API", keyName: "cms_hero_api" },
   { id: "hero-forum", label: "Diễn đàn", keyName: "cms_hero_forum" },
 ];
 
@@ -97,9 +94,7 @@ export default function AdminContent() {
   const [contactNote, setContactNote] = useState("");
 
   const hero = useCmsEditor<CmsHeroSet>("cms_hero", { slides: HOME_SLIDES_DATA });
-  const heroApi = useCmsEditor<CmsHeroSet>("cms_hero_api", { slides: API_SLIDES_DATA });
   const heroForum = useCmsEditor<CmsHeroSet>("cms_hero_forum", { slides: FORUM_SLIDES_DATA });
-  const rentApis = useCmsEditor<{ platforms: CmsApiPlatform[] }>("cms_rent_apis", CMS_DEFAULTS.cms_rent_apis);
   const homeActions = useCmsEditor<CmsHomeActions>("cms_home_actions", DEFAULT_HOME_ACTIONS);
   const sidebar = useCmsEditor<CmsSidebar>("cms_sidebar", { groups: DEFAULT_SIDEBAR });
   const purchases = useCmsEditor<CmsPurchasesMode>("cms_purchases_mode", CMS_DEFAULTS.cms_purchases_mode as CmsPurchasesMode);
@@ -115,9 +110,7 @@ export default function AdminContent() {
 
   const settingsMissing = [
     hero,
-    heroApi,
     heroForum,
-    rentApis,
     homeActions,
     sidebar,
     purchases,
@@ -150,7 +143,7 @@ export default function AdminContent() {
     }
   }
 
-  const carouselHook = carouselSub === "hero" ? hero : carouselSub === "hero-api" ? heroApi : heroForum;
+  const carouselHook = carouselSub === "hero" ? hero : heroForum;
   const carouselKey = CAROUSEL_SUBS.find((s) => s.id === carouselSub)?.keyName ?? "cms_hero";
 
   return (
@@ -197,15 +190,6 @@ export default function AdminContent() {
           <p className="text-sm font-semibold text-[var(--muted)]">Đang sửa key: {carouselKey}.</p>
           <CarouselEditor value={carouselHook.value} onChange={carouselHook.setValue} />
           <SaveBar hook={carouselHook} saveLabel="Lưu carousel" />
-        </section>
-      )}
-
-      {tab === "rent-apis" && (
-        <section className="neo-card space-y-5 p-5 sm:p-6">
-          <h2 className="text-xl font-black">Thuê API</h2>
-          <p className="text-sm font-semibold text-[var(--muted)]">Đang sửa key: cms_rent_apis.</p>
-          <ApiEditor value={rentApis.value.platforms} onChange={(v) => rentApis.setValue({ platforms: v })} />
-          <SaveBar hook={rentApis} saveLabel="Lưu thuê API" />
         </section>
       )}
 

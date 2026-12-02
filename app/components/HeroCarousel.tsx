@@ -23,7 +23,7 @@ import { ArrowRight, Bell, BookOpen, Check, Headphones, Mail, MessageSquare, Pen
 /* ------------------------------------------------------------------ */
 
 export type HeroArtKey = "coin" | "steps" | "gauge" | "none";
-export type HeroArtSet = "home" | "api" | "forum";
+export type HeroArtSet = "home" | "forum";
 
 // Theme gồm 3 theme gốc (trang chủ: hs-blue/hs-violet/hs-sky) + 3 theme mới
 // chỉ cho carousel /store (hs-amber/hs-rose/hs-emerald). Type dùng chung với
@@ -108,14 +108,12 @@ function renderInline(text: string) {
 }
 
 function setFromPathname(pathname: string | null): HeroArtSet {
-  if (pathname?.startsWith("/rent-api")) return "api";
   if (pathname?.startsWith("/forum")) return "forum";
   return "home";
 }
 
-const CMS_KEY_BY_SET: Record<HeroArtSet, "cms_hero" | "cms_hero_api" | "cms_hero_forum"> = {
+const CMS_KEY_BY_SET: Record<HeroArtSet, "cms_hero" | "cms_hero_forum"> = {
   home: "cms_hero",
-  api: "cms_hero_api",
   forum: "cms_hero_forum",
 };
 
@@ -256,21 +254,20 @@ function HzCards({ items }: { items: { icon: ReactNode; small: string; b: string
 const HOME_SLIDES_LEGACY: LegacyHeroSlide[] = [
   {
     theme: "hs-blue",
-    kicker: "GumballZ • Cho thuê API TMĐT",
-    title: <>Cho thuê API Shopee, TikTok,<br /><em>tự động 24/7</em></>,
-    price: <>Giá từ <b>199.000đ/tháng.</b></>,
-    desc: <>Thuê API thương mại điện tử theo tháng, trả bằng số dư ví, gói kích hoạt tự động trên API key sau vài giây.</>,
-    ctaPrimary: { label: "Thuê API ngay", href: "/rent-api" },
-    ctaSecondary: { label: "Xem bảng giá", href: "/rent-api" },
-    points: ["Kích hoạt tự động", "RESTful tài liệu đủ", "Uptime 99.9% ổn định"],
+    kicker: "GumballZ • Tài khoản game",
+    title: <>Mua acc game Liên Quân, Free Fire,<br /><em>giao tự động 24/7</em></>,
+    desc: <>Mua acc game riêng, acc cộng đồng và túi mù — giao acc tự động, không chờ đợi.</>,
+    ctaPrimary: { label: "Xem tài khoản game", href: "/game-accounts" },
+    ctaSecondary: { label: "Acc cộng đồng", href: "/store/cong-dong" },
+    points: ["Giao acc tự động", "Bảo hành uy tín", "Thanh toán bằng ví"],
     art: (
       <HxArt
         steps={[
           { icon: <img src="/icons/hero/money-bag.svg" width="34" height="34" decoding="async" alt="" />, title: "Nạp tiền vào ví", from: "Chờ chuyển khoản", to: "Đã cộng vào ví", href: "/account" },
-          { icon: <img src="/icons/hero/key.svg" width="34" height="34" decoding="async" alt="" />, title: "Kích hoạt API Key", from: "Đang kích hoạt gói", to: "Đã cấp API Key", href: "/rent-api" },
-          { icon: <img src="/icons/hero/laptop.svg" width="34" height="34" decoding="async" alt="" />, title: "Gọi API tốc độ cao", from: "Đang gửi request", to: "Phản hồi 200 OK", href: "/rent-api" },
+          { icon: <img src="/icons/hero/key.svg" width="34" height="34" decoding="async" alt="" />, title: "Chọn tài khoản game", from: "Đang chọn acc", to: "Đã chọn acc", href: "/game-accounts" },
+          { icon: <img src="/icons/hero/laptop.svg" width="34" height="34" decoding="async" alt="" />, title: "Nhận acc ngay", from: "Đang giao acc", to: "Đã giao acc tự động", href: "/history" },
         ]}
-        core={<IconCore href="/rent-api" icon={<svg className="hx-coin" viewBox="0 0 200 200">
+        core={<IconCore href="/game-accounts" icon={<svg className="hx-coin" viewBox="0 0 200 200">
             <defs>
               <linearGradient id="hxcFace" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0" stopColor="#FFF3B0" /><stop offset=".32" stopColor="#FFD54A" /><stop offset=".7" stopColor="#FFAE1A" /><stop offset="1" stopColor="#E5850A" />
@@ -294,7 +291,7 @@ const HOME_SLIDES_LEGACY: LegacyHeroSlide[] = [
             <path d="M78 76 L60 94 L78 112 M122 76 L140 94 L122 112 M107 71 L93 117" fill="none" stroke="#FFF4C4" strokeOpacity=".75" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" transform="translate(0 3)" />
             <path d="M78 76 L60 94 L78 112 M122 76 L140 94 L122 112 M107 71 L93 117" fill="none" stroke="url(#hxcInk)" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" />
             <path d="M44 66a62 62 0 0 1 38-34" fill="none" stroke="#fff" strokeOpacity=".85" strokeWidth="7" strokeLinecap="round" />
-          </svg>} pop="Đã kích hoạt API Key" tagTop="Giá từ" tagMain="199K" tagBottom="/ tháng" badge="Tự động 24/7" tip="Xem bảng giá" />}
+          </svg>} pop="Đã giao acc tự động" tagTop="Giao ngay" tagMain="24/7" tagBottom="Acc riêng • Acc cộng đồng" badge="Tự động" tip="Xem tài khoản game" />}
       />
     ),
   },
@@ -338,69 +335,9 @@ const HOME_SLIDES_LEGACY: LegacyHeroSlide[] = [
         title="Cộng đồng GumballZ Official"
         sub="Kênh hỗ trợ chính thức"
         msgs={[
-          { icon: <ShoppingBag size={13} />, b: "Thuê API Shopee, TikTok, Lazada", s: "Giá chỉ từ 199.000đ / tháng" },
-          { icon: <BookOpen size={13} />, b: "Tài liệu RESTful đầy đủ", s: "Tích hợp nhanh, kích hoạt tự động" },
+          { icon: <ShoppingBag size={13} />, b: "Mua acc Liên Quân, Free Fire", s: "Giao acc tự động 24/7" },
+          { icon: <BookOpen size={13} />, b: "Tool MMO & Key bản quyền", s: "Tải xuống tức thì sau khi mua" },
           { icon: <Headphones size={13} />, b: "Hỗ trợ kỹ thuật trực tiếp", s: "Giải đáp & xử lý sự cố nhanh chóng" },
-        ]}
-      />
-    ),
-  },
-];
-
-const API_SLIDES_LEGACY: LegacyHeroSlide[] = [
-  {
-    theme: "hs-blue",
-    kicker: "GumballZ API Gateway • X-API-Key",
-    title: <>Thuê API theo tháng, trả bằng ví,<br /><em>gọi được ngay</em></>,
-    desc: <>Chọn gói, bấm mua là kích hoạt tự động trên API key của bạn. Một key dùng chung cho mọi nền tảng, hạn mức và tốc độ minh bạch theo từng gói.</>,
-    ctaPrimary: { label: "Tài liệu & Chạy thử API", href: "/docs" },
-    ctaSecondary: { label: "Nạp tiền vào ví", href: "/account" },
-    art: (
-      <HxArt
-        steps={[
-          { icon: <img src="/icons/hero/money-bag.svg" width="34" height="34" decoding="async" alt="" />, title: "Nạp tiền vào ví", from: "Chờ chuyển khoản", to: "Đã cộng vào ví", href: "/account" },
-          { icon: <img src="/icons/hero/key.svg" width="34" height="34" decoding="async" alt="" />, title: "Xác thực X-API-Key", from: "Đang kiểm tra key", to: "Key hợp lệ • Quota OK", href: "/rent-api" },
-          { icon: <img src="/icons/hero/laptop.svg" width="34" height="34" decoding="async" alt="" />, title: "Ký số & Gọi Upstream", from: "Đang ký request", to: "Zero-Log Pass-Through", href: "/rent-api" },
-        ]}
-        core={<IconCore href="/rent-api" icon={<Zap size={58} />} pop="200 OK • 38ms" tagTop="Độ trễ trung bình" tagMain="38ms" tagBottom="200 OK • JSON" badge="SLA" tip="Zero-Log Cookie" />}
-      />
-    ),
-  },
-  {
-    theme: "hs-violet",
-    kicker: "GumballZ API Gateway • Đa nền tảng TMĐT",
-    title: <>Băng thông tốc độ cao, hạ tầng<br /><em>ổn định 99.9%</em></>,
-    desc: <>Hỗ trợ đầy đủ Shopee, TikTok, Lazada, Taobao với cơ chế tự động cân bằng tải, chống nghẽn request và theo dõi lưu lượng thời gian thực.</>,
-    ctaPrimary: { label: "Tài liệu & Chạy thử API", href: "/docs" },
-    ctaSecondary: { label: "Nạp tiền vào ví", href: "/account" },
-    art: (
-      <HxArt
-        steps={[
-          { icon: <ShoppingBag size={19} />, title: "Shopee & Affiliate API", from: "Đang đồng bộ cluster", to: "338+ Endpoint ONLINE", href: "/rent-api/shopee" },
-          { icon: <MessageSquare size={19} />, title: "TikTok Shop & KOL API", from: "Đang cân bằng tải", to: "120+ Endpoint ONLINE", href: "/rent-api/tiktok-app" },
-          { icon: <Zap size={19} />, title: "Lazada & Taobao API", from: "Đang kết nối node", to: "Realtime Crawl OK", href: "/rent-api" },
-        ]}
-        core={<GaugeCore href="/rent-api" rate={<>99.9<small>%</small></>} label="Uptime hệ thống" tagTop="1 API Key" tagMain="mọi nền tảng" tagBottom="Gói Free 0đ/tháng" badge="Tự động 24/7" />}
-      />
-    ),
-  },
-  {
-    theme: "hs-sky",
-    kicker: "GumballZ API Gateway • RESTful & Playground",
-    title: <>Tài liệu chuẩn RESTful, tích hợp<br /><em>trong 5 phút</em></>,
-    desc: <>Cung cấp sẵn mẫu code cURL, Node.js, Python, Go và môi trường chạy thử trực tiếp trên trình duyệt. Nâng hoặc đổi gói linh hoạt bất cứ lúc nào.</>,
-    ctaPrimary: { label: "Tài liệu & Chạy thử API", href: "/docs" },
-    ctaSecondary: { label: "Nạp tiền vào ví", href: "/account" },
-    art: (
-      <ChatFeed
-        title="GumballZ Live API Playground"
-        sub="Cluster phản hồi thời gian thực"
-        footA="Đang thực thi request"
-        footB="Hỗ trợ cURL, Node.js, Python, Go, PHP…"
-        msgs={[
-          { icon: <Zap size={13} />, b: "GET /v1/shopee/item/detail", s: "200 OK • 38ms • Đã trừ 1 lượt quota" },
-          { icon: <Zap size={13} />, b: "POST /v1/affiliate/shortlink", s: "200 OK • 42ms • Tự động ký Signature" },
-          { icon: <Zap size={13} />, b: "GET /v1/tiktok/profile/info", s: "200 OK • 29ms • Zero-Log Pass-Through" },
         ]}
       />
     ),
@@ -507,39 +444,9 @@ export const HOME_SLIDES_DATA: CmsHeroSlide[] = [
     theme: "hs-sky",
     kicker: "GumballZ • Hỗ trợ khách hàng",
     title: "Hỗ trợ kỹ thuật nhanh qua\nTelegram & Facebook",
-    desc: "Cập nhật API mới, thông báo bảo trì và hỗ trợ tích hợp trực tiếp trong nhóm. Cần hỗ trợ đơn hàng vui lòng nhắn kèm mã đơn.",
+    desc: "Thông báo bảo trì và hỗ trợ trực tiếp trong nhóm. Cần hỗ trợ đơn hàng vui lòng nhắn kèm mã đơn.",
     ctaPrimary: { label: "Vào Group Telegram", href: "/contact" },
     ctaSecondary: { label: "Channel thông báo", href: "/contact" },
-    art: "none",
-  },
-];
-
-export const API_SLIDES_DATA: CmsHeroSlide[] = [
-  {
-    theme: "hs-blue",
-    kicker: "GumballZ API Gateway • X-API-Key",
-    title: "Thuê API theo tháng, trả bằng ví,\ngọi được ngay",
-    desc: "Chọn gói, bấm mua là kích hoạt tự động trên API key của bạn. Một key dùng chung cho mọi nền tảng, hạn mức và tốc độ minh bạch theo từng gói.",
-    ctaPrimary: { label: "Tài liệu & Chạy thử API", href: "/docs" },
-    ctaSecondary: { label: "Nạp tiền vào ví", href: "/account" },
-    art: "coin",
-  },
-  {
-    theme: "hs-violet",
-    kicker: "GumballZ API Gateway • Đa nền tảng TMĐT",
-    title: "Băng thông tốc độ cao, hạ tầng\nổn định 99.9%",
-    desc: "Hỗ trợ đầy đủ Shopee, TikTok, Lazada, Taobao với cơ chế tự động cân bằng tải, chống nghẽn request và theo dõi lưu lượng thời gian thực.",
-    ctaPrimary: { label: "Tài liệu & Chạy thử API", href: "/docs" },
-    ctaSecondary: { label: "Nạp tiền vào ví", href: "/account" },
-    art: "gauge",
-  },
-  {
-    theme: "hs-sky",
-    kicker: "GumballZ API Gateway • RESTful & Playground",
-    title: "Tài liệu chuẩn RESTful, tích hợp\ntrong 5 phút",
-    desc: "Cung cấp sẵn mẫu code cURL, Node.js, Python, Go và môi trường chạy thử trực tiếp trên trình duyệt. Nâng hoặc đổi gói linh hoạt bất cứ lúc nào.",
-    ctaPrimary: { label: "Tài liệu & Chạy thử API", href: "/docs" },
-    ctaSecondary: { label: "Nạp tiền vào ví", href: "/account" },
     art: "none",
   },
 ];
@@ -576,18 +483,17 @@ export const FORUM_SLIDES_DATA: CmsHeroSlide[] = [
   },
 ];
 
-// Tên cũ — /rent-api và /forum vẫn import API_SLIDES / FORUM_SLIDES.
+// Tên cũ — /forum vẫn import FORUM_SLIDES.
 export const HOME_SLIDES: HeroSlide[] = HOME_SLIDES_DATA;
-export const API_SLIDES: HeroSlide[] = API_SLIDES_DATA;
 export const FORUM_SLIDES: HeroSlide[] = FORUM_SLIDES_DATA;
 
 /* ------------------------------------------------------------------ */
 /* Preset art: JSX art gốc, chỉ di chuyển vào record keyed theo        */
-/* (art, bộ slide). Vì nội dung 3 bước / feed khác nhau giữa 3 bộ     */
-/* (home/api/forum) nên mỗi key có 1 biến thể cho từng bộ — component  */
+/* (art, bộ slide). Vì nội dung 3 bước / feed khác nhau giữa 2 bộ     */
+/* (home/forum) nên mỗi key có 1 biến thể cho từng bộ — component  */
 /* chọn biến thể theo route (pathname) hoặc prop artSet/cmsKey.        */
 /* Art JSX chỉ tồn tại 1 lần: preset tham chiếu .art/.cards của slide  */
-/* legacy tương ứng (HOME/API/FORUM_SLIDES_LEGACY bên trên).           */
+/* legacy tương ứng (HOME/FORUM_SLIDES_LEGACY bên trên).           */
 /*   coin  = khối 3 bước + lõi icon/đồng xu (slide 1 mỗi bộ).          */
 /*   gauge = khối 3 bước + đồng hồ đo (slide 2 mỗi bộ).                */
 /*   steps = khối 3 bước + lõi icon (bộ home không có slide lõi-icon   */
@@ -605,27 +511,23 @@ type HeroArtPreset = { art: ReactNode; cards?: ReactNode };
 const HERO_ART_PRESETS: Record<HeroArtKey, Record<HeroArtSet, HeroArtPreset>> = {
   coin: {
     home: { art: HOME_SLIDES_LEGACY[0].art },
-    api: { art: API_SLIDES_LEGACY[0].art },
     forum: { art: FORUM_SLIDES_LEGACY[0].art },
   },
   gauge: {
     home: { art: HOME_SLIDES_LEGACY[1].art },
-    api: { art: API_SLIDES_LEGACY[1].art },
     forum: { art: FORUM_SLIDES_LEGACY[1].art },
   },
   steps: {
     home: { art: HOME_SLIDES_LEGACY[0].art },
-    api: { art: API_SLIDES_LEGACY[0].art },
     forum: { art: FORUM_SLIDES_LEGACY[0].art },
   },
   none: {
     home: { art: HOME_SLIDES_LEGACY[2].art, cards: HOME_SLIDES_LEGACY[2].cards },
-    api: { art: API_SLIDES_LEGACY[2].art },
     forum: { art: FORUM_SLIDES_LEGACY[2].art, cards: FORUM_SLIDES_LEGACY[2].cards },
   },
 };
 
-export default function HeroCarousel({ slides = HOME_SLIDES_DATA, label, cmsKey, artSet }: { slides?: HeroSlide[]; label?: string; cmsKey?: "cms_hero" | "cms_hero_api" | "cms_hero_forum"; artSet?: HeroArtSet }) {
+export default function HeroCarousel({ slides = HOME_SLIDES_DATA, label, cmsKey, artSet }: { slides?: HeroSlide[]; label?: string; cmsKey?: "cms_hero" | "cms_hero_forum"; artSet?: HeroArtSet }) {
   const lang = useLang();
   const ariaLabel = label ?? t(lang, "home.heroLabel");
   const pathname = usePathname();

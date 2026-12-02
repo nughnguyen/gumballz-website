@@ -1,5 +1,5 @@
 // Cấp signed URL để admin tải logo/ảnh bìa loại game lên Supabase Storage.
-// Mẫu theo /api/admin/rent-api/logo: client POST { files: [{ type, size }] }
+// Upload ảnh qua signed URL Supabase Storage: client POST { files: [{ type, size }] }
 // rồi PUT file lên signed URL bằng supabase-js uploadToSignedUrl.
 // Logo lưu dưới game-logos/, dùng chung bucket game-account-screenshots.
 import { NextResponse } from "next/server";
