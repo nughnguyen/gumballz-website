@@ -83,6 +83,12 @@ export const chromeStrings: StrDict = {
   "chrome.footer.ctaTitle": { vi: "Sẵn sàng tăng tốc cùng GumballZ?", en: "Ready to speed up with GumballZ?" },
   "chrome.footer.ctaDesc": { vi: "Mua acc game Liên Quân, Free Fire, acc cộng đồng — giao acc tự động, không chờ đợi.", en: "Buy Liên Quân, Free Fire and community game accounts — automatic delivery, no waiting." },
   "chrome.footer.viewGameAccounts": { vi: "Xem tài khoản game →", en: "Browse game accounts →" },
+
+  // Trang 404 (app/not-found.tsx)
+  "chrome.notFound.title": { vi: "Trang này không tồn tại", en: "This page doesn't exist" },
+  "chrome.notFound.body": { vi: "Liên kết bạn vừa mở có thể đã bị xóa, đổi tên hoặc chưa từng tồn tại. Quay về trang chủ hoặc xem tài khoản game nhé.", en: "The link you just opened may have been removed, renamed, or never existed. Head back home or browse game accounts." },
+  "chrome.notFound.pathBefore": { vi: "Đường dẫn", en: "The path" },
+  "chrome.notFound.pathAfter": { vi: "không tồn tại", en: "doesn't exist" },
   "chrome.footer.orderCustom": { vi: "Đặt đơn theo yêu cầu", en: "Order custom work" },
   "chrome.footer.about": { vi: "Chợ tài khoản game Liên Quân, Free Fire, acc cộng đồng và túi mù, cùng chợ Source Code, Tool MMO và dịch vụ lập trình tự động hóa theo yêu cầu.", en: "A marketplace for Liên Quân, Free Fire, community and mystery game accounts, plus a Source Code and MMO Tool marketplace and on-demand automation development services." },
   "chrome.footer.badgeAuto": { vi: "Kích hoạt tự động 24/7", en: "24/7 automatic activation" },
