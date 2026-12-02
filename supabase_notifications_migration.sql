@@ -7,6 +7,8 @@
 --   id uuid pk, user_id uuid (id Supabase Auth), title text, body text,
 --   kind text (orders | messages | system), link text (duong dan mo khi
 --   bam vao thong bao, vd /history), is_read boolean, created_at timestamptz.
+-- Bang broadcasts luu lich su thong bao he thong admin da gui (bao tri,
+-- khuyen mai...): moi lan gui la 1 hang, kem so nguoi nhan duoc.
 -- App doc/ghi qua API route bang service-role (app/api/notifications) va
 -- qua notifyUser (app/utils/notifyUser.ts) nen RLS chi la lop bao ve khi ai
 -- do goi truc tiep bang anon key:
@@ -41,5 +43,23 @@ DROP POLICY IF EXISTS "notifications_update_own_read" ON public.notifications;
 CREATE POLICY "notifications_update_own_read" ON public.notifications
   FOR UPDATE USING (auth.uid() = user_id)
   WITH CHECK (auth.uid() = user_id);
+
+-- Bang broadcasts luu lich su thong bao he thong admin da gui (bao tri,
+-- khuyen mai...): moi lan gui la 1 hang, kem so nguoi nhan duoc.
+-- Khi gui, server chen 1 hang vao bang notifications cho MOI user (kind =
+-- 'system') nen chuong cua tung user hien nhu thong bao thuong, danh dau
+-- da doc rieng tung nguoi. RLS: khong mo cho anon/authenticated — chi
+-- service-role (API route /api/admin/broadcasts, co requireAdmin) doc/ghi.
+CREATE TABLE IF NOT EXISTS public.broadcasts (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  title text NOT NULL DEFAULT '',
+  body text NOT NULL DEFAULT '',
+  link text,
+  created_by uuid,
+  recipient_count integer NOT NULL DEFAULT 0,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+ALTER TABLE public.broadcasts ENABLE ROW LEVEL SECURITY;
 
 COMMIT;
