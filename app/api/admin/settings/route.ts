@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/app/utils/adminAuth";
 import { serverSupabase } from "@/app/utils/supabaseServer";
+import { normalizeAppLicenseCatalog } from "@/app/lib/app-license-catalog";
 
 export const dynamic = "force-dynamic";
 
@@ -34,6 +35,11 @@ function envReference() {
     sepay: { configured: Boolean(process.env.SEPAY_WEBHOOK_SECRET || process.env.SEPAY_API_KEY) },
     momo: { configured: Boolean(process.env.MOMO_ACCESS_KEY && process.env.MOMO_SECRET_KEY), phoneConfigured: Boolean(process.env.MOMO_PHONE) },
     adminCount: (process.env.ADMIN_EMAILS || "").split(",").map((e) => e.trim()).filter(Boolean).length,
+    appLicenses: {
+      aiStudioSigningKeyConfigured: Boolean(process.env.GZ_AI_STUDIO_LICENSE_PRIVATE_KEY),
+      tiktokManagerSigningKeyConfigured: Boolean(process.env.GZ_TIKTOK_SHOP_LICENSE_PRIVATE_KEY),
+      rateLimitConfigured: Boolean(process.env.RATE_LIMIT_HMAC_SECRET),
+    },
     // Env values are the defaults shown on the contact page when no DB setting exists.
     contactDefaults: {
       discord: process.env.NEXT_PUBLIC_DISCORD_URL || "",
@@ -93,6 +99,12 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, error: "Ngân hàng hiển thị cần mã ngân hàng, số tài khoản và tên chủ tài khoản." }, { status: 400 });
     }
     stored = { bankId, account, name, note, automatic: v.automatic === true };
+  } else if (key === "app_license_catalog") {
+    const catalog = normalizeAppLicenseCatalog(value);
+    if (!catalog) {
+      return NextResponse.json({ success: false, error: "Moi san pham can co trang thai ban va gia tu 1.000 den 50.000.000 VND." }, { status: 400 });
+    }
+    stored = catalog as unknown as Record<string, unknown>;
   } else {
     return NextResponse.json({ success: false, error: "Khóa cài đặt không được hỗ trợ." }, { status: 400 });
   }

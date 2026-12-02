@@ -22,6 +22,8 @@ Open <http://localhost:3000>.
 
 `/tools` redirects to `/store?category=tool` for existing bookmarks.
 
+`/keys` is the key-sales menu, with separate pages for Mod Menu, Roblox, and desktop app licenses (`/keys/mod-menu`, `/keys/roblox`, `/keys/apps`). `/licenses` remains an alias for app-license sales. The app-license catalog can be enabled and priced in Admin > Settings; desktop activation screens use the same server catalog and automatically activate after a confirmed payment.
+
 ## Fresh Supabase setup
 
 1. Create an empty Supabase project. Remove old tables yourself if you are replacing an existing database.
@@ -42,6 +44,16 @@ Open <http://localhost:3000>.
 - Configure `CRON_SECRET` in the Vercel Production environment. The hourly schedule in `vercel.json` requires Pro or Enterprise; Hobby supports only daily cron runs. Pending payments are marked expired after 15 minutes, then pending or expired transactions are deleted after 12 hours on the next cron run.
 - API rate limits use hashed client IPs in Supabase and return `429` with a `Retry-After` header when a limit is reached. Make sure the deployed platform provides a trusted `x-real-ip` or `x-forwarded-for` header. The cleanup endpoint removes rate-limit buckets older than three days.
 - Minecraft plugin requests to `/api/minecraft/check-order` must send `x-api-key` (or `Authorization: Bearer ...`); API keys are not accepted in query strings.
+
+### Desktop app activation licenses
+
+- A buyer can download an app, enter its Machine ID in the activation screen, pay the fixed 299,000 VND QR order, and let the app poll for its signed license. `/licenses` also lets buyers purchase a key for a chosen app and Machine ID in the browser.
+- The SePay, PayOS and iPhone notification hooks already match the generated `TOOL...` payment reference and exact amount. iPhone notification text should be confirmed against a real OCB notification before using the Shortcut as the only transaction feed; a verified SePay/PayOS webhook is preferred.
+- Add `GZ_AI_STUDIO_LICENSE_PRIVATE_KEY` and `GZ_TIKTOK_SHOP_LICENSE_PRIVATE_KEY` as **server-only** Vercel environment variables. Each is the base64 encoding of the existing PEM signing key. The first matches `muse-ai-studio-source/license-issuer/private-key.pem`; the second matches `GumballZ-TikTok-Shop-Manager/license-issuer/private-key.pem`. The app validates the matching public key, so the wrong signing key is rejected. Never put either private key in `NEXT_PUBLIC_*`, client code, or Git.
+- In Admin > Settings, set each app's sale toggle and price. The default is 299,000 VND per app; new orders use the saved price, while orders already placed keep their original amount. Admin cannot edit or reveal signing private keys.
+- Set `RATE_LIMIT_HMAC_SECRET` to a random 32-byte secret (for example, `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"`). The license order/status APIs fail closed if it or the Supabase rate-limit RPC is missing.
+- After adding the variables, redeploy the website and build the desktop apps with their corresponding embedded public keys. The signing keys stay on the server; no payment or license signing is performed by the iPhone Shortcut.
+- Do not rotate either signing key without rebuilding the corresponding app and planning how to handle existing licenses.
 
 The older individual SQL files are kept for reference; use `supabase_all_in_one.sql` for the current consolidated setup. Review `SECURITY_AUDIT.md` before deployment, especially provider webhook verification and transaction ownership checks.
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import {
   Copy,
@@ -71,6 +71,24 @@ function PaymentCard() {
   const [dialogDownloadable, setDialogDownloadable] = useState(false);
   const [dialogFulfillment, setDialogFulfillment] = useState<string | null>(null);
 
+  const resolveAppLicenseKey = useCallback(async (transactionId: string, existingKey?: string) => {
+    if (existingKey) return existingKey;
+    const token = sessionStorage.getItem(`gbz-app-license:${transactionId}`);
+    if (!token) return null;
+    try {
+      const response = await fetch(`/api/app-licenses/status?id=${encodeURIComponent(transactionId)}`, {
+        headers: { 'x-activation-token': token },
+        cache: 'no-store',
+      });
+      const result = await response.json();
+      if (response.ok && result.success && typeof result.key === 'string') {
+        sessionStorage.removeItem(`gbz-app-license:${transactionId}`);
+        return result.key as string;
+      }
+    } catch { /* app license can be polled again after payment settles */ }
+    return null;
+  }, []);
+
   useEffect(() => {
     if (!txId) return;
     fetch(`/api/payment-details?id=${encodeURIComponent(txId)}`, { cache: "no-store" })
@@ -138,6 +156,10 @@ function PaymentCard() {
                 if (typeof data.fulfillment === "string") setDialogFulfillment(data.fulfillment);
                 if (data.downloadable === true) setDialogDownloadable(true);
                 if (data.key) setGeneratedKey(data.key);
+                else if (data.type === 'app_license' && txId) {
+                    const key = await resolveAppLicenseKey(txId);
+                    if (key) setGeneratedKey(key);
+                }
             } else if (data.status === 'expired') {
                 setIsExpired(true);
             }
@@ -147,7 +169,7 @@ function PaymentCard() {
         }
     }
     checkInitialStatus();
-  }, [txId, content]);
+  }, [txId, content, resolveAppLicenseKey]);
 
   useEffect(() => {
     const providerParam = searchParams.get("provider");
@@ -247,6 +269,10 @@ function PaymentCard() {
           if (typeof data.fulfillment === "string") setDialogFulfillment(data.fulfillment);
           if (data.downloadable === true) setDialogDownloadable(true);
           if (data.key) setGeneratedKey(data.key);
+          else if (data.type === 'app_license' && txId) {
+            const key = await resolveAppLicenseKey(txId);
+            if (key) setGeneratedKey(key);
+          }
           clearInterval(interval);
         } else if (data.manualReviewRequested) {
           setManualReviewRequested(true);
@@ -254,7 +280,7 @@ function PaymentCard() {
       } catch (e) { console.error(e); }
     }, 5000);
     return () => clearInterval(interval);
-  }, [content, txId, isExpired, status]);
+  }, [content, txId, isExpired, status, resolveAppLicenseKey]);
 
   const formatTime = (seconds: number) => {
     const m = Math.floor(seconds / 60);

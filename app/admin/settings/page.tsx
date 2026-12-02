@@ -3,6 +3,7 @@
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { Save, Settings } from "lucide-react";
 import { supabase } from "@/app/utils/supabaseClient";
+import { APP_LICENSE_PRODUCTS, DEFAULT_APP_LICENSE_CATALOG, normalizeAppLicenseCatalog, type AppLicenseCatalog, type AppLicenseProductId } from "@/app/lib/app-license-catalog";
 
 type EnvInfo = {
   bank: { configured: boolean; bankId: string; accountMasked: string; holderName: string; automatic: boolean };
@@ -10,6 +11,7 @@ type EnvInfo = {
   payos: { configured: boolean };
   sepay: { configured: boolean };
   momo: { configured: boolean; phoneConfigured: boolean };
+  appLicenses: { aiStudioSigningKeyConfigured: boolean; tiktokManagerSigningKeyConfigured: boolean; rateLimitConfigured: boolean };
   adminCount: number;
   contactDefaults: { discord: string; telegram: string; zalo: string };
 };
@@ -20,6 +22,7 @@ export default function AdminSettings() {
   const [settings, setSettings] = useState<Record<string, Record<string, string>>>({});
   const [env, setEnv] = useState<EnvInfo | null>(null);
   const [settingsMissing, setSettingsMissing] = useState(false);
+  const [licenseCatalog, setLicenseCatalog] = useState<AppLicenseCatalog>(DEFAULT_APP_LICENSE_CATALOG);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState("");
   const [note, setNote] = useState("");
@@ -34,6 +37,7 @@ export default function AdminSettings() {
 
   const applySettings = useCallback((d: { settings?: Record<string, Record<string, string>>; env?: EnvInfo; settingsMissing?: boolean }) => {
     setSettings((d.settings || {}) as Record<string, Record<string, string>>);
+    setLicenseCatalog(normalizeAppLicenseCatalog(d.settings?.app_license_catalog) || DEFAULT_APP_LICENSE_CATALOG);
     setEnv(d.env || null);
     setSettingsMissing(Boolean(d.settingsMissing));
   }, []);
@@ -81,12 +85,39 @@ export default function AdminSettings() {
   }
 
   const bank: { bankId?: string; account?: string; name?: string; note?: string; automatic?: boolean } = (settings.display_bank || {}) as { bankId?: string; account?: string; name?: string; note?: string; automatic?: boolean };
+  async function saveLicenseCatalog(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    await save("app_license_catalog", licenseCatalog as unknown as Record<string, unknown>);
+  }
+
+  function updateLicenseProduct(id: AppLicenseProductId, update: Partial<AppLicenseCatalog["products"][AppLicenseProductId]>) {
+    setLicenseCatalog(current => ({ ...current, products: { ...current.products, [id]: { ...current.products[id], ...update } } }));
+  }
   return <div className="mx-auto max-w-6xl space-y-6">
     <header><span className="neo-badge"><Settings size={15}/> CÀI ĐẶT HỆ THỐNG</span><h1 className="mt-3 text-3xl font-black uppercase">Cài đặt</h1><p className="mt-2 text-sm font-semibold text-[var(--muted)]">Thông báo, liên hệ hỗ trợ và ngân hàng hiển thị khi thanh toán. Khóa bí mật và cổng thanh toán vẫn nằm trong biến môi trường.</p></header>
 
     {settingsMissing && <p className="neo-callout neo-callout-warning text-sm font-bold">Bảng site_settings chưa có trên Supabase — hãy chạy migration supabase_site_settings_migration.sql rồi tải lại trang để lưu được cài đặt. Phần tham chiếu bên dưới vẫn hiển thị bình thường.</p>}
     {note && <p role="status" className="neo-callout text-sm font-bold">{note}</p>}
     {loading && <p className="text-sm font-bold">Đang tải cài đặt…</p>}
+
+    <section className="neo-card space-y-5 p-5 sm:p-6">
+      <div><h2 className="text-xl font-black">Bán license ứng dụng</h2><p className="mt-1 text-sm font-semibold text-[var(--muted)]">Bật/tắt sản phẩm và chỉnh giá. Key vẫn được ký ở server bằng private key trong biến môi trường; phần này không hiển thị hoặc thay đổi private key.</p></div>
+      <form onSubmit={saveLicenseCatalog} className="space-y-4">
+        {(Object.keys(APP_LICENSE_PRODUCTS) as AppLicenseProductId[]).map(id => {
+          const config = licenseCatalog.products[id];
+          return <div key={id} className="grid gap-4 rounded-xl border border-[var(--border-strong)] bg-[var(--background)] p-4 sm:grid-cols-[minmax(0,1fr)_220px] sm:items-end">
+            <div><p className="font-black">{APP_LICENSE_PRODUCTS[id].title}</p><p className="mt-1 text-xs font-semibold text-[var(--muted)]">Machine-bound, perpetual activation</p><label className="mt-3 inline-flex items-center gap-2 text-sm font-bold"><input type="checkbox" checked={config.enabled} onChange={event => updateLicenseProduct(id, { enabled: event.target.checked })} className="size-4 accent-[var(--primary)]"/> Đang mở bán</label></div>
+            <label className="text-sm font-bold">Giá (VND)<input type="number" required min={1000} max={50000000} step={1000} value={config.priceVnd} onChange={event => updateLicenseProduct(id, { priceVnd: Number(event.target.value) })} className={field}/></label>
+          </div>;
+        })}
+        <button disabled={busy === "app_license_catalog"} className="neo-button min-h-10 px-4 py-2 text-sm disabled:opacity-50"><Save size={15}/>{busy === "app_license_catalog" ? "Đang lưu…" : "Lưu cấu hình license"}</button>
+      </form>
+      <div className="grid gap-2 text-xs font-semibold text-[var(--muted)] sm:grid-cols-3">
+        <p>Signing key AI Studio: {env?.appLicenses.aiStudioSigningKeyConfigured ? "Đã cấu hình" : "Chưa cấu hình"}</p>
+        <p>Signing key TikTok Manager: {env?.appLicenses.tiktokManagerSigningKeyConfigured ? "Đã cấu hình" : "Chưa cấu hình"}</p>
+        <p>Rate limit secret: {env?.appLicenses.rateLimitConfigured ? "Đã cấu hình" : "Chưa cấu hình"}</p>
+      </div>
+    </section>
 
     <section className="neo-card space-y-6 p-5 sm:p-6">
       <h2 className="text-xl font-black">Nội dung hiển thị</h2>
