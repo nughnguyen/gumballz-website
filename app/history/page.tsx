@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, ChevronDown, Clock, Copy, Download, Package, RefreshCw, Search, Trash2, XCircle } from "lucide-react";
+import { CheckCircle2, ChevronDown, Clock, Copy, Download, Key, Package, RefreshCw, Search, Trash2, XCircle } from "lucide-react";
 import { supabase } from "@/app/utils/supabaseClient";
 import { fetchCmsSettings } from "@/app/lib/cms";
 import LoginGate from "@/app/components/LoginGate";
@@ -32,6 +32,7 @@ type Purchase = {
     manual_review_status?: string;
     game_account_delivery?: { username: string; password: string };
     game_account_deliveries?: { username: string; password: string }[];
+    generated_key?: string;
     fulfillment?: string;
     admin_message?: string | null;
   };
@@ -81,6 +82,18 @@ function formatDate(iso: string) {
 }
 
 function purchaseTitle(purchase: Purchase, lang: Lang) {
+  // Đơn mua key trong metadata không có tên sản phẩm — tự hiện tên gói từ
+  // loại key + số ngày để nhận ra đâu là đơn key trong danh sách.
+  if (
+    purchase.metadata?.type === "key" &&
+    !purchase.metadata?.offer_title &&
+    !purchase.metadata?.product_title
+  ) {
+    return tf(lang, "history.keyTitle", {
+      category: purchase.metadata?.category === "roblox" ? "Roblox" : "Mod",
+      n: purchase.metadata?.duration_days || 30,
+    });
+  }
   return (
     purchase.metadata?.offer_title ||
     purchase.metadata?.product_title ||
@@ -175,6 +188,9 @@ export default function HistoryPage() {
 
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [copiedCredential, setCopiedCredential] = useState("");
+  const [keyById, setKeyById] = useState<Record<string, string>>({});
+  const [keyBusyId, setKeyBusyId] = useState<string | null>(null);
+  const [keyErrorId, setKeyErrorId] = useState<string | null>(null);
   const [hideBusy, setHideBusy] = useState(false);
   const [hideMessage, setHideMessage] = useState("");
 
@@ -225,6 +241,39 @@ export default function HistoryPage() {
       window.setTimeout(() => setCopiedCredential((current) => (current === key ? "" : current)), 1800);
     } catch {
       alert(t(lang, "wallet.copyFail"));
+    }
+  }
+
+  // Key mua rồi nhưng metadata chưa có generated_key (vd mua bằng ví mà lần
+  // lấy key đầu thất bại): gọi lại /api/check-transaction — server sẽ tự tạo
+  // key cho đơn key đã thành công rồi trả về, chỉ chủ đơn mới lấy được.
+  async function fetchKey(purchase: Purchase) {
+    if (keyBusyId === purchase.id) return;
+    setKeyBusyId(purchase.id);
+    setKeyErrorId(null);
+    try {
+      const { data } = await supabase.auth.getSession();
+      const response = await fetch(`/api/check-transaction?id=${encodeURIComponent(purchase.id)}`, {
+        headers: { Authorization: `Bearer ${data.session?.access_token || ""}` },
+        cache: "no-store",
+      });
+      const result = await response.json();
+      if (typeof result.key === "string" && result.key) {
+        setKeyById((current) => ({ ...current, [purchase.id]: result.key }));
+        setPurchases((items) =>
+          items.map((item) =>
+            item.id === purchase.id
+              ? { ...item, metadata: { ...item.metadata, generated_key: result.key } }
+              : item,
+          ),
+        );
+      } else {
+        throw new Error("no key");
+      }
+    } catch {
+      setKeyErrorId(purchase.id);
+    } finally {
+      setKeyBusyId((current) => (current === purchase.id ? null : current));
     }
   }
 
@@ -484,6 +533,44 @@ export default function HistoryPage() {
                                 <p className="text-sm text-muted">
                                   {money(p.amount)} · {purchaseStatus(p)}
                                 </p>
+                                {p.metadata?.type === "key" && p.status === "success" && (
+                                  <div className="mt-3 rounded-2xl border-2 border-purple-300 bg-[var(--surface)] p-4 text-left">
+                                    <div className="flex flex-wrap items-center justify-between gap-3">
+                                      <span className="flex items-center gap-2 font-black text-[#a855f7]">
+                                        <Key className="h-5 w-5" /> {t(lang, "history.yourKey")}
+                                      </span>
+                                      {(p.metadata?.generated_key || keyById[p.id]) && (
+                                        <button
+                                          type="button"
+                                          onClick={() => void copyCredential(p.metadata?.generated_key || keyById[p.id] || "", `key-${p.id}`)}
+                                          className="inline-flex min-h-9 items-center gap-2 rounded-xl bg-[#a855f7] px-3 py-2 text-xs font-black text-white transition hover:brightness-110"
+                                        >
+                                          {copiedCredential === `key-${p.id}` ? <CheckCircle2 size={14} /> : <Copy size={14} />}
+                                          {copiedCredential === `key-${p.id}` ? t(lang, "keys.copied") : t(lang, "keys.copyKey")}
+                                        </button>
+                                      )}
+                                    </div>
+                                    {p.metadata?.generated_key || keyById[p.id] ? (
+                                      <p className="mt-3 break-all rounded-xl bg-[var(--background)] p-3 font-mono text-sm font-bold leading-6 ring-1 ring-[var(--border-strong)]">
+                                        {p.metadata?.generated_key || keyById[p.id]}
+                                      </p>
+                                    ) : (
+                                      <div className="mt-3">
+                                        <button
+                                          type="button"
+                                          disabled={keyBusyId === p.id}
+                                          onClick={() => void fetchKey(p)}
+                                          className={HUB_BUTTON}
+                                        >
+                                          {keyBusyId === p.id ? t(lang, "history.fetchingKey") : t(lang, "history.showKey")}
+                                        </button>
+                                        {keyErrorId === p.id && (
+                                          <p role="status" className="mt-2 text-sm font-bold text-rose-600">{t(lang, "history.keyFetchFail")}</p>
+                                        )}
+                                      </div>
+                                    )}
+                                  </div>
+                                )}
                                 {p.metadata?.type === "game_account_offer_purchase" && p.status === "success" && p.metadata?.fulfillment === "manual" && !p.metadata?.game_account_delivery && !p.metadata?.game_account_deliveries && (
                                   <p className="mt-3 rounded-xl bg-[var(--warning-bg)] p-3 text-sm font-semibold leading-6 text-[var(--warning)]">{t(lang, "wallet.waitingAdminDelivery")}</p>
                                 )}

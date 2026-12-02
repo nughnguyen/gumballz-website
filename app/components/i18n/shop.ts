@@ -423,6 +423,11 @@ export const shopStrings: StrDict = {
   "history.lookupErr": { vi: "Có lỗi xảy ra khi tra cứu.", en: "Something went wrong while looking up the transaction." },
   "history.checkAgain": { vi: "Vui lòng kiểm tra lại mã giao dịch hoặc liên hệ hỗ trợ qua ", en: "Please double-check the transaction code or contact support at " },
   "history.realtime": { vi: "Dữ liệu được cập nhật theo thời gian thực", en: "Data updates in real time" },
+  "history.yourKey": { vi: "Key của bạn", en: "Your key" },
+  "history.showKey": { vi: "Hiển thị Key", en: "Show key" },
+  "history.fetchingKey": { vi: "Đang lấy Key…", en: "Fetching key…" },
+  "history.keyFetchFail": { vi: "Không lấy được Key, vui lòng thử lại.", en: "Couldn't fetch the key, please try again." },
+  "history.keyTitle": { vi: "Key {category} {n} ngày", en: "{category} key · {n} days" },
 
   // ── Đơn dịch vụ (app/orders/page.tsx + app/orders/new/page.tsx) ──
   "orders.typeTool": { vi: "Tool / Script", en: "Tool / Script" },

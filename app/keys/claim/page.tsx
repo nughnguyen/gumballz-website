@@ -6,6 +6,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { Key, CheckCircle2, Copy, Download, AlertCircle } from "lucide-react";
 import { useLang, t } from "@/app/components/language";
+import { supabase } from "@/app/utils/supabaseClient";
 
 function ClaimKeyContent() {
   const lang = useLang();
@@ -13,14 +14,38 @@ function ClaimKeyContent() {
   const [key, setKey] = useState<string>("");
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string>("");
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     const keyParam = searchParams.get("key");
     if (keyParam) {
       setKey(keyParam);
-    } else {
-      setError(t(lang,"keys.claimNoKey"));
+      return;
     }
+    // Không có key trên URL (vd mua bằng ví mà lần lấy key đầu thất bại):
+    // lấy lại theo mã đơn — server chỉ trả key cho đúng chủ đơn.
+    const txIdParam = searchParams.get("txId");
+    if (!txIdParam) {
+      setError(t(lang,"keys.claimNoKey"));
+      return;
+    }
+    setLoading(true);
+    void (async () => {
+      try {
+        const { data: sessionData } = await supabase.auth.getSession();
+        const res = await fetch(`/api/check-transaction?id=${encodeURIComponent(txIdParam)}`, {
+          headers: { Authorization: `Bearer ${sessionData.session?.access_token || ""}` },
+          cache: "no-store",
+        });
+        const data = await res.json();
+        if (typeof data.key === "string" && data.key) setKey(data.key);
+        else setError(t(lang,"keys.claimNoKey"));
+      } catch {
+        setError(t(lang,"keys.claimNoKey"));
+      } finally {
+        setLoading(false);
+      }
+    })();
   }, [searchParams]);
 
   const copyToClipboard = () => {
@@ -48,7 +73,12 @@ function ClaimKeyContent() {
         animate={{ opacity: 1, scale: 1, y: 0 }}
         className="max-w-2xl w-full"
       >
-        {error ? (
+        {loading ? (
+          <div className="bg-slate-800/50 border border-slate-700/50 rounded-2xl p-8 text-center backdrop-blur-xl">
+            <div className="mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-4 border-[#0077B6]/20 border-t-[#0077B6]" />
+            <p className="font-bold text-white">{t(lang,"pay.loading")}</p>
+          </div>
+        ) : error ? (
           <div className="bg-[var(--error-bg)] border border-red-500/20 rounded-2xl p-8 text-center">
             <AlertCircle className="w-16 h-16 text-red-500 mx-auto mb-4" />
             <h1 className="text-2xl font-bold text-white mb-2">{t(lang,"keys.claimErrorTitle")}</h1>
