@@ -1,5 +1,5 @@
-import KeyShopPage from '@/app/keys/KeyShopPage';
+import KeyPurchase from "../KeyPurchase";
 
-export default function RobloxKeysPage() {
-  return <KeyShopPage category="roblox"/>;
+export default function RobloxKeyPage() {
+  return <KeyPurchase category="roblox" />;
 }

@@ -22,6 +22,8 @@ export const chromeStrings: StrDict = {
   "chrome.crumb.home": { vi: "Trang chủ", en: "Home" },
   "chrome.crumb.store": { vi: "Cửa hàng", en: "Store" },
   "chrome.crumb.keys": { vi: "Key", en: "Keys" },
+  "chrome.crumb.modMenu": { vi: "Mod Menu", en: "Mod Menu" },
+  "chrome.crumb.activateKey": { vi: "Kích hoạt bản quyền", en: "Activate license" },
   "chrome.crumb.docs": { vi: "Tài liệu", en: "Docs" },
   "chrome.crumb.docsApi": { vi: "Tài liệu API", en: "API Docs" },
   "chrome.crumb.docsMc": { vi: "Tài liệu Minecraft", en: "Minecraft Docs" },

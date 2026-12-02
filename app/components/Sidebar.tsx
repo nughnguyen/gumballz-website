@@ -49,11 +49,12 @@ export const DEFAULT_SIDEBAR: CmsSidebarGroup[] = [
           { label: "Túi mù tài khoản", labelEn: "Mystery accounts", href: "/store/tui-mu" },
           { label: "Acc cộng đồng", labelEn: "Community accounts", href: "/store/cong-dong" },
         ] },
-      { label: "Key", labelEn: "Keys", href: "/keys", icon: "key-round", children: [
-        { label: "Key Mod Menu", labelEn: "Mod Menu Keys", href: "/keys/mod-menu" },
-        { label: "Key Roblox", labelEn: "Roblox Keys", href: "/keys/roblox" },
-        { label: "License ứng dụng", labelEn: "App Licenses", href: "/keys/apps" },
-      ] },
+      { label: "Key", labelEn: "Keys", href: "/keys", icon: "key-round",
+        children: [
+          { label: "Mod Menu", labelEn: "Mod Menu", href: "/keys/mod-menu" },
+          { label: "Roblox", labelEn: "Roblox", href: "/keys/roblox" },
+          { label: "Kích hoạt bản quyền", labelEn: "Activate license", href: "/keys/activate" },
+        ] },
       { label: "Nạp Coiz", labelEn: "Top up Coiz", href: "/store/coiz", icon: "coins" },
       { label: "Vòng quay may mắn", labelEn: "Lucky wheel", href: "/lucky-wheel", icon: "dices" },
       {
@@ -180,10 +181,10 @@ function parseCmsSidebar(value: unknown): CmsSidebarGroup[] | null {
 // đang ở /docs/api không có ?platform= (hoặc ?platform=all); "Tài liệu Minecraft"
 // active khi ở /docs/mc, "Tài liệu Roblox" active khi ở /docs/roblox.
 // Trang hub /docs không highlight mục con nào (đang ở trang chọn mục).
-function ApiDocsSubList({ items, activePath, activePlatform, onNavigate }: { items: { label: string; href: string; platform: string | null }[]; activePath: string | null; activePlatform: string | null; onNavigate?: () => void }) {
+function ApiDocsSubList({ children, activePath, activePlatform, onNavigate }: { children: { label: string; href: string; platform: string | null }[]; activePath: string | null; activePlatform: string | null; onNavigate?: () => void }) {
   return (
     <ul className="ml-5 flex min-h-0 flex-col gap-1 overflow-hidden border-l border-border-strong pl-3">
-      {items.map((sub, i) => {
+      {children.map((sub, i) => {
         const active =
           activePath === "/docs/api"
             ? sub.href.startsWith("/docs/api") && (sub.platform ?? "all") === (activePlatform ?? "all")
@@ -208,21 +209,21 @@ function ApiDocsSubList({ items, activePath, activePlatform, onNavigate }: { ite
   );
 }
 
-function ApiDocsSubListActive({ items, onNavigate }: { items: { label: string; href: string; platform: string | null }[]; onNavigate?: () => void }) {
+function ApiDocsSubListActive({ children, onNavigate }: { children: { label: string; href: string; platform: string | null }[]; onNavigate?: () => void }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const activePath = pathname === "/docs/api" || pathname === "/docs/mc" || pathname === "/docs/roblox" ? pathname : null;
   const activePlatform = pathname === "/docs/api" ? searchParams.get("platform") : null;
-  return <ApiDocsSubList items={items} activePath={activePath} activePlatform={activePlatform} onNavigate={onNavigate} />;
+  return <ApiDocsSubList children={children} activePath={activePath} activePlatform={activePlatform} onNavigate={onNavigate} />;
 }
 
 // Danh sách con cho các nhóm mở rộng khác (vd Tài khoản game): highlight mục con
 // khi đang ở chính trang đó hoặc trang chi tiết bên trong (so khớp theo tiền tố
 // dài nhất, vd /store/acc-game/[slug] vẫn highlight "Acc game riêng").
-function GenericSubListActive({ items, onNavigate }: { items: { label: string; href: string; platform: string | null }[]; onNavigate?: () => void }) {
+function GenericSubListActive({ children, onNavigate }: { children: { label: string; href: string; platform: string | null }[]; onNavigate?: () => void }) {
   const pathname = usePathname();
-  const activePath = items.filter((c) => pathname === c.href || pathname.startsWith(`${c.href}/`)).sort((a, b) => b.href.length - a.href.length)[0]?.href ?? null;
-  return <ApiDocsSubList items={items} activePath={activePath} activePlatform={null} onNavigate={onNavigate} />;
+  const activePath = children.filter((c) => pathname === c.href || pathname.startsWith(`${c.href}/`)).sort((a, b) => b.href.length - a.href.length)[0]?.href ?? null;
+  return <ApiDocsSubList children={children} activePath={activePath} activePlatform={null} onNavigate={onNavigate} />;
 }
 
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
@@ -341,11 +342,11 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
                         </button>
                       </div>
                       <div id={submenuId} className={cx("grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none", open ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
-                        <Suspense fallback={<ApiDocsSubList items={item.children} activePath={null} activePlatform={null} onNavigate={onNavigate} />}>
+                        <Suspense fallback={<ApiDocsSubList children={item.children} activePath={null} activePlatform={null} onNavigate={onNavigate} />}>
                           {item.href === "/docs" ? (
-                            <ApiDocsSubListActive items={item.children} onNavigate={onNavigate} />
+                            <ApiDocsSubListActive children={item.children} onNavigate={onNavigate} />
                           ) : (
-                            <GenericSubListActive items={item.children} onNavigate={onNavigate} />
+                            <GenericSubListActive children={item.children} onNavigate={onNavigate} />
                           )}
                         </Suspense>
                       </div>

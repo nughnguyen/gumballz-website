@@ -1,5 +1,5 @@
-import KeyShopPage from '@/app/keys/KeyShopPage';
+import KeyPurchase from "../KeyPurchase";
 
-export default function ModMenuKeysPage() {
-  return <KeyShopPage category="mod"/>;
+export default function ModMenuKeyPage() {
+  return <KeyPurchase category="mod" />;
 }
