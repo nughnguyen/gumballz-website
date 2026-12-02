@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Bell, Globe, LogOut, Mail, Megaphone, MessageCircle, Monitor, Moon, Send, Sun, Users, UserRound, X } from "lucide-react";
 import { supabase } from "@/app/utils/supabaseClient";
 import { useToast } from "./Toast";
@@ -25,24 +25,118 @@ function EmailLine({ email }: { email: string }) {
   );
 }
 
-// Chuông thông báo theo chunk gốc: nút icon trần size-5, dropdown sm:w-96,
-// mobile fixed inset-x-3 top-[68px]; trống thì một dòng "Chưa có thông báo nào."
-// (GumballZ chưa có nguồn thông báo thật nên không bịa số lượng/badge chưa đọc.)
+// Chuông thông báo: lấy danh sách từ GET /api/notifications (bảng
+// notifications), poll mỗi 20 giây. Có thông báo mới (số chưa đọc tăng)
+// thì chuông rung + hiện badge số lượng chưa đọc. Bấm vào 1 thông báo thì
+// đánh dấu đã đọc rồi mở link đi kèm (vd /history); nút "Đánh dấu đã đọc
+// tất cả" đánh dấu hết. Chưa đăng nhập thì không gọi API, chỉ hiện trống.
+type BellNotification = {
+  id: string;
+  title: string;
+  body: string;
+  kind: string;
+  link: string | null;
+  is_read: boolean;
+  created_at: string;
+};
+
+const BELL_POLL_MS = 20000;
+
+function bellTime(value: string, lang: string) {
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleString(lang === "vi" ? "vi-VN" : "en-US", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+}
+
 export function NotificationsBell({ open, onToggle, onClose }: { open: boolean; onToggle: () => void; onClose: () => void }) {
   const lang = useLang();
+  const [items, setItems] = useState<BellNotification[]>([]);
+  const [unread, setUnread] = useState(0);
+  const [shaking, setShaking] = useState(false);
+  const prevUnreadRef = useRef(0);
+  const shakeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const load = useCallback(async () => {
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData.session?.access_token;
+      if (!token) return;
+      const response = await fetch("/api/notifications", { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+      const result = await response.json().catch(() => null);
+      if (!response.ok || !result?.success) return;
+      const nextUnread = Number(result.unread) || 0;
+      const nextItems = Array.isArray(result.items) ? (result.items as BellNotification[]) : [];
+      // Số chưa đọc tăng = có thông báo mới đến -> rung chuông.
+      if (nextUnread > prevUnreadRef.current) {
+        setShaking(true);
+        if (shakeTimerRef.current) clearTimeout(shakeTimerRef.current);
+        shakeTimerRef.current = setTimeout(() => setShaking(false), 1200);
+      }
+      prevUnreadRef.current = nextUnread;
+      setUnread(nextUnread);
+      setItems(nextItems);
+    } catch { /* chuông lỗi thì im lặng, không gãy topbar */ }
+  }, []);
+
+  useEffect(() => {
+    void load();
+    const timer = setInterval(() => { void load(); }, BELL_POLL_MS);
+    return () => {
+      clearInterval(timer);
+      if (shakeTimerRef.current) clearTimeout(shakeTimerRef.current);
+    };
+  }, [load]);
+
+  useEffect(() => {
+    if (open) void load();
+  }, [open, load]);
+
+  const markRead = useCallback(async (id?: string, all?: boolean) => {
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData.session?.access_token;
+      if (!token) return;
+      const response = await fetch("/api/notifications/read", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify(all ? { all: true } : { id }),
+      });
+      if (!response.ok) return;
+      if (all) {
+        prevUnreadRef.current = 0;
+        setUnread(0);
+        setItems((prev) => prev.map((n) => ({ ...n, is_read: true })));
+      } else if (id) {
+        setItems((prev) => prev.map((n) => (n.id === id ? { ...n, is_read: true } : n)));
+        setUnread((prev) => {
+          const next = Math.max(0, prev - 1);
+          prevUnreadRef.current = next;
+          return next;
+        });
+      }
+    } catch { /* im lặng */ }
+  }, []);
+
   return (
     <div className="relative shrink-0">
       <button
         type="button"
         onClick={onToggle}
-        aria-label={t(lang, "topbar.notifications")}
+        aria-label={unread > 0 ? `${t(lang, "topbar.notifications")} (${unread})` : t(lang, "topbar.notifications")}
         aria-expanded={open}
         aria-haspopup="true"
         aria-controls="header-notifications"
         title={t(lang, "topbar.notifications")}
         className={`relative grid size-10 shrink-0 cursor-pointer place-items-center rounded-xl text-foreground/70 outline-none transition-colors hover:bg-[var(--item-hover)] hover:text-foreground ${open ? "bg-[var(--item-hover)] text-foreground" : ""}`}
       >
-        <Bell size={20} />
+        <span className={shaking ? "bell-shake inline-flex" : "inline-flex"}>
+          <Bell size={20} />
+        </span>
+        {unread > 0 && (
+          <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-[var(--danger)] px-1 text-[11px] font-bold tabular-nums text-white">
+            {unread > 99 ? "99+" : unread}
+          </span>
+        )}
       </button>
       {open && (
         <>
@@ -50,8 +144,45 @@ export function NotificationsBell({ open, onToggle, onClose }: { open: boolean; 
           <section id="header-notifications" aria-label={t(lang, "topbar.notifications")} className="fixed inset-x-3 top-[68px] z-40 animate-pop-in overflow-hidden rounded-2xl border border-border-strong bg-surface shadow-[var(--elevation-popover)] sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:w-96">
             <div className="flex h-12 items-center justify-between gap-3 border-b border-border-strong px-4">
               <h2 className="text-sm font-semibold text-foreground">{t(lang, "topbar.notifications")}</h2>
+              {unread > 0 && (
+                <button type="button" onClick={() => void markRead(undefined, true)} className="shrink-0 text-xs font-semibold text-primary hover:underline">
+                  {t(lang, "notif.markAllRead")}
+                </button>
+              )}
             </div>
-            <p className="px-4 py-6 text-center text-sm text-muted">{t(lang, "notif.empty")}</p>
+            {items.length === 0 ? (
+              <p className="px-4 py-6 text-center text-sm text-muted">{t(lang, "notif.empty")}</p>
+            ) : (
+              <ul className="max-h-[60vh] overflow-y-auto">
+                {items.map((n) => {
+                  const content = (
+                    <>
+                      <span className="flex items-start gap-2.5">
+                        <span className={`mt-1.5 size-2 shrink-0 rounded-full ${n.is_read ? "bg-border-strong" : "bg-primary"}`} />
+                        <span className="min-w-0 flex-1">
+                          <span className={`block truncate text-sm ${n.is_read ? "font-medium text-foreground/80" : "font-bold text-foreground"}`}>{n.title || t(lang, "topbar.notifications")}</span>
+                          <span className="mt-0.5 block text-sm leading-5 text-muted">{n.body}</span>
+                          <span className="mt-1 block text-xs tabular-nums text-muted">{bellTime(n.created_at, lang)}</span>
+                        </span>
+                      </span>
+                    </>
+                  );
+                  return (
+                    <li key={n.id} className="border-b border-border-strong last:border-b-0">
+                      {n.link ? (
+                        <Link href={n.link} onClick={() => { if (!n.is_read) void markRead(n.id); onClose(); }} className="block px-4 py-3 outline-none transition-colors hover:bg-[var(--item-hover)]">
+                          {content}
+                        </Link>
+                      ) : (
+                        <button type="button" onClick={() => { if (!n.is_read) void markRead(n.id); }} className="block w-full px-4 py-3 text-left outline-none transition-colors hover:bg-[var(--item-hover)]">
+                          {content}
+                        </button>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
           </section>
         </>
       )}
