@@ -19,8 +19,9 @@ import { CourseEditor } from "./editors/CourseEditor";
 import { ToolEditor } from "./editors/ToolEditor";
 import { DocsEditor } from "./editors/DocsEditor";
 import { GameAccountsEditor } from "./editors/GameAccountsEditor";
+import BroadcastEditor from "./editors/BroadcastEditor";
 
-type TabId = "carousel" | "home-actions" | "sidebar" | "contact" | "purchases" | "wallet" | "catalog" | "game-accounts";
+type TabId = "carousel" | "home-actions" | "sidebar" | "contact" | "purchases" | "wallet" | "catalog" | "game-accounts" | "broadcasts";
 type CarouselSub = "hero" | "hero-forum";
 type CatalogSub = "courses" | "tools" | "docs";
 
@@ -33,6 +34,7 @@ const TABS: { id: TabId; label: string }[] = [
   { id: "wallet", label: "Ví & rút tiền" },
   { id: "catalog", label: "Khoá học / Tool / Tài liệu" },
   { id: "game-accounts", label: "Tài khoản game" },
+  { id: "broadcasts", label: "Thông báo hệ thống" },
 ];
 
 const CAROUSEL_SUBS: { id: CarouselSub; label: string; keyName: string }[] = [
@@ -154,7 +156,7 @@ export default function AdminContent() {
         </span>
         <h1 className="mt-3 text-3xl font-black uppercase">Nội dung CMS</h1>
         <p className="mt-2 text-sm font-semibold text-[var(--muted)]">
-          Sửa nội dung hiển thị trên web (carousel, sidebar, khoá học, tool, tài liệu…). Mỗi khu vực lưu riêng theo key CMS của nó; nội dung chỉ đổi
+          Sửa nội dung hiển thị trên web (carousel, sidebar, khoá học, tool, tài liệu…) và gửi thông báo hệ thống cho toàn bộ user. Mỗi khu vực lưu riêng theo key CMS của nó; nội dung chỉ đổi
           trên web sau khi lưu thành công.
         </p>
       </header>
@@ -272,6 +274,13 @@ export default function AdminContent() {
           <p className="text-sm font-semibold text-[var(--muted)]">Đang sửa key: cms_game_accounts — các mục con trên hub /game-accounts và bộ chọn loại game ở /store/acc-game.</p>
           <GameAccountsEditor value={gameAccounts.value} onChange={gameAccounts.setValue} />
           <SaveBar hook={gameAccounts} saveLabel="Lưu tài khoản game" />
+        </section>
+      )}
+
+      {tab === "broadcasts" && (
+        <section className="neo-card space-y-5 p-5 sm:p-6">
+          <h2 className="text-xl font-black">Thông báo hệ thống</h2>
+          <BroadcastEditor />
         </section>
       )}
 
