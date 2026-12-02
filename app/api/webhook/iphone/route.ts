@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { timingSafeEqual } from 'node:crypto';
 import { serverSupabase as supabase } from '@/app/utils/supabaseServer';
 import { buildDiscordPaymentReviewPayload, discordWebhookUrlWithComponents, notifyGameAccountPurchase } from '@/app/utils/discordPaymentReview';
+import { notifyUser } from '@/app/utils/notifyUser';
 import { processIphoneNotification, type AutoCompletedNotice, type IphoneStore } from './process';
 
 export const dynamic = 'force-dynamic';
@@ -105,6 +106,18 @@ const store: IphoneStore = {
  *  Đơn đến muộn (late_payment) CẦN ADMIN KIỂM TRA nên tag admin + embed
  *  vàng gold sang trọng; đơn hoàn tất đúng hạn chỉ ghi log (không tag). */
 async function notifyAutoCompleted(notice: AutoCompletedNotice): Promise<void> {
+    // Báo cho chủ giao dịch qua Telegram/Discord (theo cấu hình hồ sơ của
+    // họ). Chạy độc lập với webhook Discord báo admin, không bao giờ throw.
+    const amountText = `${Number(notice.amount).toLocaleString("vi-VN")}₫`;
+    await notifyUser(
+        notice.userId,
+        notice.status === 'late_payment'
+            ? `⚠️ Đơn ${notice.orderCode} của bạn đã nhận tiền muộn (${amountText}) và đang chờ admin kiểm tra.`
+            : notice.metadata?.type === 'game_account_offer_purchase'
+                ? `✅ Thanh toán thành công: đơn mua acc ${notice.orderCode} — ${amountText}. Acc sẽ được giao ở trang Đã mua.`
+                : `✅ Thanh toán thành công: đơn ${notice.orderCode} — ${amountText}. Cảm ơn bạn đã mua hàng tại GumballZ Hub!`,
+        "orders",
+    );
     const discordWebhookUrl = process.env.DISCORD_PAYMENT_REVIEW_WEBHOOK_URL;
     if (!discordWebhookUrl) return;
     try {

@@ -11,6 +11,7 @@
  * the gold luxury embed and tags the admin.
  */
 import { buildDiscordPaymentReviewPayload, discordWebhookUrlWithComponents } from "./discordPaymentReview";
+import { notifyUser } from "./notifyUser";
 
 export type PayosCompletedNotice = {
   userId: string | null;
@@ -20,6 +21,13 @@ export type PayosCompletedNotice = {
 };
 
 export async function notifyPayosCompleted(notice: PayosCompletedNotice): Promise<void> {
+  // Báo cho chủ giao dịch qua Telegram/Discord (theo cấu hình hồ sơ của họ).
+  // Chạy độc lập với webhook Discord báo admin, và không bao giờ throw.
+  await notifyUser(
+    notice.userId,
+    `✅ Thanh toán thành công: đơn ${notice.orderCode} — ${Number(notice.amount).toLocaleString("vi-VN")}₫. Cảm ơn bạn đã mua hàng tại GumballZ Hub!`,
+    "orders",
+  );
   const discordWebhookUrl = process.env.DISCORD_PAYMENT_REVIEW_WEBHOOK_URL;
   if (!discordWebhookUrl) return;
   try {

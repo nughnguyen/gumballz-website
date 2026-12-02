@@ -150,6 +150,22 @@ export default function AccountMenu({ email, open, onToggle, onClose, onOpenNoti
   const [mode, setMode] = useState<ThemeMode>(() => readThemeMode());
   const [loggingOut, setLoggingOut] = useState(false);
   const [noticeOpen, setNoticeOpen] = useState(false);
+  const [avatarUrl, setAvatarUrl] = useState("");
+  const [displayName, setDisplayName] = useState("");
+
+  // Avatar + tên hiển thị lấy từ hồ sơ thật (user_metadata.avatar_url /
+  // display_name); chưa có thì dùng chữ cái đầu của email như trước.
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      const { data } = await supabase.auth.getUser();
+      if (!active || !data.user) return;
+      const meta = (data.user.user_metadata || {}) as Record<string, unknown>;
+      if (typeof meta.avatar_url === "string" && meta.avatar_url) setAvatarUrl(meta.avatar_url);
+      if (typeof meta.display_name === "string" && meta.display_name.trim()) setDisplayName(meta.display_name.trim());
+    })();
+    return () => { active = false; };
+  }, []);
 
   // Đồng bộ nhãn giao diện với chế độ hiện tại mỗi lần mở menu: theme có thể đã
   // đổi từ nút theme trên Topbar/Sidebar trong lúc menu đóng, nhãn cũ sẽ lệch
@@ -195,14 +211,18 @@ export default function AccountMenu({ email, open, onToggle, onClose, onOpenNoti
         title={email || t(lang, "nav.account")}
         className={`ml-1 grid size-10 cursor-pointer place-items-center rounded-full outline-none transition-shadow hover:ring-2 hover:ring-foreground/10 ${open ? "ring-2 ring-foreground/10" : ""}`}
       >
-        <span className="grid size-8 place-items-center rounded-full bg-primary text-xs font-semibold text-white">{initialOf(email)}</span>
+        {avatarUrl ? (
+          <img src={avatarUrl} alt="" className="size-8 rounded-full object-cover" />
+        ) : (
+          <span className="grid size-8 place-items-center rounded-full bg-primary text-xs font-semibold text-white">{initialOf(email)}</span>
+        )}
       </button>
       {open && (
         <>
           <button type="button" aria-label={t(lang, "chrome.account.closeMenu")} tabIndex={-1} onClick={onClose} className="fixed inset-0 z-40 cursor-default" />
           <div id="header-account-menu" className="absolute right-0 top-12 z-40 w-64 animate-pop-in rounded-2xl border border-border-strong bg-surface p-1 shadow-[var(--elevation-popover)]">
             <div className="px-3 py-2">
-              <p className="truncate text-sm font-medium text-foreground">{name}</p>
+              <p className="truncate text-sm font-medium text-foreground">{displayName || name}</p>
               {email && (
                 <p className="text-xs text-muted">
                   <EmailLine email={email} />

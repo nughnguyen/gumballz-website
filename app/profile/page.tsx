@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Bell, KeyRound, Mail, Save, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, Bell, KeyRound, Lock, Mail, Save, ShieldCheck, Upload } from "lucide-react";
 import { supabase } from "@/app/utils/supabaseClient";
 import { useToast } from "../components/Toast";
 import { useSession } from "../components/useSession";
@@ -10,17 +10,62 @@ import { t, tf, useLang } from "../components/language";
 
 type Purchase = { id: string; status: string; amount?: number };
 
+type NotifSet = { orders: boolean; messages: boolean; system: boolean };
+type NotifPrefs = { email: NotifSet; telegram: NotifSet; discord: NotifSet };
+type NotifKind = keyof NotifSet;
+type NotifChannel = keyof NotifPrefs;
+
+const DEFAULT_PREFS: NotifPrefs = {
+  email: { orders: true, messages: true, system: true },
+  telegram: { orders: false, messages: false, system: false },
+  discord: { orders: false, messages: false, system: false },
+};
+
+const NOTIF_KINDS: { key: NotifKind; labelKey: string }[] = [
+  { key: "orders", labelKey: "profile.notifOrders" },
+  { key: "messages", labelKey: "profile.notifMessages" },
+  { key: "system", labelKey: "profile.notifSystem" },
+];
+
 function money(v: number) {
   return `${v.toLocaleString("vi-VN")}₫`;
 }
 
-function loadDraft() {
+/** Đọc hồ sơ cũ chỉ lưu trên thiết bị này — chỉ dùng để seed 1 lần lên máy chủ. */
+function loadLocalDraft() {
   try {
-    return JSON.parse(window.localStorage.getItem("gz-profile-draft") ?? "{}") as Record<string, string>;
+    const draft = JSON.parse(window.localStorage.getItem("gz-profile-draft") ?? "{}") as Record<string, string>;
+    const telegramChatId = window.localStorage.getItem("gz-telegram-chat-id") ?? "";
+    let emailNotif: NotifSet | null = null;
+    try {
+      const saved = JSON.parse(window.localStorage.getItem("gz-email-notif") ?? "null") as NotifSet | null;
+      if (saved && typeof saved.orders === "boolean") emailNotif = { orders: saved.orders, messages: saved.messages ?? true, system: saved.system ?? true };
+    } catch { /* bỏ qua */ }
+    return { draft, telegramChatId, emailNotif };
   } catch {
-    return {} as Record<string, string>;
+    return { draft: {} as Record<string, string>, telegramChatId: "", emailNotif: null as NotifSet | null };
   }
 }
+
+function parsePrefs(raw: unknown, emailFallback: NotifSet | null): NotifPrefs {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    return emailFallback ? { ...DEFAULT_PREFS, email: emailFallback } : DEFAULT_PREFS;
+  }
+  const obj = raw as Record<string, unknown>;
+  const channel = (key: NotifChannel): NotifSet => {
+    const c = obj[key];
+    if (!c || typeof c !== "object" || Array.isArray(c)) return DEFAULT_PREFS[key];
+    const o = c as Record<string, unknown>;
+    return { orders: o.orders === true, messages: o.messages === true, system: o.system === true };
+  };
+  return {
+    email: obj.email ? channel("email") : (emailFallback ?? DEFAULT_PREFS.email),
+    telegram: channel("telegram"),
+    discord: channel("discord"),
+  };
+}
+
+const strOf = (v: unknown) => (typeof v === "string" ? v : "");
 
 export default function ProfilePage() {
   const lang = useLang();
@@ -39,30 +84,75 @@ export default function ProfilePage() {
   const [telegram, setTelegram] = useState("");
   const [saving, setSaving] = useState(false);
 
+  const [avatarUrl, setAvatarUrl] = useState("");
+  const [avatarUploading, setAvatarUploading] = useState(false);
+  const [avatarError, setAvatarError] = useState("");
+  const avatarInputRef = useRef<HTMLInputElement | null>(null);
+
+  const [newEmail, setNewEmail] = useState("");
+  const [emailChanging, setEmailChanging] = useState(false);
+
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [pwChanging, setPwChanging] = useState(false);
+
   const [telegramChatId, setTelegramChatId] = useState("");
-  const [emailNotif, setEmailNotif] = useState({ orders: true, messages: true, system: true });
-  const [telegramNotif, setTelegramNotif] = useState({ orders: false, messages: false, system: false });
+  const [discordId, setDiscordId] = useState("");
+  const [notifPrefs, setNotifPrefs] = useState<NotifPrefs>(DEFAULT_PREFS);
   const [notifSaving, setNotifSaving] = useState(false);
+  const seededRef = useRef(false);
 
   useEffect(() => {
-    const draft = loadDraft();
-    setFullName(draft.fullName ?? "");
-    setPhone(draft.phone ?? "");
-    setZalo(draft.zalo ?? "");
-    setTelegram(draft.telegram ?? "");
-    try {
-      setTelegramChatId(window.localStorage.getItem("gz-telegram-chat-id") ?? "");
-      const saved = JSON.parse(window.localStorage.getItem("gz-email-notif") ?? "null") as typeof emailNotif | null;
-      if (saved && typeof saved.orders === "boolean") setEmailNotif({ orders: saved.orders, messages: saved.messages ?? true, system: saved.system ?? true });
-    } catch { /* bỏ qua */ }
     let active = true;
     void (async () => {
       const { data } = await supabase.auth.getUser();
       if (!data.user) { location.assign("/login?next=/profile"); return; }
-      if (active) {
-        setEmail(data.user.email || "");
-        setMemberSince(new Date(data.user.created_at).toLocaleDateString("vi-VN"));
-        if (!draft.fullName) setFullName((data.user.email || "GumballZ").split("@")[0]);
+      const meta = (data.user.user_metadata || {}) as Record<string, unknown>;
+      const local = loadLocalDraft();
+      const pick = (key: string, draftKey?: string) => strOf(meta[key]) || (draftKey ? strOf(local.draft[draftKey]) : "");
+      const initial = {
+        fullName: pick("display_name", "fullName") || (data.user.email || "GumballZ").split("@")[0],
+        phone: pick("phone", "phone"),
+        zalo: pick("zalo", "zalo"),
+        telegram: pick("telegram", "telegram"),
+        telegramChatId: strOf(meta.telegram_chat_id) || local.telegramChatId,
+        discordId: strOf(meta.discord_id),
+        avatarUrl: strOf(meta.avatar_url),
+        prefs: parsePrefs(meta.notif_prefs, local.emailNotif),
+      };
+      if (!active) return;
+      setEmail(data.user.email || "");
+      setMemberSince(new Date(data.user.created_at).toLocaleDateString("vi-VN"));
+      setFullName(initial.fullName);
+      setPhone(initial.phone);
+      setZalo(initial.zalo);
+      setTelegram(initial.telegram);
+      setTelegramChatId(initial.telegramChatId);
+      setDiscordId(initial.discordId);
+      setAvatarUrl(initial.avatarUrl);
+      setNotifPrefs(initial.prefs);
+      // Metadata trống mà máy này còn bản nháp localStorage cũ: seed 1 lần
+      // lên máy chủ (im lặng, không toast) để hồ sơ không bị mất khi đổi máy.
+      const hasServerProfile = ["display_name", "phone", "zalo", "telegram", "telegram_chat_id", "discord_id", "avatar_url", "notif_prefs"].some(
+        (k) => strOf(meta[k]) !== "" || (k === "notif_prefs" && meta[k] !== undefined && meta[k] !== null),
+      );
+      const hasLocalDraft =
+        Object.values(local.draft).some((v) => typeof v === "string" && v.trim() !== "") ||
+        local.telegramChatId.trim() !== "" ||
+        local.emailNotif !== null;
+      if (!hasServerProfile && hasLocalDraft && !seededRef.current) {
+        seededRef.current = true;
+        void supabase.auth.updateUser({
+          data: {
+            display_name: initial.fullName,
+            phone: initial.phone,
+            zalo: initial.zalo,
+            telegram: initial.telegram,
+            telegram_chat_id: initial.telegramChatId,
+            notif_prefs: initial.prefs,
+          },
+        }).catch(() => { /* seed thất bại thì user vẫn lưu tay được */ });
       }
       const { data: sessionData } = await supabase.auth.getSession();
       const token = sessionData.session?.access_token;
@@ -86,46 +176,121 @@ export default function ProfilePage() {
     return () => { active = false; };
   }, []);
 
-  function saveProfile(e: React.FormEvent) {
+  async function saveProfile(e: React.FormEvent) {
     e.preventDefault();
     if (!fullName.trim()) {
       toast(t(lang, "profile.missingNameTitle"), { kind: "error", message: t(lang, "profile.missingNameBody") });
       return;
     }
-    try {
-      window.localStorage.setItem("gz-profile-draft", JSON.stringify({ fullName, phone, zalo, telegram }));
-    } catch { /* bỏ qua */ }
     setSaving(true);
-    window.setTimeout(() => {
-      setSaving(false);
-      toast(t(lang, "profile.savedLocalTitle"), { kind: "info", message: t(lang, "profile.savedLocalBody") });
-    }, 400);
-  }
-
-  function saveTelegramChatId(value: string) {
-    setTelegramChatId(value);
-    try { window.localStorage.setItem("gz-telegram-chat-id", value); } catch { /* bỏ qua */ }
-  }
-
-  function toggleEmailNotif(key: keyof typeof emailNotif) {
-    setEmailNotif((prev) => {
-      const next = { ...prev, [key]: !prev[key] };
-      try { window.localStorage.setItem("gz-email-notif", JSON.stringify(next)); } catch { /* bỏ qua */ }
-      return next;
+    const { error } = await supabase.auth.updateUser({
+      data: { display_name: fullName.trim(), phone: phone.trim(), zalo: zalo.trim(), telegram: telegram.trim() },
     });
+    setSaving(false);
+    if (error) {
+      toast(t(lang, "profile.saveFailed"), { kind: "error", message: error.message });
+      return;
+    }
+    toast(t(lang, "profile.savedTitle"), { kind: "info", message: t(lang, "profile.savedBody") });
   }
 
-  // Chưa có API lưu cấu hình thông báo lên máy chủ: chỉ lưu trên thiết bị này.
-  function saveNotifSettings() {
+  async function uploadAvatar(fileList: FileList | null) {
+    const file = fileList?.[0];
+    if (!file) return;
+    if (file.size > 10 * 1024 * 1024 || !["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setAvatarError(t(lang, "profile.avatarError"));
+      return;
+    }
+    setAvatarUploading(true);
+    setAvatarError("");
     try {
-      window.localStorage.setItem("gz-email-notif", JSON.stringify(emailNotif));
-      window.localStorage.setItem("gz-telegram-chat-id", telegramChatId);
-    } catch { /* bỏ qua */ }
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (!sessionData.session) throw new Error(t(lang, "profile.saveFailed"));
+      const response = await fetch("/api/profile/avatar", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${sessionData.session.access_token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ files: [{ type: file.type, size: file.size }] }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.error || t(lang, "profile.saveFailed"));
+      const upload = result.uploads?.[0] as { path: string; token: string; url: string } | undefined;
+      if (!upload) throw new Error(t(lang, "profile.saveFailed"));
+      const { error } = await supabase.storage.from("game-account-screenshots").uploadToSignedUrl(upload.path, upload.token, file, { contentType: file.type });
+      if (error) throw new Error(`Không tải được ảnh lên Supabase Storage: ${error.message}`);
+      setAvatarUrl(upload.url);
+      const { error: saveError } = await supabase.auth.updateUser({ data: { avatar_url: upload.url } });
+      if (saveError) throw new Error(saveError.message);
+      toast(t(lang, "profile.avatarSaved"), { kind: "info", message: t(lang, "profile.savedBody") });
+    } catch (cause) {
+      setAvatarError(cause instanceof Error ? cause.message : t(lang, "profile.saveFailed"));
+    } finally {
+      setAvatarUploading(false);
+    }
+  }
+
+  async function changeEmail(e: React.FormEvent) {
+    e.preventDefault();
+    const next = newEmail.trim();
+    if (!next) return;
+    if (next.toLowerCase() === email.toLowerCase()) {
+      toast(t(lang, "profile.changeEmailSame"), { kind: "error" });
+      return;
+    }
+    setEmailChanging(true);
+    const { error } = await supabase.auth.updateUser({ email: next });
+    setEmailChanging(false);
+    if (error) {
+      toast(t(lang, "profile.saveFailed"), { kind: "error", message: error.message });
+      return;
+    }
+    setNewEmail("");
+    toast(t(lang, "profile.changeEmailSent"), { kind: "info", message: t(lang, "profile.changeEmailNote") });
+  }
+
+  async function changePassword(e: React.FormEvent) {
+    e.preventDefault();
+    if (newPassword.length < 8) {
+      toast(t(lang, "auth.passwordTooShort"), { kind: "error" });
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      toast(t(lang, "auth.passwordMismatch"), { kind: "error" });
+      return;
+    }
+    setPwChanging(true);
+    const { error: verifyError } = await supabase.auth.signInWithPassword({ email, password: currentPassword });
+    if (verifyError) {
+      setPwChanging(false);
+      toast(t(lang, "profile.wrongCurrentPassword"), { kind: "error" });
+      return;
+    }
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    setPwChanging(false);
+    if (error) {
+      toast(t(lang, "profile.saveFailed"), { kind: "error", message: error.message });
+      return;
+    }
+    setCurrentPassword("");
+    setNewPassword("");
+    setConfirmPassword("");
+    toast(t(lang, "profile.passwordChanged"), { kind: "info" });
+  }
+
+  function toggleNotif(channel: NotifChannel, key: NotifKind) {
+    setNotifPrefs((prev) => ({ ...prev, [channel]: { ...prev[channel], [key]: !prev[channel][key] } }));
+  }
+
+  async function saveNotifSettings() {
     setNotifSaving(true);
-    window.setTimeout(() => {
-      setNotifSaving(false);
-      toast(t(lang, "profile.savedLocalTitle"), { kind: "info", message: t(lang, "profile.savedNotifBody") });
-    }, 400);
+    const { error } = await supabase.auth.updateUser({
+      data: { telegram_chat_id: telegramChatId.trim(), discord_id: discordId.trim(), notif_prefs: notifPrefs },
+    });
+    setNotifSaving(false);
+    if (error) {
+      toast(t(lang, "profile.saveFailed"), { kind: "error", message: error.message });
+      return;
+    }
+    toast(t(lang, "profile.savedTitle"), { kind: "info", message: t(lang, "profile.savedBody") });
   }
 
   if (!ready) {
@@ -138,6 +303,7 @@ export default function ProfilePage() {
 
   const name = fullName.trim() || email.split("@")[0] || "GumballZ";
   const initial = (name.charAt(0) || "G").toUpperCase();
+  const inputCls = "mt-2 h-12 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--background)] px-4 text-sm text-[var(--foreground)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--primary)]";
 
   return (
     <main className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6">
@@ -150,9 +316,26 @@ export default function ProfilePage() {
         <div className="min-w-0 space-y-5">
           <section aria-label={t(lang, "profile.yourProfileLabel")} className="hub-card p-6 sm:p-7">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
-              <span className="grid size-[90px] shrink-0 place-items-center rounded-full bg-[var(--primary)] text-3xl font-black text-white shadow-[var(--elevation-card)]">
-                {initial}
-              </span>
+              <div className="flex shrink-0 flex-col items-center gap-3">
+                {avatarUrl ? (
+                  <img src={avatarUrl} alt="" className="size-[90px] rounded-full object-cover shadow-[var(--elevation-card)]" />
+                ) : (
+                  <span className="grid size-[90px] place-items-center rounded-full bg-[var(--primary)] text-3xl font-black text-white shadow-[var(--elevation-card)]">
+                    {initial}
+                  </span>
+                )}
+                <input
+                  ref={avatarInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className="hidden"
+                  onChange={(e) => { void uploadAvatar(e.target.files); e.target.value = ""; }}
+                />
+                <button type="button" onClick={() => avatarInputRef.current?.click()} disabled={avatarUploading} className="neo-button-secondary inline-flex min-h-9 items-center gap-1.5 px-3 py-1 text-xs disabled:opacity-50">
+                  <Upload size={14} /> {avatarUploading ? t(lang, "profile.avatarUploading") : t(lang, "profile.avatarUpload")}
+                </button>
+                {avatarError && <p role="alert" className="max-w-[180px] text-center text-xs font-bold text-danger">{avatarError}</p>}
+              </div>
               <div className="min-w-0 flex-1">
                 <h1 className="truncate text-2xl font-black text-[var(--foreground)]">{name}</h1>
                 <p className="mt-2">
@@ -199,7 +382,7 @@ export default function ProfilePage() {
                   onChange={(e) => setFullName(e.target.value)}
                   type="text"
                   placeholder={t(lang, "profile.fullNamePlaceholder")}
-                  className="mt-2 h-12 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--background)] px-4 text-sm text-[var(--foreground)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--primary)]"
+                  className={inputCls}
                 />
               </div>
               <div>
@@ -210,7 +393,7 @@ export default function ProfilePage() {
                   onChange={(e) => setPhone(e.target.value)}
                   type="tel"
                   placeholder={t(lang, "profile.phonePlaceholder")}
-                  className="mt-2 h-12 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--background)] px-4 text-sm text-[var(--foreground)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--primary)]"
+                  className={inputCls}
                 />
               </div>
               <div>
@@ -221,7 +404,7 @@ export default function ProfilePage() {
                   onChange={(e) => setZalo(e.target.value)}
                   type="text"
                   placeholder={t(lang, "profile.zaloPlaceholder")}
-                  className="mt-2 h-12 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--background)] px-4 text-sm text-[var(--foreground)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--primary)]"
+                  className={inputCls}
                 />
               </div>
               <div>
@@ -232,11 +415,79 @@ export default function ProfilePage() {
                   onChange={(e) => setTelegram(e.target.value)}
                   type="text"
                   placeholder={t(lang, "profile.telegramPlaceholder")}
-                  className="mt-2 h-12 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--background)] px-4 text-sm text-[var(--foreground)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--primary)]"
+                  className={inputCls}
                 />
               </div>
               <button type="submit" disabled={saving} className="neo-button h-12 px-6 disabled:opacity-60">
                 <Save size={17} /> {saving ? t(lang, "profile.saving") : t(lang, "profile.saveChanges")}
+              </button>
+            </form>
+          </section>
+
+          <section aria-label={t(lang, "profile.changeEmailTitle")} className="hub-card p-6 sm:p-7">
+            <h2 className="flex items-center gap-2 text-lg font-black text-[var(--foreground)]">
+              <Mail size={18} className="text-[var(--primary)]" /> {t(lang, "profile.changeEmailTitle")}
+            </h2>
+            <p className="mt-2 text-sm text-[var(--muted)]">{email}</p>
+            <form onSubmit={changeEmail} className="mt-4 space-y-4">
+              <div>
+                <label htmlFor="profile-new-email" className="block text-sm font-black text-[var(--foreground)]">{t(lang, "profile.newEmail")}</label>
+                <input
+                  id="profile-new-email"
+                  value={newEmail}
+                  onChange={(e) => setNewEmail(e.target.value)}
+                  type="email"
+                  placeholder={t(lang, "profile.newEmailPlaceholder")}
+                  className={inputCls}
+                />
+              </div>
+              <p className="text-xs leading-5 text-[var(--muted)]">{t(lang, "profile.changeEmailNote")}</p>
+              <button type="submit" disabled={emailChanging || !newEmail.trim()} className="neo-button h-12 px-6 disabled:opacity-60">
+                <Save size={17} /> {emailChanging ? t(lang, "profile.saving") : t(lang, "profile.sendConfirmLink")}
+              </button>
+            </form>
+          </section>
+
+          <section aria-label={t(lang, "profile.changePasswordTitle")} className="hub-card p-6 sm:p-7">
+            <h2 className="flex items-center gap-2 text-lg font-black text-[var(--foreground)]">
+              <Lock size={18} className="text-[var(--primary)]" /> {t(lang, "profile.changePasswordTitle")}
+            </h2>
+            <form onSubmit={changePassword} className="mt-5 space-y-4">
+              <div>
+                <label htmlFor="profile-current-password" className="block text-sm font-black text-[var(--foreground)]">{t(lang, "profile.currentPassword")}</label>
+                <input
+                  id="profile-current-password"
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  type="password"
+                  autoComplete="current-password"
+                  className={inputCls}
+                />
+              </div>
+              <div>
+                <label htmlFor="profile-new-password" className="block text-sm font-black text-[var(--foreground)]">{t(lang, "profile.newPassword")}</label>
+                <input
+                  id="profile-new-password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  type="password"
+                  autoComplete="new-password"
+                  className={inputCls}
+                />
+              </div>
+              <div>
+                <label htmlFor="profile-confirm-password" className="block text-sm font-black text-[var(--foreground)]">{t(lang, "profile.confirmNewPassword")}</label>
+                <input
+                  id="profile-confirm-password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  type="password"
+                  autoComplete="new-password"
+                  className={inputCls}
+                />
+              </div>
+              <button type="submit" disabled={pwChanging || !currentPassword || !newPassword || !confirmPassword} className="neo-button h-12 px-6 disabled:opacity-60">
+                <Save size={17} /> {pwChanging ? t(lang, "profile.saving") : t(lang, "profile.changePassword")}
               </button>
             </form>
           </section>
@@ -251,41 +502,57 @@ export default function ProfilePage() {
             <input
               id="profile-tg-chat-id"
               value={telegramChatId}
-              onChange={(e) => saveTelegramChatId(e.target.value)}
+              onChange={(e) => setTelegramChatId(e.target.value)}
               type="text"
               placeholder={t(lang, "profile.tgChatIdPlaceholder")}
-              className="mt-2 h-12 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--background)] px-4 text-sm text-[var(--foreground)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--primary)]"
+              className={inputCls}
             />
             <p className="mt-2 text-xs leading-5 text-[var(--muted)]">
               {t(lang, "profile.tgChatIdHelp")}
             </p>
+            <label htmlFor="profile-discord-id" className="mt-5 block text-sm font-black text-[var(--foreground)]">{t(lang, "profile.discordId")}</label>
+            <input
+              id="profile-discord-id"
+              value={discordId}
+              onChange={(e) => setDiscordId(e.target.value)}
+              type="text"
+              inputMode="numeric"
+              placeholder={t(lang, "profile.discordIdPlaceholder")}
+              className={inputCls}
+            />
+            <p className="mt-2 text-xs leading-5 text-[var(--muted)]">
+              {t(lang, "profile.discordIdHelp")}
+            </p>
             <p className="mt-5 text-sm font-black text-[var(--foreground)]">{t(lang, "profile.viaEmail")}</p>
             <div className="mt-2 space-y-2.5">
-              {([
-                { key: "orders", labelKey: "profile.notifOrders" },
-                { key: "messages", labelKey: "profile.notifMessages" },
-                { key: "system", labelKey: "profile.notifSystem" },
-              ] as const).map((item) => (
+              {NOTIF_KINDS.map((item) => (
                 <label key={item.key} className="flex cursor-pointer items-center gap-2.5 text-sm text-[var(--foreground)]">
-                  <input type="checkbox" checked={emailNotif[item.key]} onChange={() => toggleEmailNotif(item.key)} className="size-4 accent-[var(--primary)]" />
+                  <input type="checkbox" checked={notifPrefs.email[item.key]} onChange={() => toggleNotif("email", item.key)} className="size-4 accent-[var(--primary)]" />
                   {t(lang, item.labelKey)}
                 </label>
               ))}
             </div>
             <p className="mt-5 text-sm font-black text-[var(--foreground)]">{t(lang, "profile.viaTelegram")}</p>
             <div className="mt-2 space-y-2.5">
-              {([
-                { key: "orders", labelKey: "profile.notifOrders" },
-                { key: "messages", labelKey: "profile.notifMessages" },
-                { key: "system", labelKey: "profile.notifSystem" },
-              ] as const).map((item) => (
-                <label key={item.key} className="flex cursor-not-allowed items-center gap-2.5 text-sm text-[var(--muted)]" title={t(lang, "profile.tgNotifUnavailable")}>
-                  <input type="checkbox" checked={telegramNotif[item.key]} disabled className="size-4 accent-[var(--primary)]" />
-                  {t(lang, item.labelKey)} {t(lang, "profile.comingSoon")}
+              {NOTIF_KINDS.map((item) => (
+                <label key={item.key} className={`flex items-center gap-2.5 text-sm ${telegramChatId.trim() ? "cursor-pointer text-[var(--foreground)]" : "cursor-not-allowed text-[var(--muted)]"}`}>
+                  <input type="checkbox" checked={notifPrefs.telegram[item.key]} disabled={!telegramChatId.trim()} onChange={() => toggleNotif("telegram", item.key)} className="size-4 accent-[var(--primary)]" />
+                  {t(lang, item.labelKey)}
                 </label>
               ))}
             </div>
-            <button type="button" disabled={notifSaving} onClick={saveNotifSettings} className="neo-button mt-5 h-11 w-full justify-center disabled:opacity-60">
+            {!telegramChatId.trim() && <p className="mt-1.5 text-xs text-[var(--muted)]">{t(lang, "profile.notifNeedTelegramId")}</p>}
+            <p className="mt-5 text-sm font-black text-[var(--foreground)]">{t(lang, "profile.viaDiscord")}</p>
+            <div className="mt-2 space-y-2.5">
+              {NOTIF_KINDS.map((item) => (
+                <label key={item.key} className={`flex items-center gap-2.5 text-sm ${discordId.trim() ? "cursor-pointer text-[var(--foreground)]" : "cursor-not-allowed text-[var(--muted)]"}`}>
+                  <input type="checkbox" checked={notifPrefs.discord[item.key]} disabled={!discordId.trim()} onChange={() => toggleNotif("discord", item.key)} className="size-4 accent-[var(--primary)]" />
+                  {t(lang, item.labelKey)}
+                </label>
+              ))}
+            </div>
+            {!discordId.trim() && <p className="mt-1.5 text-xs text-[var(--muted)]">{t(lang, "profile.notifNeedDiscordId")}</p>}
+            <button type="button" disabled={notifSaving} onClick={() => void saveNotifSettings()} className="neo-button mt-5 h-11 w-full justify-center disabled:opacity-60">
               <Save size={16} /> {notifSaving ? t(lang, "profile.saving") : t(lang, "profile.saveChanges")}
             </button>
           </section>

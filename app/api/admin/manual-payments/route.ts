@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { requireAdmin } from "@/app/utils/adminAuth";
 import { serverSupabase } from "@/app/utils/supabaseServer";
 import { buildDiscordPaymentReviewPayload, discordWebhookUrlWithComponents } from "@/app/utils/discordPaymentReview";
+import { notifyUser } from "@/app/utils/notifyUser";
 
 export const dynamic = "force-dynamic";
 
@@ -58,6 +59,15 @@ export async function PATCH(request: Request) {
     .maybeSingle();
   if (updateError) return NextResponse.json({ success: false, error: "Không cập nhật được đơn." }, { status: 503 });
   if (!updated) return NextResponse.json({ success: false, error: "Đơn vừa được xử lý bởi một luồng khác." }, { status: 409 });
+  // Báo cho chủ đơn qua Telegram/Discord (theo cấu hình hồ sơ của họ).
+  const orderLabel = transaction.description || transaction.id;
+  await notifyUser(
+    transaction.user_id,
+    decision === "approve"
+      ? `✅ Đơn ${orderLabel} của bạn đã được admin duyệt — thanh toán thành công (${Number(transaction.amount).toLocaleString("vi-VN")}₫).`
+      : `❌ Đơn ${orderLabel} của bạn đã bị admin từ chối. Vui lòng liên hệ hỗ trợ nếu cần giúp đỡ.`,
+    "orders",
+  );
   const webhookUrl = process.env.DISCORD_PAYMENT_REVIEW_WEBHOOK_URL;
   const discordMessageId = transaction.metadata?.discord_review_message_id;
   if (webhookUrl && typeof discordMessageId === "string") {
