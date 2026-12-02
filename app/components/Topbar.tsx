@@ -28,6 +28,9 @@ function breadcrumbFor(pathname: string, lang: Lang): Crumb[] {
     "/store/tui-mu": [seg("chrome.crumb.gameAccounts", "/game-accounts"), seg("chrome.crumb.mysteryAccounts")],
     "/game-accounts": [seg("chrome.crumb.gameAccounts")],
     "/keys": [seg("chrome.crumb.keys")],
+    "/keys/mod-menu": [seg("chrome.crumb.keys", "/keys"), seg("chrome.crumb.modMenu")],
+    "/keys/roblox": [seg("chrome.crumb.keys", "/keys"), seg("chrome.crumb.roblox")],
+    "/keys/activate": [seg("chrome.crumb.keys", "/keys"), seg("chrome.crumb.activateKey")],
     "/keys/claim": [seg("chrome.crumb.keys", "/keys"), seg("chrome.crumb.claimKey")],
     "/key/receive": [seg("chrome.crumb.keys", "/keys"), seg("chrome.crumb.claimKey")],
     "/courses": [seg("chrome.crumb.courses")],
@@ -151,7 +154,7 @@ export default function Topbar({ onMenu }: { onMenu: () => void }) {
             {items.map((item, i) => {
               const last = i === items.length - 1;
               return (
-                <li key={item.href} className={last ? "flex min-w-0 items-center" : "hidden min-w-0 items-center sm:flex"}>
+                <li key={item.href ?? item.label} className={last ? "flex min-w-0 items-center" : "hidden min-w-0 items-center sm:flex"}>
                   {i > 0 && <ChevronRight aria-hidden="true" className="mx-1 hidden h-3.5 w-3.5 shrink-0 text-muted sm:block" />}
                   {item.href && !last ? (
                     <Link href={item.href} className="max-w-[100px] shrink-0 truncate text-sm font-medium text-muted transition-colors hover:text-foreground sm:max-w-[160px]">

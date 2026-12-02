@@ -49,7 +49,12 @@ export const DEFAULT_SIDEBAR: CmsSidebarGroup[] = [
           { label: "Túi mù tài khoản", labelEn: "Mystery accounts", href: "/store/tui-mu" },
           { label: "Acc cộng đồng", labelEn: "Community accounts", href: "/store/cong-dong" },
         ] },
-      { label: "Key", labelEn: "Keys", href: "/keys", icon: "key-round" },
+      { label: "Key", labelEn: "Keys", href: "/keys", icon: "key-round",
+        children: [
+          { label: "Mod Menu", labelEn: "Mod Menu", href: "/keys/mod-menu" },
+          { label: "Roblox", labelEn: "Roblox", href: "/keys/roblox" },
+          { label: "Kích hoạt bản quyền", labelEn: "Activate license", href: "/keys/activate" },
+        ] },
       { label: "Nạp Coiz", labelEn: "Top up Coiz", href: "/store/coiz", icon: "coins" },
       { label: "Vòng quay may mắn", labelEn: "Lucky wheel", href: "/lucky-wheel", icon: "dices" },
       {
