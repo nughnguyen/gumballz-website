@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowUpRight, Check, ChevronLeft, ChevronRight, Download, Eye, ExternalLink, FileText, LoaderCircle, MessageCircle, PackageSearch, RotateCcw, ShieldCheck, ShoppingBag, Star, Store, Truck, Wallet, X } from "lucide-react";
 import { supabase } from "@/app/utils/supabaseClient";
 import PurchaseSuccessDialog from "@/app/components/PurchaseSuccessDialog";
+import Portal from "@/app/components/Portal";
 import { useToast } from "../../components/Toast";
 import { t, tf, useLang, type Lang } from "../../components/language";
 
@@ -402,7 +403,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
       </div>
 
       {showPaymentOptions && (
-        <div className="fixed inset-0 z-[100] grid place-items-center bg-black/55 p-4" role="dialog" aria-modal="true" aria-labelledby="product-payment-title">
+        <Portal><div className="fixed inset-0 z-[100] grid place-items-center bg-black/55 p-4" role="dialog" aria-modal="true" aria-labelledby="product-payment-title">
           <section className="w-full max-w-md rounded-2xl border border-border-strong bg-surface p-6 shadow-[var(--elevation-popover)]">
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -425,7 +426,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
             )}
             <button type="button" onClick={() => setShowPaymentOptions(false)} disabled={busy} className="mt-4 w-full text-sm font-medium text-muted underline">{t(lang, "store.later")}</button>
           </section>
-        </div>
+        </div></Portal>
       )}
 
       {purchaseSuccess && <PurchaseSuccessDialog open={!!purchaseSuccess} onClose={() => setPurchaseSuccess(null)} amount={purchaseSuccess.amount} download={purchaseSuccess.category === "tool" ? { label: t(lang, "purchase.downloadNow"), onDownload: () => void downloadPurchased() } : null} />}

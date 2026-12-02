@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { CheckCircle2, Download, ShoppingBag, X } from "lucide-react";
 import { t, useLang } from "./language";
+import Portal from "./Portal";
 
 export type DeliveredAccount = { username: string; password: string };
 
@@ -28,7 +29,7 @@ export default function PurchaseSuccessDialog({ open, onClose, orderCode, amount
   const lang = useLang();
   if (!open) return null;
   const money = (n: number) => `${new Intl.NumberFormat("vi-VN").format(n)} ₫`;
-  return <div className="fixed inset-0 z-[100] grid place-items-center overflow-y-auto bg-black/55 p-4" role="dialog" aria-modal="true" aria-labelledby="purchase-success-title">
+  return <Portal><div className="fixed inset-0 z-[100] grid place-items-center overflow-y-auto bg-black/55 p-4" role="dialog" aria-modal="true" aria-labelledby="purchase-success-title">
     <section className="my-5 w-full max-w-lg rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-5 text-center shadow-xl sm:p-6">
       <span className="mx-auto grid size-16 place-items-center rounded-full bg-[var(--success-bg)] text-[var(--success)]"><CheckCircle2 size={34} /></span>
       <h2 id="purchase-success-title" className="mt-4 text-2xl font-black text-[var(--primary)]">{t(lang, "purchase.successTitle")}</h2>
@@ -48,5 +49,5 @@ export default function PurchaseSuccessDialog({ open, onClose, orderCode, amount
         <button type="button" onClick={onClose} className="neo-button-secondary w-full"><X size={16} /> {t(lang, "purchase.continueShopping")}</button>
       </div>
     </section>
-  </div>;
+  </div></Portal>;
 }
