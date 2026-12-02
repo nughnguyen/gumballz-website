@@ -97,6 +97,7 @@ const STRINGS: StrDict = {
   "menu.logout": { vi: "Đăng xuất", en: "Log out" },
   "notif.empty": { vi: "Chưa có thông báo nào.", en: "No notifications yet." },
   "notif.emptySub": { vi: "Thông báo về đơn hàng và ví sẽ xuất hiện tại đây.", en: "Order and wallet notifications will appear here." },
+  "notif.markAllRead": { vi: "Đánh dấu đã đọc tất cả", en: "Mark all as read" },
   ...chromeStrings,
   ...homeStoreStrings,
   ...shopStrings,

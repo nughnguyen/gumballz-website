@@ -1,10 +1,14 @@
 /**
  * Báo cho 1 user qua Telegram / Discord theo cấu hình trong hồ sơ của họ
- * (user_metadata: telegram_chat_id, discord_id, notif_prefs).
+ * (user_metadata: telegram_chat_id, discord_id, notif_prefs) + ghi thêm
+ * 1 bản ghi thông báo trong app (bảng notifications — chuông ở topbar).
  *
  * Cần env: TELEGRAM_BOT_TOKEN (bot Telegram, tạo qua @BotFather) và
  * DISCORD_BOT_TOKEN (bot Discord, tạo ở discord.com/developers — bot phải
  * mở được DM với user, tức user từng nhắn cho bot hoặc chung server).
+ * Cần bảng notifications (supabase_notifications_migration.sql) — chưa
+ * chạy migration thì phần ghi trong app im lặng bỏ qua, Telegram/Discord
+ * vẫn gửi bình thường.
  *
  * Best-effort tuyệt đối: thiếu token/ID/prefs tắt/lỗi mạng đều im lặng bỏ
  * qua, KHÔNG BAO GIỜ throw — luồng gọi (webhook/duyệt tay/giao acc) không
@@ -82,12 +86,42 @@ export async function sendDiscordDM(discordUserId: string, text: string): Promis
   }
 }
 
+const NOTIF_TITLE: Record<NotifyKind, string> = {
+  orders: "Đơn hàng",
+  messages: "Tin nhắn mới",
+  system: "Thông báo hệ thống",
+};
+
+const NOTIF_LINK: Record<NotifyKind, string | null> = {
+  orders: "/history",
+  messages: "/messages",
+  system: null,
+};
+
+/** Ghi 1 bản ghi thông báo trong app (chuông ở topbar). Best-effort: bảng
+ * chưa có (migration chưa chạy) thì im lặng bỏ qua, không throw. */
+async function insertInAppNotification(userId: string, text: string, kind: NotifyKind, link?: string | null): Promise<void> {
+  try {
+    const { error } = await serverSupabase.from("notifications").insert({
+      user_id: userId,
+      title: NOTIF_TITLE[kind],
+      body: text,
+      kind,
+      link: link === undefined ? NOTIF_LINK[kind] : link,
+    });
+    if (error) console.error("in-app notify insert failed:", error.message);
+  } catch (error) {
+    console.error("in-app notify insert failed:", error);
+  }
+}
+
 /**
  * Báo cho 1 user (theo user_id) qua các kênh họ đã bật trong hồ sơ.
  * kind: 'orders' = trạng thái đơn hàng, 'messages' = tin nhắn mới,
- * 'system' = thông báo hệ thống.
+ * 'system' = thông báo hệ thống. Luôn ghi thêm 1 bản ghi thông báo trong
+ * app (chuông ở topbar) — kênh web không nằm trong notif_prefs.
  */
-export async function notifyUser(userId: string | null | undefined, text: string, kind: NotifyKind): Promise<void> {
+export async function notifyUser(userId: string | null | undefined, text: string, kind: NotifyKind, link?: string | null): Promise<void> {
   if (!userId) return;
   try {
     const { data, error } = await serverSupabase.auth.admin.getUserById(userId);
@@ -101,7 +135,7 @@ export async function notifyUser(userId: string | null | undefined, text: string
     if (prefs.discord?.[kind] && typeof meta.discord_id === "string" && meta.discord_id.trim()) {
       jobs.push(sendDiscordDM(meta.discord_id.trim(), text));
     }
-    await Promise.all(jobs);
+    await Promise.all([insertInAppNotification(userId, text, kind, link), ...jobs]);
   } catch (error) {
     // Không bao giờ làm gãy luồng gọi (webhook/duyệt tay/giao acc).
     console.error("notifyUser failed:", error);
