@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowUpRight, Check, ChevronLeft, ChevronRight, Eye, ExternalLink, FileText, LoaderCircle, MessageCircle, PackageSearch, RotateCcw, ShieldCheck, ShoppingBag, Star, Store, Truck, Wallet, X } from "lucide-react";
+import { ArrowUpRight, Check, ChevronLeft, ChevronRight, Download, Eye, ExternalLink, FileText, LoaderCircle, MessageCircle, PackageSearch, RotateCcw, ShieldCheck, ShoppingBag, Star, Store, Truck, Wallet, X } from "lucide-react";
 import { supabase } from "@/app/utils/supabaseClient";
 import PurchaseSuccessDialog from "@/app/components/PurchaseSuccessDialog";
 import { useToast } from "../../components/Toast";
@@ -36,6 +36,8 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [showPaymentOptions, setShowPaymentOptions] = useState(false); const [walletBalance, setWalletBalance] = useState<number | null>(null); const [busy, setBusy] = useState(false); const [notice, setNotice] = useState(""); const [voucherCode, setVoucherCode] = useState("");
   const [purchaseSuccess, setPurchaseSuccess] = useState<null | { transactionId: string; amount: number; category: Product["category"] }>(null);
+  // Mã đơn của tool đã mua (để hiện nút Tải xuống ngay, không cần F5).
+  const [ownedTxId, setOwnedTxId] = useState<string | null>(null);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [tab, setTab] = useState<"desc" | "warranty">("desc");
   const [related, setRelated] = useState<Product[]>([]);
@@ -63,6 +65,12 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
         const w = await res.json();
         if (active && res.ok && w.success) setWalletBalance(Number(w.balance) || 0);
       } catch { /* ẩn số dư khi không tải được */ }
+      // Tool đã mua từ trước thì hiện nút Tải xuống thay vì nút mua.
+      try {
+        const res = await fetch("/api/products/purchased", { headers: { Authorization: `Bearer ${data.session.access_token}` }, cache: "no-store" });
+        const d = await res.json();
+        if (active && d.success && d.downloads?.[product.id]) setOwnedTxId(String(d.downloads[product.id]));
+      } catch { /* chưa mua thì giữ nút mua */ }
     })();
     return () => { active = false; };
   }, [product]);
@@ -83,23 +91,27 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
           const issued = await check.json();
           if (issued.success && issued.key) { router.push(`/keys/claim?key=${encodeURIComponent(issued.key)}`); return; }
         }
-        setPurchaseSuccess({ transactionId: order.id, amount: typeof order.amount === "number" ? order.amount : 0, category: order.category || p.category }); return;
+        setOwnedTxId(order.id); setPurchaseSuccess({ transactionId: order.id, amount: typeof order.amount === "number" ? order.amount : 0, category: order.category || p.category }); return;
       }
       const expiry = Math.floor(Date.now() / 1000) + 600;
       router.push(`/payment?amount=${order.amount}&content=${encodeURIComponent(order.content)}&method=Banking&expiry=${expiry}&txId=${order.id}`);
     } catch { setNotice(t(lang, "store.serverNoReply")); } finally { setBusy(false); }
   }, [lang, router, voucherCode]);
 
-  const downloadPurchased = useCallback(async () => {
-    if (!purchaseSuccess) return;
+  const downloadByTx = useCallback(async (transactionId: string) => {
     try {
       const { data: sessionData } = await supabase.auth.getSession();
-      const response = await fetch(`/api/product-download?transactionId=${encodeURIComponent(purchaseSuccess.transactionId)}`, { headers: { Authorization: `Bearer ${sessionData.session?.access_token || ""}` }, cache: "no-store" });
+      const response = await fetch(`/api/product-download?transactionId=${encodeURIComponent(transactionId)}`, { headers: { Authorization: `Bearer ${sessionData.session?.access_token || ""}` }, cache: "no-store" });
       const result = await response.json();
       if (result.success && result.url) window.location.assign(result.url);
       else setNotice(result.error || t(lang, "wallet.errDownload"));
     } catch { setNotice(t(lang, "wallet.errDownload")); }
-  }, [purchaseSuccess, lang]);
+  }, [lang]);
+
+  const downloadPurchased = useCallback(async () => {
+    if (!purchaseSuccess) return;
+    await downloadByTx(purchaseSuccess.transactionId);
+  }, [purchaseSuccess, downloadByTx]);
 
   const openPaymentOptions = useCallback(async (p: Product) => {
     setNotice("");
@@ -234,12 +246,20 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
                     <span className="text-muted">{t(lang, "store.detail.walletAvail")}</span>
                     <span className="font-medium tabular-nums text-foreground">{walletBalance === null ? t(lang, "store.detail.loginToSee") : currency(walletBalance)}</span>
                   </div>
-                  <button type="button" onClick={() => void openPaymentOptions(product)} disabled={!inStock || busy} className="neo-button w-full disabled:opacity-50">
-                    {busy ? <><LoaderCircle className="animate-spin" size={18} /> {t(lang, "store.detail.preparing")}</> : <><Wallet size={18} aria-hidden="true" /><span>{product.price_vnd === 0 ? t(lang, "store.detail.getProduct") : t(lang, "store.detail.payWalletBtn")}</span></>}
-                  </button>
-                  <button type="button" onClick={() => void openPaymentOptions(product)} disabled={!inStock || busy} className="neo-button-secondary w-full disabled:opacity-50">
-                    {t(lang, "store.buyNow")} <ArrowUpRight size={17} />
-                  </button>
+                  {product.category === "tool" && ownedTxId ? (
+                    <button type="button" onClick={() => void downloadByTx(ownedTxId)} disabled={busy} className="neo-button w-full disabled:opacity-50">
+                      {busy ? <><LoaderCircle className="animate-spin" size={18} /> {t(lang, "store.downloading")}</> : <><Download size={18} aria-hidden="true" /><span>{t(lang, "store.download")}</span></>}
+                    </button>
+                  ) : (
+                    <>
+                      <button type="button" onClick={() => void openPaymentOptions(product)} disabled={!inStock || busy} className="neo-button w-full disabled:opacity-50">
+                        {busy ? <><LoaderCircle className="animate-spin" size={18} /> {t(lang, "store.detail.preparing")}</> : <><Wallet size={18} aria-hidden="true" /><span>{product.price_vnd === 0 ? t(lang, "store.detail.getProduct") : t(lang, "store.detail.payWalletBtn")}</span></>}
+                      </button>
+                      <button type="button" onClick={() => void openPaymentOptions(product)} disabled={!inStock || busy} className="neo-button-secondary w-full disabled:opacity-50">
+                        {t(lang, "store.buyNow")} <ArrowUpRight size={17} />
+                      </button>
+                    </>
+                  )}
                   <ul className="flex flex-col gap-1.5 text-xs text-muted">
                     <li className="flex items-center gap-1.5"><Wallet size={16} className="shrink-0" aria-hidden="true" /><span>{t(lang, "store.detail.payWalletInfo")}</span></li>
                     <li className="flex items-center gap-1.5"><Truck size={16} className="shrink-0" aria-hidden="true" /><span>{t(lang, "store.detail.receiveNow")}</span></li>
