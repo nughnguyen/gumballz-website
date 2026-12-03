@@ -227,6 +227,39 @@ function GenericSubListActive({ children, onNavigate }: { children: { label: str
   return <ApiDocsSubList children={children} activePath={activePath} activePlatform={null} onNavigate={onNavigate} />;
 }
 
+const COMMUNITY_CHAT_HREF = "/chat-cong-dong";
+
+const COMMUNITY_CHAT_ITEM: CmsSidebarItem = {
+  label: "Chat cộng đồng",
+  labelEn: "Community chat",
+  href: COMMUNITY_CHAT_HREF,
+  icon: "users",
+};
+
+// Sidebar production đọc cms_sidebar đã tùy biến trong Supabase — mục "Chat
+// cộng đồng" có thể thiếu trong dữ liệu đó nên không có đường vào trang chat
+// dù /chat-cong-dong vẫn chạy. Hàm này đảm bảo mục chat luôn có: đã có thì
+// giữ nguyên (không trùng, kể cả mục đang ẩn), chưa có thì chèn vào nhóm
+// "Cộng đồng" (sau "Tin nhắn" nếu có, không thì cuối nhóm) hoặc thêm nhóm
+// mới ở cuối. Hàm thuần, không mutate mảng gốc.
+function ensureCommunityChat(groups: CmsSidebarGroup[]): CmsSidebarGroup[] {
+  const hasChat = groups.some((g) =>
+    g.items.some((it) => it.href === COMMUNITY_CHAT_HREF || it.children?.some((c) => c.href === COMMUNITY_CHAT_HREF)),
+  );
+  if (hasChat) return groups;
+  const communityIdx = groups.findIndex((g) => g.label === "Cộng đồng" || g.labelEn === "Community");
+  if (communityIdx === -1) {
+    return [...groups, { label: "Cộng đồng", labelEn: "Community", items: [{ ...COMMUNITY_CHAT_ITEM }] }];
+  }
+  return groups.map((g, i) => {
+    if (i !== communityIdx) return g;
+    const items = [...g.items];
+    const afterMessages = items.findIndex((it) => it.href === "/messages" || it.label === "Tin nhắn" || it.labelEn === "Messages");
+    items.splice(afterMessages === -1 ? items.length : afterMessages + 1, 0, { ...COMMUNITY_CHAT_ITEM });
+    return { ...g, items };
+  });
+}
+
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const { isAdmin, loggedIn } = useSession();
@@ -245,7 +278,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
     };
   }, []);
 
-  const groups = resolveGroups(lang, cmsGroups ?? DEFAULT_SIDEBAR);
+  const groups = resolveGroups(lang, ensureCommunityChat(cmsGroups ?? DEFAULT_SIDEBAR));
   // Trạng thái mở/đóng từng nhóm có mục con (Tài liệu, Tài khoản game...):
   // mặc định mở (giống nhóm Tài liệu trước đây), khoá theo href của mục cha.
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
